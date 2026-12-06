@@ -1,0 +1,93 @@
+<p align="center"><img src="mobile/assets/logo.png" width="160" alt="GestStock"></p>
+
+# GestStock
+
+Application mobile de gestion de stock, de caisse et de boutiques pour les commerçants ivoiriens. **Fonctionne sans Internet**, synchronise automatiquement, Android et iOS, gratuite au lancement.
+
+- Ventes anonymes : aucune donnée acheteur.
+- Aucun encaissement : statut de règlement déclaratif (Payée / Non payée).
+- Montants en FCFA (XOF).
+
+## Structure du dépôt
+
+```
+GestStock/
+├── backend/            API FastAPI + PostgreSQL (SQLAlchemy, Alembic, JWT)
+│   ├── app/
+│   │   ├── api/        Routes : auth, stores, data, sync, reports
+│   │   ├── core/       Config, base de données, sécurité, permissions
+│   │   ├── services/   Logique métier : synchronisation, stock, forfaits
+│   │   ├── models.py   Modèle de données
+│   │   └── schemas.py  Schémas Pydantic (API + opérations de synchro)
+│   ├── alembic/        Migrations
+│   └── tests/          Tests des critères MVP
+├── mobile/             Application React Native / Expo SDK 58
+│   ├── src/app/        Écrans (Expo Router)
+│   ├── src/db/         SQLite : schéma local, dépôt, file outbox
+│   ├── src/sync/       SyncEngine
+│   ├── src/api/        Client HTTP + jetons SecureStore
+│   ├── src/components/ Composants réutilisables
+│   └── src/theme.ts    Identité visuelle bleu nuit
+├── docs/               Dossier de conception
+└── docker-compose.yml  PostgreSQL + API
+```
+
+## Démarrage rapide
+
+### 1. Backend
+
+Avec Docker :
+
+```bash
+docker compose up --build
+# API : http://localhost:8000  ·  Documentation : http://localhost:8000/docs
+```
+
+Sans Docker (PostgreSQL installé localement) :
+
+```bash
+cd backend
+python -m venv .venv && source .venv/bin/activate   # Windows : .venv\Scripts\activate
+pip install -r requirements-dev.txt
+cp .env.example .env          # adapter DATABASE_URL et JWT_SECRET
+alembic upgrade head
+uvicorn app.main:app --reload --host 0.0.0.0
+pytest                        # 15 tests
+```
+
+### 2. Mobile
+
+```bash
+cd mobile
+npm install
+# Adresse de l'API vue depuis le téléphone :
+#   émulateur Android : http://10.0.2.2:8000 (par défaut)
+#   téléphone réel    : http://<IP-du-PC>:8000
+echo EXPO_PUBLIC_API_URL=http://192.168.1.10:8000 > .env
+npx expo start
+```
+
+Le scanner utilise la caméra : tester sur un **development build** (`npx expo run:android` / `run:ios` ou EAS) plutôt que dans Expo Go si un module natif manque.
+
+## Documentation
+
+| Document | Contenu |
+|---|---|
+| [docs/01-architecture.md](docs/01-architecture.md) | Architecture, offline-first, calcul du stock, permissions, sécurité |
+| [docs/02-modele-donnees.md](docs/02-modele-donnees.md) | Diagramme entité-association, règles, base locale |
+| [docs/03-synchronisation.md](docs/03-synchronisation.md) | Protocole push / pull, idempotence, conflits |
+| [docs/04-api.md](docs/04-api.md) | Routes de l'API |
+| [docs/05-parcours-utilisateurs.md](docs/05-parcours-utilisateurs.md) | Navigation, caisse, cycle de vie d'une vente |
+| [docs/06-tests-et-recette.md](docs/06-tests-et-recette.md) | Correspondance tests ↔ critères MVP, plan de recette |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | Conventions Git et de code de l'équipe |
+
+## État du MVP
+
+| Fait | À faire |
+|---|---|
+| Auth JWT, multi-boutiques, forfaits configurables, rôles | Écrans de gestion des membres côté mobile |
+| Produits, catégories, scan code-barres, unicité SKU / code-barres | Export PDF / Excel des rapports |
+| Stock par mouvements, inventaire, alertes | Intégration fidèle des maquettes Figma validées |
+| Caisse hors ligne, règlements, annulation avec restauration | Configuration EAS (builds, stores), icônes adaptatives |
+| Synchronisation idempotente, conflits, ventes simultanées | Politique de confidentialité, conservation, ARTCI |
+| Tableau de bord local, rapport serveur | Tests sur appareils réels et avec des commerçants |
