@@ -1,0 +1,99 @@
+# 1. Architecture technique
+
+## 1.1 Vue d'ensemble
+
+```mermaid
+flowchart LR
+  subgraph Mobile["Application mobile (React Native / Expo)"]
+    UI["Écrans Expo Router<br/>Accueil · Caisse · Produits · Ventes · Plus"]
+    Repo["Dépôt local<br/>src/db/repo.ts"]
+    SQLite[("SQLite<br/>données + file outbox")]
+    Sync["SyncEngine<br/>src/sync/SyncEngine.ts"]
+    Secure[("SecureStore<br/>jetons JWT")]
+    Cam["Scanner<br/>expo-camera"]
+    UI --> Repo --> SQLite
+    UI --> Cam
+    Sync --> SQLite
+    Sync --> Secure
+  end
+  subgraph Serveur["Backend (Docker)"]
+    API["FastAPI<br/>/api/v1"]
+    Svc["Services<br/>sync · stock · forfaits"]
+    PG[("PostgreSQL")]
+    API --> Svc --> PG
+  end
+  Sync -- "HTTPS · POST /sync/push<br/>GET /stores/{id}/sync/pull" --> API
+  UI -- "HTTPS · auth, boutiques" --> API
+```
+
+| Couche | Technologie | Rôle |
+|---|---|---|
+| Mobile | React Native 0.88, Expo SDK 58, TypeScript | Interfaces Android / iOS |
+| Navigation | Expo Router (`src/app/`) | Routage par fichiers, écrans protégés |
+| État | Zustand | Session, boutique courante, état de synchro |
+| Lecture des données | TanStack Query | Cache des lectures SQLite, rafraîchissement automatique |
+| Base locale | expo-sqlite | Source de vérité de l'interface, fonctionne hors ligne |
+| Stockage sécurisé | expo-secure-store | Jetons d'accès et de rafraîchissement |
+| Scanner | expo-camera | EAN-13, EAN-8, UPC-A, UPC-E, Code 128 |
+| API | FastAPI, Pydantic | Validation, permissions, logique métier |
+| ORM / migrations | SQLAlchemy 2, Alembic | Modèle de données, évolutions de schéma |
+| Base serveur | PostgreSQL 16 | Données centralisées et historiques |
+| Authentification | JWT (accès 30 min, rafraîchissement 30 j), bcrypt | Sessions mobiles |
+| Déploiement | Docker Compose, Expo EAS | Serveur et builds mobiles |
+
+## 1.2 Principe offline-first
+
+1. **Toute action écrit d'abord dans SQLite**, dans une transaction exclusive qui contient aussi l'opération à envoyer (`outbox`). Une vente, ses lignes, ses mouvements de stock et l'opération `sale.create` sont enregistrés ensemble ou pas du tout.
+2. L'interface lit **uniquement** SQLite. Elle ne dépend jamais du réseau pour afficher ou enregistrer.
+3. Le **SyncEngine** vide la file `outbox` vers `POST /sync/push`, puis récupère les changements du serveur par `GET /stores/{id}/sync/pull`.
+4. Le serveur applique chaque opération **une seule fois** (registre `sync_operations` indexé par `op_id`).
+
+Ce qui exige Internet : création de compte, première connexion, création d'une boutique, ajout d'un employé (contrôles de forfait côté serveur).
+
+## 1.3 Calcul du stock
+
+Le stock n'est jamais une valeur qu'on modifie : c'est la **somme des mouvements** (`stock_movements`).
+
+- Serveur : `products.quantity` est un cache mis à jour par un incrément SQL atomique à chaque mouvement (résiste aux ventes simultanées).
+- Mobile :
+
+```
+stock affiché = products.server_quantity
+              + Σ mouvements locaux dont sync_status ≠ 'SYNCED'
+```
+
+Quand une opération est confirmée, ses mouvements passent à `SYNCED` **dans la même transaction** que la mise à jour de `server_quantity` renvoyée par le serveur : le stock affiché ne « saute » jamais.
+
+Une erreur se corrige par un mouvement `ADJUSTMENT` (inventaire), jamais en modifiant un ancien mouvement.
+
+## 1.4 Multi-boutiques et forfaits
+
+- `Organization` (le commerce) possède des `Store` ; un `User` accède à une boutique via `StoreMembership` (rôle `OWNER`, `MANAGER` ou `CASHIER`).
+- Toutes les requêtes passent par `get_store_access` : une boutique non autorisée renvoie **404** (on ne révèle pas son existence).
+- Les limites (`max_stores`, `max_users_per_store`, `features`) sont stockées dans `subscription_plans`, **jamais codées dans les écrans**. Le forfait gratuit autorise 1 boutique et 2 utilisateurs ; les valeurs se changent en base sans redéploiement.
+- Aucun encaissement ni abonnement payant n'est actif : un dépassement renvoie `402` avec un message explicatif.
+
+## 1.5 Permissions
+
+| Permission | Propriétaire | Gérant | Vendeur |
+|---|:-:|:-:|:-:|
+| Consulter la boutique | ✓ | ✓ | ✓ |
+| Créer une vente, marquer payée | ✓ | ✓ | ✓ |
+| Créer / modifier un produit | ✓ | ✓ | |
+| Mouvements de stock | ✓ | ✓ | |
+| Annuler une vente | ✓ | ✓ | |
+| Rapports | ✓ | ✓ | |
+| Gérer la boutique et les membres | ✓ | | |
+
+Source unique : `backend/app/core/deps.py` (`PERMISSIONS`), renvoyée au mobile par `/auth/me` pour adapter l'interface. Le serveur reste l'autorité.
+
+## 1.6 Sécurité et conformité
+
+- Mots de passe hachés (bcrypt), jetons signés (HS256, secret dans `JWT_SECRET`).
+- Jetons stockés dans SecureStore, jamais dans SQLite.
+- HTTPS obligatoire en production (terminaison TLS au reverse proxy).
+- Isolation stricte par boutique, validation Pydantic de toutes les entrées.
+- `audit_logs` trace création/modification de produit, mouvements, ventes, règlements, annulations, ajout de membres.
+- **Aucune donnée acheteur** : pas de table `customers` (vérifié par un test automatique).
+- Données collectées sur les comptes : nom d'affichage, e-mail **ou** téléphone, mot de passe. Pas de date de naissance ni d'adresse personnelle.
+- À faire avant lancement : politique de confidentialité, durée de conservation des journaux, procédure de suppression / rectification, vérification des formalités ARTCI.
