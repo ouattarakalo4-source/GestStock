@@ -1,0 +1,56 @@
+{
+  "expo": {
+    "name": "GestStock",
+    "slug": "geststock",
+    "version": "0.1.0",
+    "scheme": "geststock",
+    "orientation": "portrait",
+    "icon": "./assets/logo.png",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#101B33",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "ci.geststock.app",
+      "infoPlist": {
+        "NSCameraUsageDescription": "GestStock utilise la caméra pour scanner les codes-barres des produits."
+      }
+    },
+    "android": {
+      "package": "ci.geststock.app",
+      "adaptiveIcon": {
+        "backgroundColor": "#FFFFFF",
+        "foregroundImage": "./assets/logo.png"
+      },
+      "permissions": [
+        "android.permission.CAMERA"
+      ],
+      "predictiveBackGestureEnabled": false
+    },
+    "plugins": [
+      "expo-router",
+      "expo-sqlite",
+      "expo-secure-store",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "GestStock utilise la caméra pour scanner les codes-barres des produits.",
+          "recordAudioAndroid": false
+        }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/logo.png",
+          "imageWidth": 220,
+          "backgroundColor": "#FFFFFF"
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": false
+    },
+    "extra": {
+      "apiUrl": "http://10.0.2.2:8000"
+    }
+  }
+}
