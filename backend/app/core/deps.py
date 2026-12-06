@@ -1,0 +1,87 @@
+import uuid
+from dataclasses import dataclass
+from typing import Annotated
+
+from fastapi import Depends, HTTPException, status
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.core.database import get_db
+from app.core.security import decode_token
+from app.models import Role, Store, StoreMembership, User
+
+bearer = HTTPBearer(auto_error=False)
+
+DbSession = Annotated[Session, Depends(get_db)]
+
+
+def get_current_user(
+    db: DbSession,
+    creds: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)],
+) -> User:
+    if creds is None:
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Authentification requise")
+    user_id = decode_token(creds.credentials, "access")
+    if user_id is None:
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Jeton invalide ou expiré")
+    user = db.get(User, user_id)
+    if user is None or not user.is_active:
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Compte inactif")
+    return user
+
+
+CurrentUser = Annotated[User, Depends(get_current_user)]
+
+
+# Permissions par rôle. Une seule source de vérité, réutilisée par l'API et la synchro.
+PERMISSIONS: dict[str, set[Role]] = {
+    "store.read": {Role.OWNER, Role.MANAGER, Role.CASHIER},
+    "store.manage": {Role.OWNER},
+    "members.manage": {Role.OWNER},
+    "product.write": {Role.OWNER, Role.MANAGER},
+    "stock.write": {Role.OWNER, Role.MANAGER},
+    "sale.create": {Role.OWNER, Role.MANAGER, Role.CASHIER},
+    "sale.mark_paid": {Role.OWNER, Role.MANAGER, Role.CASHIER},
+    "sale.cancel": {Role.OWNER, Role.MANAGER},
+    "reports.read": {Role.OWNER, Role.MANAGER},
+}
+
+
+@dataclass
+class StoreAccess:
+    store: Store
+    membership: StoreMembership
+    user: User
+
+    def can(self, permission: str) -> bool:
+        return self.membership.role in PERMISSIONS[permission]
+
+    def require(self, permission: str) -> None:
+        if not self.can(permission):
+            raise HTTPException(status.HTTP_403_FORBIDDEN, "Action non autorisée pour votre rôle")
+
+
+def resolve_store_access(db: Session, user: User, store_id: uuid.UUID) -> StoreAccess | None:
+    row = db.execute(
+        select(StoreMembership, Store)
+        .join(Store, Store.id == StoreMembership.store_id)
+        .where(StoreMembership.user_id == user.id, StoreMembership.store_id == store_id)
+    ).first()
+    if row is None:
+        return None
+    membership, store = row
+    if store.is_archived:
+        return None
+    return StoreAccess(store=store, membership=membership, user=user)
+
+
+def get_store_access(store_id: uuid.UUID, db: DbSession, user: CurrentUser) -> StoreAccess:
+    access = resolve_store_access(db, user, store_id)
+    if access is None:
+        # 404 plutôt que 403 : on ne révèle pas l'existence d'une boutique tierce
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Boutique introuvable")
+    return access
+
+
+StoreCtx = Annotated[StoreAccess, Depends(get_store_access)]
