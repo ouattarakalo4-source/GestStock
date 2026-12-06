@@ -11,7 +11,7 @@ Règles structurantes :
 
 import enum
 import uuid
-from datetime import UTC, datetime
+from datetime import datetime, timezone
 
 from sqlalchemy import (
     JSON,
@@ -32,7 +32,7 @@ from app.core.database import Base
 
 
 def utcnow() -> datetime:
-    return datetime.now(UTC)
+    return datetime.now(timezone.utc)
 
 
 def _enum(e: type[enum.Enum], name: str) -> Enum:

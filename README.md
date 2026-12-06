@@ -34,6 +34,8 @@ GestStock/
 
 ## Démarrage rapide
 
+Prérequis : **Docker**, ou bien **Python 3.11 ou plus récent** (FastAPI ne fonctionne pas en 3.10) avec PostgreSQL 16 ; **Node.js 20+** pour le mobile.
+
 ### 1. Backend
 
 Avec Docker :

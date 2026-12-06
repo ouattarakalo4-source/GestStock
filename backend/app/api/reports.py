@@ -1,5 +1,5 @@
 from collections import defaultdict
-from datetime import UTC, datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 from fastapi import APIRouter, Query
 from sqlalchemy import case, func, select
@@ -20,7 +20,7 @@ def summary(
 ) -> ReportSummary:
     access.require("reports.read")
     store_id = access.store.id
-    now = datetime.now(UTC)
+    now = datetime.now(timezone.utc)
     date_to = date_to or now
     date_from = date_from or (date_to - timedelta(days=7))
 

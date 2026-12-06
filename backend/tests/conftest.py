@@ -1,6 +1,6 @@
 import os
 import uuid
-from datetime import UTC, datetime
+from datetime import datetime, timezone
 
 os.environ.setdefault("DATABASE_URL", "sqlite:///./test.db")
 
@@ -25,7 +25,7 @@ def client():
 
 
 def now_iso() -> str:
-    return datetime.now(UTC).isoformat()
+    return datetime.now(timezone.utc).isoformat()
 
 
 def uid() -> str:

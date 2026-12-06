@@ -1,5 +1,5 @@
 import uuid
-from datetime import UTC, datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 import bcrypt
 import jwt
@@ -20,7 +20,7 @@ def verify_password(password: str, password_hash: str) -> bool:
 
 def _create_token(user_id: uuid.UUID, token_type: str, expires: timedelta) -> str:
     s = get_settings()
-    now = datetime.now(UTC)
+    now = datetime.now(timezone.utc)
     payload = {
         "sub": str(user_id),
         "type": token_type,
