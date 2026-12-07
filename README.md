@@ -96,4 +96,4 @@ Le scanner utilise la caméra : tester sur un **development build** (`npx expo r
 | Synchronisation idempotente, conflits, ventes simultanées | Politique de confidentialité, conservation, ARTCI |
 | Tableau de bord local, rapport serveur, meilleures ventes mois / année | Tests sur appareils réels et avec des commerçants |
 | Page d'accueil avant connexion | Réinitialisation du mot de passe par code SMS ou e-mail |
-| Maquette v3 retenue (33 planches, design system) | |
+| Maquette v3 retenue (35 planches, design system) | |

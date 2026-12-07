@@ -1,5 +1,6 @@
 {
  "v": 3,
+ "attachments": {},
  "createdOnFiles": {
   "v": 1,
   "at": "2026-12-07T12:00:00Z"
@@ -278,8 +279,26 @@
    "x": 470,
    "y": 0,
    "w": 390,
-   "h": 1240,
+   "h": 1340,
    "title": "Détail d’une vente",
+   "page": "ventes",
+   "is_interactive": true
+  },
+  "VenteAnnulation.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 1340,
+   "title": "Annulation d’une vente",
+   "page": "ventes",
+   "is_interactive": true
+  },
+  "VenteAnnulee.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 1100,
+   "title": "Vente annulée",
    "page": "ventes",
    "is_interactive": true
   },
@@ -374,6 +393,8 @@
   "ProduitSuppression.dc.html",
   "Ventes.dc.html",
   "VenteDetail.dc.html",
+  "VenteAnnulation.dc.html",
+  "VenteAnnulee.dc.html",
   "Synchronisation.dc.html",
   "SynchronisationHorsLigne.dc.html",
   "Conflit.dc.html",
@@ -386,6 +407,7 @@
   "t_fondations": {
    "x": 0,
    "y": -300,
+   "w": 240,
    "text": "Fondations",
    "kind": "title1",
    "maxW": 1440,
@@ -394,6 +416,7 @@
   "t_composants": {
    "x": 0,
    "y": -300,
+   "w": 240,
    "text": "Composants",
    "kind": "title1",
    "maxW": 6000,
@@ -402,6 +425,7 @@
   "t_auth": {
    "x": 0,
    "y": -300,
+   "w": 240,
    "text": "Authentification",
    "kind": "title1",
    "maxW": 2740,
@@ -410,6 +434,7 @@
   "t_dashboard": {
    "x": 0,
    "y": -300,
+   "w": 240,
    "text": "Tableau de bord",
    "kind": "title1",
    "maxW": 1330,
@@ -418,6 +443,7 @@
   "t_caisse": {
    "x": 0,
    "y": -300,
+   "w": 240,
    "text": "Point de vente",
    "kind": "title1",
    "maxW": 2740,
@@ -426,6 +452,7 @@
   "t_stock": {
    "x": 0,
    "y": -300,
+   "w": 240,
    "text": "Inventaire",
    "kind": "title1",
    "maxW": 1800,
@@ -434,14 +461,16 @@
   "t_ventes": {
    "x": 0,
    "y": -300,
+   "w": 240,
    "text": "Ventes",
    "kind": "title1",
-   "maxW": 900,
+   "maxW": 1800,
    "page": "ventes"
   },
   "t_synchro": {
    "x": 0,
    "y": -300,
+   "w": 240,
    "text": "Synchronisation",
    "kind": "title1",
    "maxW": 1330,
@@ -450,6 +479,7 @@
   "t_reglages": {
    "x": 0,
    "y": -300,
+   "w": 240,
    "text": "Plus et réglages",
    "kind": "title1",
    "maxW": 1330,
@@ -458,6 +488,7 @@
   "t_prototypes": {
    "x": 0,
    "y": -300,
+   "w": 240,
    "text": "Prototypes",
    "kind": "title1",
    "maxW": 1440,

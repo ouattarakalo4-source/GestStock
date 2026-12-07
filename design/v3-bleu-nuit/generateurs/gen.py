@@ -429,8 +429,37 @@ def gen_sales():
         card(kv("Sous-total", "14 000 FCFA") + kv("Enregistrée par", "Aya, caissière") + kv("Appareil", "Téléphone du comptoir"), gap=6),
         col(button("primaire", "Marquer comme payée", "check"),
             button("secondaire", "Envoyer le ticket", "receipt", state="disabled"),
-            f'<div class="row" style="justify-content: center; gap: 6px">{pill("neutre", "Bientôt", False)}{muted("Ticket et impression arrivent après le lancement.", 12)}</div>', gap=10), gap=20, pb=32)
-    save("VenteDetail.dc.html", phone("Détail d’une vente", 1240, inner))
+            f'<div class="row" style="justify-content: center; gap: 6px">{pill("neutre", "Bientôt", False)}{muted("Ticket et impression arrivent après le lancement.", 12)}</div>', gap=10),
+        col(button("danger", "Annuler la vente", "x", href="VenteAnnulation.dc.html"),
+            muted("Réservé au propriétaire et au gérant. Le stock des articles est restauré.", 12), gap=8, extra="align-items: center; text-align: center"), gap=20, pb=32)
+    save("VenteDetail.dc.html", phone("Détail d’une vente", 1340, inner))
+
+    # ---- annulation : feuille de confirmation par-dessus le détail
+    ret = [(2, "Riz parfumé 5 kg", "Alimentation", 24), (2, "Spaghetti 500 g", "Alimentation", 44), (1, "Huile de palme 1 L", "Épicerie", 2), (2, "Eau minérale 1,5 L", "Boissons", 96)]
+    back = group([row(thumb(c, 36), col(strong(n, 14), muted(f"Stock : {s_} → {s_ + q}", 12), extra="flex: 1; min-width: 0"),
+                      f'<span class="amt" style="font-size: 16px; color: {C["ok"]}">+{q}</span>', gap=12, extra="padding: 10px 14px") for q, n, c, s_ in ret])
+    sh = sheet(row(tile("alert-triangle", "err", 44, 14), col(f'<h2 style="{DISPLAY} font-size: 20px; font-weight: 700; line-height: 26px">Annuler la vente n° 0142 ?</h2>',
+                                                          row(amount("14\u202f000", 15, unit=11), pill("warn", "Impayée"), gap=8), gap=4), gap=12, extra="align-items: flex-start")
+               + col(muted("Ces articles reviennent en stock", 13, C["t1"]), back, gap=8)
+               + field("Motif (facultatif)", "", placeholder="Ex. erreur de saisie, article rendu", fid="motif")
+               + banner("info", "La vente reste dans l’historique", "Elle est marquée Annulée et ne compte plus dans le chiffre d’affaires ni dans les impayés. L’annulation est définitive.")
+               + col(button("danger", "Annuler la vente", "x", href="VenteAnnulee.dc.html"), button("contour", "Garder la vente", href="VenteDetail.dc.html"), gap=10), top=150)
+    save("VenteAnnulation.dc.html", phone("Annulation d’une vente", 1340, inner, None, scrim() + sh))
+
+    # ---- résultat : vente annulée
+    items_x = group([row(f'<span class="amt" style="width: 28px; font-size: 15px; color: {C["t2"]}">{q}×</span>', col(strong(n, 15), muted("Remis en stock", 12, C["ok"]), extra="flex: 1"),
+                         f'<span class="amt" style="font-size: 15px; color: {C["t2"]}; text-decoration: line-through">{f(q * v)}</span>', extra="padding: 12px 16px")
+                     for q, n, v in [(2, "Riz parfumé 5 kg", 4500), (2, "Spaghetti 500 g", 650), (1, "Huile de palme 1 L", 1800), (2, "Eau minérale 1,5 L", 400)]])
+    inner2 = appbar_back("Vente n° 0142", "Ventes.dc.html", "", "Aujourd’hui, 10:42") + body(
+        card(row(muted("Total", 14), pill("neutre", "Annulée"), extra="justify-content: space-between")
+             + row(f'<span class="amt" style="font-size: 40px; line-height: 46px; color: {C["t2"]}; text-decoration: line-through">14\u202f000</span>', muted("FCFA", 16), gap=6, extra="align-items: baseline")
+             + kv("Annulée par", "Awa, propriétaire") + kv("Le", "Aujourd’hui, 11:05") + kv("Motif", "Erreur de saisie")
+             + f'<div style="height: 1px; background: {C["line"]}"></div>' + track(2, True)
+             + muted("L’annulation et le retour en stock partiront au serveur avec la vente.", 13), gap=12, pad=20),
+        col(h2("Articles remis en stock (7)"), items_x, gap=8),
+        banner("ok", "Stock restauré", "Les quantités des 4 produits ont été mises à jour sur ce téléphone."),
+        button("secondaire", "Retour aux ventes", "arrow-left", href="Ventes.dc.html"), gap=20, pb=32)
+    save("VenteAnnulee.dc.html", phone("Vente annulée", 1100, inner2, None, snackbar("Vente n° 0142 annulée", None, 24)))
 
 
 # ================================================================ SYNCHRO
