@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 import { ActivityIndicator, Pressable, Text } from 'react-native';
 
 import { useSync } from '@/sync/SyncEngine';
-import { colors, font, radius } from '@/theme';
+import { colors, font, tints, toneColor, type Tone } from '@/theme';
 
 import type { IconName } from './ui';
 
@@ -16,29 +16,30 @@ export function SyncIndicator() {
 
   let icon: IconName = 'cloud-done-outline';
   let label = 'Synchronisé';
-  let color: string = colors.success;
+  let tone: Tone = 'success';
 
   if (conflicts > 0) {
     icon = 'alert-circle-outline';
     label = `${conflicts} conflit${conflicts > 1 ? 's' : ''}`;
-    color = colors.danger;
+    tone = 'danger';
   } else if (phase === 'syncing') {
     label = 'Synchronisation…';
-    color = colors.info;
+    tone = 'info';
   } else if (!online || phase === 'offline') {
     icon = 'cloud-offline-outline';
     label = pending ? `Hors ligne · ${pending} en attente` : 'Hors ligne';
-    color = colors.warning;
+    tone = 'neutral';
   } else if (failed > 0 || phase === 'error') {
     icon = 'warning-outline';
     label = 'Échec de synchronisation';
-    color = colors.danger;
+    tone = 'danger';
   } else if (pending > 0) {
     icon = 'cloud-upload-outline';
     label = `${pending} en attente`;
-    color = colors.warning;
+    tone = 'warning';
   }
 
+  const color = toneColor[tone];
   return (
     <Pressable
       accessibilityRole="button"
@@ -48,16 +49,15 @@ export function SyncIndicator() {
         flexDirection: 'row',
         alignItems: 'center',
         gap: 6,
-        paddingHorizontal: 10,
-        paddingVertical: 5,
-        borderRadius: radius.pill,
-        backgroundColor: `${color}1F`,
-        borderWidth: 1,
-        borderColor: `${color}55`,
+        height: 36,
+        paddingLeft: 10,
+        paddingRight: 12,
+        borderRadius: 18,
+        backgroundColor: tints[tone],
       }}
     >
       {phase === 'syncing' ? <ActivityIndicator size="small" color={color} /> : <Ionicons name={icon} size={15} color={color} />}
-      <Text style={[font.small, { color, fontWeight: '600' }]}>{label}</Text>
+      <Text style={[font.label, { color }]}>{label}</Text>
     </Pressable>
   );
 }
@@ -65,7 +65,7 @@ export function SyncIndicator() {
 /** Petite pastille d'état pour une ligne (vente, produit). */
 export function SyncDot({ status }: { status: string }) {
   if (status === 'SYNCED') return null;
-  const color = status === 'CONFLICT' || status === 'FAILED' ? colors.danger : colors.warning;
+  const color = status === 'CONFLICT' || status === 'FAILED' ? colors.dangerText : colors.warning;
   const icon: IconName = status === 'CONFLICT' ? 'alert-circle' : status === 'FAILED' ? 'warning' : 'time-outline';
   return <Ionicons name={icon} size={14} color={color} accessibilityLabel="Non synchronisé" />;
 }

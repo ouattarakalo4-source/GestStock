@@ -1,3 +1,11 @@
+// Import par graisse : seules les 6 graisses utilisées sont embarquées dans l'app.
+import { Inter_400Regular } from '@expo-google-fonts/inter/400Regular';
+import { Inter_500Medium } from '@expo-google-fonts/inter/500Medium';
+import { Inter_600SemiBold } from '@expo-google-fonts/inter/600SemiBold';
+import { Inter_700Bold } from '@expo-google-fonts/inter/700Bold';
+import { Manrope_700Bold } from '@expo-google-fonts/manrope/700Bold';
+import { Manrope_800ExtraBold } from '@expo-google-fonts/manrope/800ExtraBold';
+import { useFonts } from 'expo-font';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -9,12 +17,16 @@ import { setSessionExpiredHandler } from '@/api/client';
 import { getDb } from '@/db/database';
 import { useSession } from '@/store/session';
 import { SyncEngine } from '@/sync/SyncEngine';
-import { colors } from '@/theme';
+import { colors, fonts } from '@/theme';
 
 const queryClient = new QueryClient();
 
 export default function RootLayout() {
   const phase = useSession((s) => s.phase);
+  const [fontsLoaded, fontError] = useFonts({
+    Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold, Manrope_700Bold, Manrope_800ExtraBold,
+  });
+  const ready = phase !== 'loading' && (fontsLoaded || !!fontError);
 
   useEffect(() => {
     getDb().then(() => useSession.getState().bootstrap());
@@ -30,15 +42,16 @@ export default function RootLayout() {
     <SafeAreaProvider>
       <QueryClientProvider client={queryClient}>
         <StatusBar style="light" />
-        {phase === 'loading' ? (
+        {!ready ? (
           <View style={{ flex: 1, backgroundColor: colors.background, alignItems: 'center', justifyContent: 'center' }}>
-            <ActivityIndicator color={colors.primary} size="large" />
+            <ActivityIndicator color={colors.primaryText} size="large" />
           </View>
         ) : (
           <Stack
             screenOptions={{
               headerStyle: { backgroundColor: colors.background },
               headerTintColor: colors.text,
+              headerTitleStyle: { fontFamily: fonts.display, fontSize: 20 },
               headerShadowVisible: false,
               contentStyle: { backgroundColor: colors.background },
             }}
@@ -51,6 +64,8 @@ export default function RootLayout() {
               <Stack.Screen name="sync" options={{ title: 'Synchronisation' }} />
               <Stack.Screen name="top-products" options={{ title: 'Meilleures ventes' }} />
               <Stack.Screen name="store-new" options={{ title: 'Nouvelle boutique' }} />
+              <Stack.Screen name="panier" options={{ title: 'Panier' }} />
+              <Stack.Screen name="vente-enregistree" options={{ headerShown: false, gestureEnabled: false }} />
               <Stack.Screen name="scanner" options={{ title: 'Scanner', presentation: 'fullScreenModal', headerShown: false }} />
             </Stack.Protected>
             <Stack.Protected guard={phase === 'signedOut'}>

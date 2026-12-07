@@ -1,29 +1,72 @@
-// Identité visuelle GestStock : bleu nuit dominant + orange du logo pour les actions.
-// Palette à valider dans Figma (contrastes WCAG AA vérifiés sur fond #101B33).
+// Identité visuelle GestStock v3 — « Premium Business Dark » : bleu nuit + émeraude.
+// Source : design/DESIGN.md. Contrastes WCAG AA vérifiés sur le fond #101A30.
+// L'émeraude #087F78 ne sert jamais de texte sur le bleu nuit (3,6:1) :
+// le texte et les icônes actifs utilisent la teinte dérivée #35BDB0 (7,5:1).
 export const colors = {
-  background: '#101B33',
-  surface: '#172743',
-  surfaceAlt: '#1E3253',
-  accent: '#24436C',
-  border: '#2A4268',
-  text: '#E8EFF8',
-  textMuted: '#9DB0CC',
-  primary: '#F7801E', // orange du logo : boutons d'action principaux
-  onPrimary: '#101B33',
-  success: '#34C77B',
-  warning: '#F5A524',
-  danger: '#F2555A',
-  info: '#5AA9F6',
-  grey: '#7F8FA9',
+  background: '#101A30', // 70 % de l'écran
+  surface: '#172640', // cartes, listes, barres
+  surfaceAlt: '#203451', // champs, pastilles, survol
+  sunk: '#0C1427',
+  border: '#24375A',
+  borderStrong: '#2E4469',
+  text: '#F4F6FA',
+  textMuted: '#A9B5C8',
+  textDisabled: '#66758D', // uniquement pour un élément inactif
+  primary: '#087F78', // émeraude : bouton principal, indicateur actif (fond uniquement)
+  primaryPressed: '#0A6863',
+  primarySoft: '#14413F', // fond d'un élément sélectionné
+  primaryText: '#35BDB0', // texte et icônes émeraude sur fond sombre
+  onPrimary: '#FFFFFF',
+  accent: '#203451', // compatibilité : bouton secondaire
+  success: '#22C58B',
+  warning: '#E5A84B',
+  danger: '#EF6262',
+  dangerText: '#F47C7C', // texte rouge sur fond teinté
+  info: '#6CA8FF',
+  grey: '#66758D',
 } as const;
 
-export const spacing = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 } as const;
-export const radius = { sm: 8, md: 12, lg: 16, pill: 999 } as const;
+/** Teintes de fond pour les statuts (mélange 12 % de la couleur dans la carte). */
+export const tints = {
+  success: '#1A3D45',
+  warning: '#313643',
+  danger: '#312D44',
+  info: '#243856',
+  neutral: '#203451',
+} as const;
+
+export type Tone = keyof typeof tints;
+
+export const toneColor: Record<Tone, string> = {
+  success: colors.success,
+  warning: colors.warning,
+  danger: colors.dangerText,
+  info: colors.info,
+  neutral: colors.textMuted,
+};
+
+export const spacing = { xs: 4, sm: 8, md: 12, lg: 16, page: 20, xl: 24, xxl: 32 } as const;
+export const radius = { sm: 10, md: 12, lg: 16, sheet: 28, pill: 999 } as const;
+
+/** Familles chargées dans app/_layout.tsx (Manrope : titres et montants, Inter : le reste). */
+export const fonts = {
+  regular: 'Inter_400Regular',
+  medium: 'Inter_500Medium',
+  semibold: 'Inter_600SemiBold',
+  bold: 'Inter_700Bold',
+  display: 'Manrope_700Bold',
+  displayBold: 'Manrope_800ExtraBold',
+} as const;
+
 export const font = {
-  h1: { fontSize: 26, fontWeight: '700' as const },
-  h2: { fontSize: 20, fontWeight: '700' as const },
-  h3: { fontSize: 16, fontWeight: '600' as const },
-  body: { fontSize: 15, fontWeight: '400' as const },
-  small: { fontSize: 13, fontWeight: '400' as const },
-  amount: { fontSize: 22, fontWeight: '700' as const },
+  h1: { fontFamily: fonts.displayBold, fontSize: 24, lineHeight: 30, letterSpacing: -0.5 },
+  h2: { fontFamily: fonts.display, fontSize: 20, lineHeight: 26, letterSpacing: -0.2 },
+  h3: { fontFamily: fonts.semibold, fontSize: 15, lineHeight: 21 },
+  section: { fontFamily: fonts.display, fontSize: 18, lineHeight: 24 },
+  body: { fontFamily: fonts.medium, fontSize: 15, lineHeight: 21 },
+  small: { fontFamily: fonts.medium, fontSize: 13, lineHeight: 18 },
+  label: { fontFamily: fonts.semibold, fontSize: 13, lineHeight: 18 },
+  tiny: { fontFamily: fonts.semibold, fontSize: 12, lineHeight: 16 },
+  amount: { fontFamily: fonts.displayBold, fontSize: 22, lineHeight: 26, letterSpacing: -0.6, fontVariant: ['tabular-nums' as const] },
+  amountXL: { fontFamily: fonts.displayBold, fontSize: 40, lineHeight: 46, letterSpacing: -1.2, fontVariant: ['tabular-nums' as const] },
 };

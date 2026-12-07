@@ -1,15 +1,28 @@
 import { Ionicons } from '@expo/vector-icons';
-import type { ColorValue } from 'react-native';
 import { Tabs } from 'expo-router/js-tabs';
+import { View } from 'react-native';
 
-import { colors } from '@/theme';
+import { colors, fonts } from '@/theme';
 
 type IconName = React.ComponentProps<typeof Ionicons>['name'];
 
-const tab = (title: string, icon: IconName) => ({
+/** Icône Material 3 : indicateur émeraude derrière l'icône de l'onglet actif uniquement. */
+const tab = (title: string, icon: IconName, iconActive: IconName) => ({
   title,
-  tabBarIcon: ({ color, size }: { color: ColorValue; size: number }) => (
-    <Ionicons name={icon} color={typeof color === 'string' ? color : undefined} size={size} />
+  tabBarAccessibilityLabel: title,
+  tabBarIcon: ({ focused }: { focused: boolean }) => (
+    <View
+      style={{
+        width: 64,
+        height: 32,
+        borderRadius: 16,
+        alignItems: 'center',
+        justifyContent: 'center',
+        backgroundColor: focused ? colors.primarySoft : 'transparent',
+      }}
+    >
+      <Ionicons name={focused ? iconActive : icon} size={22} color={focused ? colors.primaryText : colors.textMuted} />
+    </View>
   ),
 });
 
@@ -18,17 +31,17 @@ export default function TabsLayout() {
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarStyle: { backgroundColor: colors.surface, borderTopColor: colors.border, height: 64, paddingBottom: 8 },
-        tabBarActiveTintColor: colors.primary,
+        tabBarStyle: { backgroundColor: colors.surface, borderTopWidth: 0, height: 80, paddingTop: 10, paddingBottom: 12 },
+        tabBarActiveTintColor: colors.text,
         tabBarInactiveTintColor: colors.textMuted,
-        tabBarLabelStyle: { fontSize: 12, fontWeight: '600' },
+        tabBarLabelStyle: { fontSize: 12, fontFamily: fonts.semibold, marginTop: 4 },
       }}
     >
-      <Tabs.Screen name="index" options={tab('Accueil', 'home-outline')} />
-      <Tabs.Screen name="caisse" options={tab('Caisse', 'cart-outline')} />
-      <Tabs.Screen name="products" options={tab('Produits', 'cube-outline')} />
-      <Tabs.Screen name="sales" options={tab('Ventes', 'receipt-outline')} />
-      <Tabs.Screen name="more" options={tab('Plus', 'menu-outline')} />
+      <Tabs.Screen name="index" options={tab('Accueil', 'home-outline', 'home')} />
+      <Tabs.Screen name="caisse" options={tab('Vente', 'cart-outline', 'cart')} />
+      <Tabs.Screen name="products" options={tab('Produits', 'cube-outline', 'cube')} />
+      <Tabs.Screen name="sales" options={tab('Ventes', 'receipt-outline', 'receipt')} />
+      <Tabs.Screen name="more" options={tab('Plus', 'grid-outline', 'grid')} />
     </Tabs>
   );
 }
