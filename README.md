@@ -69,8 +69,12 @@ npm install
 #   émulateur Android : http://10.0.2.2:8000 (par défaut)
 #   téléphone réel    : http://<IP-du-PC>:8000
 echo EXPO_PUBLIC_API_URL=http://192.168.1.10:8000 > .env
+# Windows PowerShell : `echo` écrit en UTF-16 et Expo ignore le fichier. Utiliser :
+#   Set-Content .env "EXPO_PUBLIC_API_URL=http://192.168.1.10:8000" -Encoding ascii
 npx expo start
 ```
+
+Aucun compte n'existe au départ : sur l'écran de connexion, touchez **Créer un compte** (le serveur doit être joignable).
 
 Le scanner utilise la caméra : tester sur un **development build** (`npx expo run:android` / `run:ios` ou EAS) plutôt que dans Expo Go si un module natif manque.
 

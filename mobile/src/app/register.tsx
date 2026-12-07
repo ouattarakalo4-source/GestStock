@@ -1,3 +1,4 @@
+import { API_URL } from '@/lib/util';
 import { useState } from 'react';
 
 import { NetworkError, register } from '@/api/client';
@@ -35,7 +36,7 @@ export default function RegisterScreen() {
       await useSession.getState().refreshMe();
       useSession.setState({ phase: 'signedIn' });
     } catch (e) {
-      setError(e instanceof NetworkError ? 'Connexion Internet requise pour créer un compte.' : (e as Error).message);
+      setError(e instanceof NetworkError ? `Serveur injoignable. Connexion Internet requise pour créer un compte.${__DEV__ ? `\n(${API_URL})` : ''}` : (e as Error).message);
     } finally {
       setLoading(false);
     }

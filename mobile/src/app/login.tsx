@@ -1,3 +1,4 @@
+import { API_URL } from '@/lib/util';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Image, View } from 'react-native';
@@ -23,7 +24,7 @@ export default function LoginScreen() {
     } catch (e) {
       setError(
         e instanceof NetworkError
-          ? 'Connexion Internet requise pour la première connexion.'
+          ? `Serveur injoignable. Connexion Internet requise pour la première connexion.${__DEV__ ? `\n(${API_URL})` : ''}`
           : e instanceof Error ? e.message : 'Erreur inconnue',
       );
     } finally {
