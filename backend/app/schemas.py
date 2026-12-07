@@ -351,6 +351,27 @@ class TopProduct(BaseModel):
     amount: int
 
 
+class RankedProduct(BaseModel):
+    rank: int
+    product_id: uuid.UUID
+    name: str
+    quantity: int
+    amount: int
+    sales_count: int
+    share: float  # part du chiffre d'affaires de la période (0 à 1)
+    previous_quantity: int  # quantité vendue sur la période précédente
+
+
+class TopProductsReport(BaseModel):
+    period: Literal["month", "year"]
+    label: str
+    period_from: datetime
+    period_to: datetime
+    total_quantity: int
+    total_amount: int
+    products: list[RankedProduct]
+
+
 class DailyPoint(BaseModel):
     day: str
     amount: int

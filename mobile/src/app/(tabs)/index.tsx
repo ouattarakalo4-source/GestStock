@@ -14,6 +14,7 @@ export default function Dashboard() {
   const storeId = useSession((s) => s.storeId)!;
   const name = useSession((s) => s.me?.user.display_name);
   const canSell = useCan('sale.create');
+  const canReports = useCan('reports.read');
   const { data } = useLocal(['dashboard'], () => dashboardStats(storeId));
   const max = Math.max(1, ...(data?.last7.map((d) => d.amount) ?? [1]));
 
@@ -75,7 +76,14 @@ export default function Dashboard() {
 
       {!!data?.top.length && (
         <Card style={{ gap: spacing.sm }}>
-          <T variant="h3">Produits les plus vendus (30 j)</T>
+          <Row style={{ justifyContent: 'space-between' }}>
+            <T variant="h3">Produits les plus vendus (30 j)</T>
+            {canReports && (
+              <T variant="small" color={colors.primary} onPress={() => router.push('/top-products')}>
+                Voir tout
+              </T>
+            )}
+          </Row>
           {data.top.map((p, i) => (
             <Row key={i} style={{ justifyContent: 'space-between' }}>
               <T numberOfLines={1} style={{ flex: 1 }}>

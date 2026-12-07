@@ -9,7 +9,7 @@ pytest                                   # SQLite (rapide)
 DATABASE_URL=postgresql+psycopg2://geststock:geststock@localhost:5432/geststock_test pytest   # PostgreSQL
 ```
 
-15 tests, tous verts sur SQLite et PostgreSQL 16.
+16 tests, tous verts sur SQLite et PostgreSQL 16.
 
 | Critère MVP (cahier des charges §12) | Test |
 |---|---|
@@ -30,6 +30,7 @@ DATABASE_URL=postgresql+psycopg2://geststock:geststock@localhost:5432/geststock_
 | Permissions par rôle | `test_cashier_permissions` |
 | Pull incrémental | `test_pull_incremental_cursor` |
 | Rapports | `test_report_summary` |
+| Meilleures ventes mois / année | `test_top_products_month_and_year` |
 
 Mobile : `npm run typecheck` (TypeScript strict) et `npx expo export --platform android` (bundle complet) passent.
 

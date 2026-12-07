@@ -174,3 +174,40 @@ def test_no_customer_model():
     from app.core.database import Base
 
     assert not any("customer" in t.lower() for t in Base.metadata.tables)
+
+
+def test_top_products_month_and_year(client, api: Api):
+    riz = api.create_product(name="Riz 5 kg", qty=100, price=4500)
+    huile = api.create_product(name="Huile 1 L", qty=100, price=1600)
+
+    def sale_at(pid, qty, price, when, cancelled=False):
+        op = api.sale_op(pid, qty, price=price)
+        op["payload"]["occurred_at"] = when
+        api.push(op)
+        if cancelled:
+            s = api.get(f"/api/v1/stores/{api.store_id}/sales/{op['payload']['id']}")
+            api.push(api.op("sale.cancel", {"sale_id": s["id"], "cancelled_at": when,
+                                             "return_movements": {s["items"][0]["id"]: uid()}}))
+
+    sale_at(riz, 3, 4500, "2026-11-10T10:00:00Z")      # mois précédent
+    sale_at(huile, 10, 1600, "2026-12-02T10:00:00Z")
+    sale_at(riz, 4, 4500, "2026-12-05T10:00:00Z")
+    sale_at(riz, 50, 4500, "2026-12-06T10:00:00Z", cancelled=True)  # annulée : ignorée
+    sale_at(huile, 2, 1600, "2025-12-31T23:00:00Z")    # année précédente
+
+    url = f"/api/v1/stores/{api.store_id}/reports/top-products"
+    dec = api.get(url, params={"period": "month", "year": 2026, "month": 12})
+    assert dec["label"] == "Décembre 2026"
+    assert [p["name"] for p in dec["products"]] == ["Huile 1 L", "Riz 5 kg"]
+    assert dec["total_amount"] == 10 * 1600 + 4 * 4500
+    assert dec["products"][1]["previous_quantity"] == 3
+    assert abs(sum(p["share"] for p in dec["products"]) - 1) < 0.001
+
+    year = api.get(url, params={"period": "year", "year": 2026})
+    assert year["label"] == "2026"
+    assert {p["name"]: p["quantity"] for p in year["products"]} == {"Huile 1 L": 10, "Riz 5 kg": 7}
+    assert {p["name"]: p["previous_quantity"] for p in year["products"]} == {"Huile 1 L": 2, "Riz 5 kg": 0}
+
+    jan = api.get(url, params={"period": "month", "year": 2027, "month": 1})
+    assert jan["products"] == [] and jan["total_amount"] == 0
+    assert client.get(url, headers=api.headers, params={"period": "year", "month": 3}).status_code == 422

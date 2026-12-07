@@ -32,8 +32,8 @@ export default function LoginScreen() {
   };
 
   return (
-    <Screen edges={['top', 'bottom']}>
-      <View style={{ alignItems: 'center', marginTop: spacing.xxl, marginBottom: spacing.lg, gap: spacing.sm }}>
+    <Screen edges={['bottom']}>
+      <View style={{ alignItems: 'center', marginTop: spacing.md, marginBottom: spacing.lg, gap: spacing.sm }}>
         <View style={{ backgroundColor: '#FFFFFF', borderRadius: 24, padding: 8 }}>
           <Image source={require('../../assets/logo.png')} style={{ width: 140, height: 140 }} accessibilityLabel="Logo GestStock" />
         </View>

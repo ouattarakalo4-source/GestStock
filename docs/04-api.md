@@ -31,6 +31,7 @@ Authentification : en-tête `Authorization: Bearer <access_token>`.
 | GET | `/stores/{id}/sales/{sid}` | — |
 | GET | `/stores/{id}/sales/{sid}/payment-history` | — |
 | GET | `/stores/{id}/reports/summary` | `from`, `to` (7 derniers jours par défaut) — reports.read |
+| GET | `/stores/{id}/reports/top-products` | `period` (`month` ou `year`), `year`, `month`, `limit` — classement par quantité, part du CA, évolution par rapport à la période précédente. Ventes annulées exclues — reports.read |
 
 ## Synchronisation (toutes les écritures métier)
 

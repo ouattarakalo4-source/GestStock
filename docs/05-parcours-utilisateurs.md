@@ -5,7 +5,9 @@
 ```mermaid
 flowchart TD
   Start([Ouverture]) --> S{Session ?}
-  S -- non --> Login[Connexion] --> Reg[Créer un compte]
+  S -- non --> Welcome[Bienvenue<br/>présentation de l'application]
+  Welcome --> Login[Connexion]
+  Welcome --> Reg[Créer un compte]
   S -- oui --> Tabs
   Login --> Tabs
   Reg --> Tabs
@@ -24,6 +26,8 @@ flowchart TD
   Sales --> SDetail[Détail vente<br/>Marquer payée · Annuler]
   More --> SyncScreen[État de la synchronisation<br/>conflits]
   More --> NewStore[Nouvelle boutique]
+  More --> Top[Meilleures ventes<br/>mois / année]
+  Home --> Top
   Home -. indicateur de synchro .-> SyncScreen
 ```
 

@@ -7,7 +7,7 @@ import { SyncIndicator } from '@/components/SyncIndicator';
 import { Card, Row, Screen, T, type IconName } from '@/components/ui';
 import { outboxCounts } from '@/db/repo';
 import { formatDateTime } from '@/lib/util';
-import { useCurrentStore, useSession } from '@/store/session';
+import { useCan, useCurrentStore, useSession } from '@/store/session';
 import { SyncEngine, useSync } from '@/sync/SyncEngine';
 import { colors, spacing } from '@/theme';
 
@@ -29,6 +29,7 @@ export default function More() {
   const me = useSession((s) => s.me);
   const store = useCurrentStore();
   const lastSyncAt = useSync((s) => s.lastSyncAt);
+  const canReports = useCan('reports.read');
 
   const signOut = async () => {
     const c = await outboxCounts();
@@ -66,6 +67,11 @@ export default function More() {
           <Item icon="add-circle-outline" label="Ajouter une boutique" onPress={() => router.push('/store-new')} />
         )}
       </Card>
+      {canReports && (
+        <Card>
+          <Item icon="trophy-outline" label="Meilleures ventes (mois, année)" onPress={() => router.push('/top-products')} />
+        </Card>
+      )}
       <Card>
         <Item icon="sync-outline" label="Synchroniser maintenant" onPress={() => SyncEngine.syncNow()} />
         <Item icon="list-outline" label="État de la synchronisation" onPress={() => router.push('/sync')} />

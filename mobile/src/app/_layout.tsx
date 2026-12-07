@@ -49,11 +49,13 @@ export default function RootLayout() {
               <Stack.Screen name="stock/[id]" options={{ title: 'Mouvement de stock' }} />
               <Stack.Screen name="sale/[id]" options={{ title: 'Détail de la vente' }} />
               <Stack.Screen name="sync" options={{ title: 'Synchronisation' }} />
+              <Stack.Screen name="top-products" options={{ title: 'Meilleures ventes' }} />
               <Stack.Screen name="store-new" options={{ title: 'Nouvelle boutique' }} />
               <Stack.Screen name="scanner" options={{ title: 'Scanner', presentation: 'fullScreenModal', headerShown: false }} />
             </Stack.Protected>
             <Stack.Protected guard={phase === 'signedOut'}>
-              <Stack.Screen name="login" options={{ headerShown: false }} />
+              <Stack.Screen name="welcome" options={{ headerShown: false }} />
+              <Stack.Screen name="login" options={{ title: 'Connexion' }} />
               <Stack.Screen name="register" options={{ title: 'Créer un compte' }} />
             </Stack.Protected>
           </Stack>

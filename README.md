@@ -54,7 +54,7 @@ pip install -r requirements-dev.txt
 cp .env.example .env          # adapter DATABASE_URL et JWT_SECRET
 alembic upgrade head
 uvicorn app.main:app --reload --host 0.0.0.0
-pytest                        # 15 tests
+pytest                        # 16 tests
 ```
 
 ### 2. Mobile
@@ -92,4 +92,5 @@ Le scanner utilise la caméra : tester sur un **development build** (`npx expo r
 | Stock par mouvements, inventaire, alertes | Intégration fidèle des maquettes Figma validées |
 | Caisse hors ligne, règlements, annulation avec restauration | Configuration EAS (builds, stores), icônes adaptatives |
 | Synchronisation idempotente, conflits, ventes simultanées | Politique de confidentialité, conservation, ARTCI |
-| Tableau de bord local, rapport serveur | Tests sur appareils réels et avec des commerçants |
+| Tableau de bord local, rapport serveur, meilleures ventes mois / année | Tests sur appareils réels et avec des commerçants |
+| Page d'accueil avant connexion | |

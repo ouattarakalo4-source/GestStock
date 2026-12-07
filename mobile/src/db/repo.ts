@@ -764,3 +764,72 @@ export async function applyPull(data: PullPayload) {
     }
   });
 }
+
+// --------------------------------------------------------------------------- //
+// Meilleures ventes (mois / année), calculées sur les données locales
+// --------------------------------------------------------------------------- //
+
+export type TopPeriod = 'month' | 'year';
+
+export interface RankedProduct {
+  rank: number;
+  product_id: string;
+  name: string;
+  quantity: number;
+  amount: number;
+  sales_count: number;
+  share: number; // part du chiffre d'affaires (0 à 1)
+  previous_quantity: number;
+}
+
+export interface TopProductsReport {
+  label: string;
+  total_quantity: number;
+  total_amount: number;
+  products: RankedProduct[];
+}
+
+const MONTHS = ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre',
+  'Octobre', 'Novembre', 'Décembre'];
+
+/** Bornes [début, fin[ et début de la période précédente, en heure locale du téléphone. */
+export function periodBounds(period: TopPeriod, year: number, month: number) {
+  if (period === 'year') {
+    return { from: new Date(year, 0, 1), to: new Date(year + 1, 0, 1), prevFrom: new Date(year - 1, 0, 1), label: String(year) };
+  }
+  return {
+    from: new Date(year, month - 1, 1),
+    to: new Date(year, month, 1),
+    prevFrom: new Date(year, month - 2, 1),
+    label: `${MONTHS[month - 1]} ${year}`,
+  };
+}
+
+export async function topProducts(storeId: string, period: TopPeriod, year: number, month: number, limit = 20): Promise<TopProductsReport> {
+  const db = await getDb();
+  const { from, to, prevFrom, label } = periodBounds(period, year, month);
+  const ranking = (a: Date, b: Date) =>
+    db.getAllAsync<{ product_id: string; name: string; quantity: number; amount: number; sales_count: number }>(
+      `SELECT i.product_id, MAX(i.product_name) name, SUM(i.quantity) quantity, SUM(i.line_total) amount,
+         COUNT(DISTINCT i.sale_id) sales_count
+       FROM sale_items i JOIN sales s ON s.id = i.sale_id
+       WHERE s.store_id = ? AND s.status = 'VALIDATED' AND s.occurred_at >= ? AND s.occurred_at < ?
+       GROUP BY i.product_id ORDER BY quantity DESC, amount DESC`,
+      storeId, a.toISOString(), b.toISOString(),
+    );
+  const rows = await ranking(from, to);
+  const previous = new Map((await ranking(prevFrom, from)).map((r) => [r.product_id, r.quantity]));
+  const total_quantity = rows.reduce((s, r) => s + r.quantity, 0);
+  const total_amount = rows.reduce((s, r) => s + r.amount, 0);
+  return {
+    label,
+    total_quantity,
+    total_amount,
+    products: rows.slice(0, limit).map((r, i) => ({
+      ...r,
+      rank: i + 1,
+      share: total_amount ? r.amount / total_amount : 0,
+      previous_quantity: previous.get(r.product_id) ?? 0,
+    })),
+  };
+}

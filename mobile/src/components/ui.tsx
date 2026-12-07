@@ -61,8 +61,10 @@ export function T({
   color,
   style,
   numberOfLines,
+  onPress,
 }: {
   children: ReactNode;
+  onPress?: () => void;
   variant?: keyof typeof font;
   muted?: boolean;
   color?: string;
@@ -72,6 +74,8 @@ export function T({
   return (
     <Text
       numberOfLines={numberOfLines}
+      onPress={onPress}
+      suppressHighlighting
       style={[font[variant], { color: color ?? (muted ? colors.textMuted : colors.text) }, style]}
     >
       {children}
