@@ -1,0 +1,214 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-07T10:05:00Z"
+ },
+ "title": "GestStock v2 — Premium Business Dark",
+ "launch": {
+  "view": "canvas",
+  "page": "ecrans"
+ },
+ "pages": [
+  {
+   "id": "systeme",
+   "name": "Système de design"
+  },
+  {
+   "id": "ecrans",
+   "name": "Écrans"
+  }
+ ],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1280,
+   "h": 2800,
+   "title": "Fondations",
+   "page": "systeme"
+  },
+  "Composants.dc.html": {
+   "x": 1360,
+   "y": 0,
+   "w": 1280,
+   "h": 3000,
+   "title": "Composants",
+   "page": "systeme"
+  },
+  "Etats.dc.html": {
+   "x": 2720,
+   "y": 0,
+   "w": 1280,
+   "h": 2600,
+   "title": "États, retours et confirmations",
+   "page": "systeme"
+  },
+  "ecrans/Bienvenue.dc.html": {
+   "x": 0,
+   "y": 300,
+   "w": 390,
+   "h": 960,
+   "title": "00 · Bienvenue",
+   "page": "ecrans"
+  },
+  "ecrans/Connexion.dc.html": {
+   "x": 470,
+   "y": 300,
+   "w": 390,
+   "h": 844,
+   "title": "01 · Connexion",
+   "page": "ecrans"
+  },
+  "ecrans/Inscription.dc.html": {
+   "x": 940,
+   "y": 300,
+   "w": 390,
+   "h": 1140,
+   "title": "02 · Inscription",
+   "page": "ecrans"
+  },
+  "ecrans/Accueil.dc.html": {
+   "x": 0,
+   "y": 1860,
+   "w": 390,
+   "h": 940,
+   "title": "03 · Accueil",
+   "page": "ecrans"
+  },
+  "ecrans/Caisse.dc.html": {
+   "x": 470,
+   "y": 1860,
+   "w": 390,
+   "h": 844,
+   "title": "04 · Caisse",
+   "page": "ecrans"
+  },
+  "ecrans/Panier.dc.html": {
+   "x": 940,
+   "y": 1860,
+   "w": 390,
+   "h": 1000,
+   "title": "05 · Panier",
+   "page": "ecrans"
+  },
+  "ecrans/Vente.dc.html": {
+   "x": 1410,
+   "y": 1860,
+   "w": 390,
+   "h": 1340,
+   "title": "06 · Détail d’une vente",
+   "page": "ecrans"
+  },
+  "ecrans/Produits.dc.html": {
+   "x": 0,
+   "y": 3620,
+   "w": 390,
+   "h": 844,
+   "title": "07 · Produits",
+   "page": "ecrans"
+  },
+  "ecrans/Produit.dc.html": {
+   "x": 470,
+   "y": 3620,
+   "w": 390,
+   "h": 1240,
+   "title": "08 · Détail d’un produit",
+   "page": "ecrans"
+  },
+  "ecrans/AjoutProduit.dc.html": {
+   "x": 940,
+   "y": 3620,
+   "w": 390,
+   "h": 1200,
+   "title": "09 · Ajout d’un produit",
+   "page": "ecrans"
+  },
+  "ecrans/MeilleuresVentes.dc.html": {
+   "x": 1410,
+   "y": 3620,
+   "w": 390,
+   "h": 960,
+   "title": "10 · Meilleures ventes",
+   "page": "ecrans"
+  },
+  "ecrans/Synchronisation.dc.html": {
+   "x": 0,
+   "y": 5280,
+   "w": 390,
+   "h": 1080,
+   "title": "11 · Synchronisation",
+   "page": "ecrans"
+  },
+  "ecrans/Conflit.dc.html": {
+   "x": 470,
+   "y": 5280,
+   "w": 390,
+   "h": 940,
+   "title": "12 · Gestion d’un conflit",
+   "page": "ecrans"
+  },
+  "ecrans/Plus.dc.html": {
+   "x": 940,
+   "y": 5280,
+   "w": 390,
+   "h": 1640,
+   "title": "13 · Menu Plus",
+   "page": "ecrans"
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "Composants.dc.html",
+  "Etats.dc.html",
+  "ecrans/Bienvenue.dc.html",
+  "ecrans/Connexion.dc.html",
+  "ecrans/Inscription.dc.html",
+  "ecrans/Accueil.dc.html",
+  "ecrans/Caisse.dc.html",
+  "ecrans/Panier.dc.html",
+  "ecrans/Vente.dc.html",
+  "ecrans/Produits.dc.html",
+  "ecrans/Produit.dc.html",
+  "ecrans/AjoutProduit.dc.html",
+  "ecrans/MeilleuresVentes.dc.html",
+  "ecrans/Synchronisation.dc.html",
+  "ecrans/Conflit.dc.html",
+  "ecrans/Plus.dc.html"
+ ],
+ "notes": {
+  "t_acces": {
+   "x": 0,
+   "y": 20,
+   "text": "Accès",
+   "kind": "title1",
+   "maxW": 1330,
+   "page": "ecrans"
+  },
+  "t_vendre": {
+   "x": 0,
+   "y": 1580,
+   "text": "Vendre",
+   "kind": "title1",
+   "maxW": 1800,
+   "page": "ecrans"
+  },
+  "t_catalogue": {
+   "x": 0,
+   "y": 3340,
+   "text": "Catalogue et rapports",
+   "kind": "title1",
+   "maxW": 1800,
+   "page": "ecrans"
+  },
+  "t_systeme": {
+   "x": 0,
+   "y": 5000,
+   "text": "Synchronisation et compte",
+   "kind": "title1",
+   "maxW": 1330,
+   "page": "ecrans"
+  }
+ },
+ "designSystems": []
+}

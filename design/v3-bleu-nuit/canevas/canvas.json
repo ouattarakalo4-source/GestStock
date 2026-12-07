@@ -1,0 +1,468 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-07T12:00:00Z"
+ },
+ "title": "GestStock — Refonte bleu nuit et émeraude",
+ "launch": {
+  "view": "canvas",
+  "page": "dashboard"
+ },
+ "pages": [
+  {
+   "id": "fondations",
+   "name": "1 · Fondations"
+  },
+  {
+   "id": "composants",
+   "name": "2 · Composants"
+  },
+  {
+   "id": "auth",
+   "name": "3 · Authentification"
+  },
+  {
+   "id": "dashboard",
+   "name": "4 · Tableau de bord"
+  },
+  {
+   "id": "caisse",
+   "name": "5 · Point de vente"
+  },
+  {
+   "id": "stock",
+   "name": "6 · Inventaire"
+  },
+  {
+   "id": "ventes",
+   "name": "7 · Ventes"
+  },
+  {
+   "id": "synchro",
+   "name": "8 · Synchronisation"
+  },
+  {
+   "id": "reglages",
+   "name": "9 · Plus et réglages"
+  },
+  {
+   "id": "prototypes",
+   "name": "10 · Prototypes"
+  }
+ ],
+ "boards": {
+  "Fondations.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 2150,
+   "title": "Fondations",
+   "page": "fondations"
+  },
+  "ComposantsActions.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1080,
+   "title": "Composants, actions",
+   "page": "composants"
+  },
+  "ComposantsSaisie.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 820,
+   "title": "Composants, saisie",
+   "page": "composants"
+  },
+  "ComposantsDonnees.dc.html": {
+   "x": 3040,
+   "y": 0,
+   "w": 1440,
+   "h": 1500,
+   "title": "Composants, données",
+   "page": "composants",
+   "is_interactive": true
+  },
+  "ComposantsRetours.dc.html": {
+   "x": 4560,
+   "y": 0,
+   "w": 1440,
+   "h": 1440,
+   "title": "Composants, retours et navigation",
+   "page": "composants",
+   "is_interactive": true
+  },
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Bienvenue",
+   "page": "auth",
+   "is_interactive": true
+  },
+  "Connexion.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Connexion",
+   "page": "auth",
+   "is_interactive": true
+  },
+  "Inscription.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 1080,
+   "title": "Inscription",
+   "page": "auth",
+   "is_interactive": true
+  },
+  "MotDePasseOublie.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Mot de passe oublié",
+   "page": "auth",
+   "is_interactive": true
+  },
+  "CodeVerification.dc.html": {
+   "x": 1880,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Code de vérification",
+   "page": "auth",
+   "is_interactive": true
+  },
+  "Reinitialisation.dc.html": {
+   "x": 2350,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Nouveau mot de passe",
+   "page": "auth",
+   "is_interactive": true
+  },
+  "Accueil.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 1700,
+   "title": "Accueil",
+   "page": "dashboard",
+   "is_interactive": true
+  },
+  "PeriodePersonnalisee.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 1000,
+   "title": "Période personnalisée",
+   "page": "dashboard",
+   "is_interactive": true
+  },
+  "AccueilPremierLancement.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 960,
+   "title": "Accueil, premier lancement",
+   "page": "dashboard",
+   "is_interactive": true
+  },
+  "Vente.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 1100,
+   "title": "Vente",
+   "page": "caisse",
+   "is_interactive": true
+  },
+  "VenteIntrouvable.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 900,
+   "title": "Vente, produit introuvable",
+   "page": "caisse",
+   "is_interactive": true
+  },
+  "VenteStockInsuffisant.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 900,
+   "title": "Vente, stock insuffisant",
+   "page": "caisse",
+   "is_interactive": true
+  },
+  "Scanner.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Scanner",
+   "page": "caisse",
+   "is_interactive": true
+  },
+  "Panier.dc.html": {
+   "x": 1880,
+   "y": 0,
+   "w": 390,
+   "h": 1240,
+   "title": "Panier",
+   "page": "caisse",
+   "is_interactive": true
+  },
+  "VenteEnregistree.dc.html": {
+   "x": 2350,
+   "y": 0,
+   "w": 390,
+   "h": 900,
+   "title": "Vente enregistrée",
+   "page": "caisse",
+   "is_interactive": true
+  },
+  "Produits.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 1180,
+   "title": "Produits",
+   "page": "stock",
+   "is_interactive": true
+  },
+  "ProduitDetail.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 1300,
+   "title": "Détail du produit",
+   "page": "stock",
+   "is_interactive": true
+  },
+  "ProduitFormulaire.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 1620,
+   "title": "Nouveau produit",
+   "page": "stock",
+   "is_interactive": true
+  },
+  "ProduitSuppression.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Suppression d’un produit",
+   "page": "stock",
+   "is_interactive": true
+  },
+  "Ventes.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 1300,
+   "title": "Ventes",
+   "page": "ventes",
+   "is_interactive": true
+  },
+  "VenteDetail.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 1240,
+   "title": "Détail d’une vente",
+   "page": "ventes",
+   "is_interactive": true
+  },
+  "Synchronisation.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 1500,
+   "title": "Synchronisation",
+   "page": "synchro",
+   "is_interactive": true
+  },
+  "SynchronisationHorsLigne.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 1000,
+   "title": "Synchronisation, hors ligne",
+   "page": "synchro",
+   "is_interactive": true
+  },
+  "Conflit.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 1140,
+   "title": "Conflit de synchronisation",
+   "page": "synchro",
+   "is_interactive": true
+  },
+  "Plus.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 1720,
+   "title": "Plus",
+   "page": "reglages",
+   "is_interactive": true
+  },
+  "MeilleuresVentes.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 1540,
+   "title": "Produits les plus vendus",
+   "page": "reglages",
+   "is_interactive": true
+  },
+  "Abonnement.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 1180,
+   "title": "Abonnement",
+   "page": "reglages",
+   "is_interactive": true
+  },
+  "Parcours.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 760,
+   "title": "Parcours",
+   "page": "prototypes",
+   "is_interactive": true
+  }
+ },
+ "order": [
+  "Fondations.dc.html",
+  "ComposantsActions.dc.html",
+  "ComposantsSaisie.dc.html",
+  "ComposantsDonnees.dc.html",
+  "ComposantsRetours.dc.html",
+  "Main.dc.html",
+  "Connexion.dc.html",
+  "Inscription.dc.html",
+  "MotDePasseOublie.dc.html",
+  "CodeVerification.dc.html",
+  "Reinitialisation.dc.html",
+  "Accueil.dc.html",
+  "PeriodePersonnalisee.dc.html",
+  "AccueilPremierLancement.dc.html",
+  "Vente.dc.html",
+  "VenteIntrouvable.dc.html",
+  "VenteStockInsuffisant.dc.html",
+  "Scanner.dc.html",
+  "Panier.dc.html",
+  "VenteEnregistree.dc.html",
+  "Produits.dc.html",
+  "ProduitDetail.dc.html",
+  "ProduitFormulaire.dc.html",
+  "ProduitSuppression.dc.html",
+  "Ventes.dc.html",
+  "VenteDetail.dc.html",
+  "Synchronisation.dc.html",
+  "SynchronisationHorsLigne.dc.html",
+  "Conflit.dc.html",
+  "Plus.dc.html",
+  "MeilleuresVentes.dc.html",
+  "Abonnement.dc.html",
+  "Parcours.dc.html"
+ ],
+ "notes": {
+  "t_fondations": {
+   "x": 0,
+   "y": -300,
+   "text": "Fondations",
+   "kind": "title1",
+   "maxW": 1440,
+   "page": "fondations"
+  },
+  "t_composants": {
+   "x": 0,
+   "y": -300,
+   "text": "Composants",
+   "kind": "title1",
+   "maxW": 6000,
+   "page": "composants"
+  },
+  "t_auth": {
+   "x": 0,
+   "y": -300,
+   "text": "Authentification",
+   "kind": "title1",
+   "maxW": 2740,
+   "page": "auth"
+  },
+  "t_dashboard": {
+   "x": 0,
+   "y": -300,
+   "text": "Tableau de bord",
+   "kind": "title1",
+   "maxW": 1330,
+   "page": "dashboard"
+  },
+  "t_caisse": {
+   "x": 0,
+   "y": -300,
+   "text": "Point de vente",
+   "kind": "title1",
+   "maxW": 2740,
+   "page": "caisse"
+  },
+  "t_stock": {
+   "x": 0,
+   "y": -300,
+   "text": "Inventaire",
+   "kind": "title1",
+   "maxW": 1800,
+   "page": "stock"
+  },
+  "t_ventes": {
+   "x": 0,
+   "y": -300,
+   "text": "Ventes",
+   "kind": "title1",
+   "maxW": 900,
+   "page": "ventes"
+  },
+  "t_synchro": {
+   "x": 0,
+   "y": -300,
+   "text": "Synchronisation",
+   "kind": "title1",
+   "maxW": 1330,
+   "page": "synchro"
+  },
+  "t_reglages": {
+   "x": 0,
+   "y": -300,
+   "text": "Plus et réglages",
+   "kind": "title1",
+   "maxW": 1330,
+   "page": "reglages"
+  },
+  "t_prototypes": {
+   "x": 0,
+   "y": -300,
+   "text": "Prototypes",
+   "kind": "title1",
+   "maxW": 1440,
+   "page": "prototypes"
+  }
+ },
+ "designSystems": []
+}

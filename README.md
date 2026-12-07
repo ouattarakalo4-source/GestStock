@@ -29,6 +29,7 @@ GestStock/
 │   ├── src/components/ Composants réutilisables
 │   └── src/theme.ts    Identité visuelle bleu nuit
 ├── docs/               Dossier de conception
+├── design/             Maquettes : v3 bleu nuit + émeraude retenue, export SVG pour Figma
 └── docker-compose.yml  PostgreSQL + API
 ```
 
@@ -81,6 +82,7 @@ Le scanner utilise la caméra : tester sur un **development build** (`npx expo r
 | [docs/04-api.md](docs/04-api.md) | Routes de l'API |
 | [docs/05-parcours-utilisateurs.md](docs/05-parcours-utilisateurs.md) | Navigation, caisse, cycle de vie d'une vente |
 | [docs/06-tests-et-recette.md](docs/06-tests-et-recette.md) | Correspondance tests ↔ critères MVP, plan de recette |
+| [design/README.md](design/README.md) | Maquettes v3 retenues, système de design, export Figma |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Conventions Git et de code de l'équipe |
 
 ## État du MVP
@@ -89,8 +91,9 @@ Le scanner utilise la caméra : tester sur un **development build** (`npx expo r
 |---|---|
 | Auth JWT, multi-boutiques, forfaits configurables, rôles | Écrans de gestion des membres côté mobile |
 | Produits, catégories, scan code-barres, unicité SKU / code-barres | Export PDF / Excel des rapports |
-| Stock par mouvements, inventaire, alertes | Intégration fidèle des maquettes Figma validées |
+| Stock par mouvements, inventaire, alertes | Intégration de la maquette v3 (bleu nuit + émeraude) dans l'app mobile |
 | Caisse hors ligne, règlements, annulation avec restauration | Configuration EAS (builds, stores), icônes adaptatives |
 | Synchronisation idempotente, conflits, ventes simultanées | Politique de confidentialité, conservation, ARTCI |
 | Tableau de bord local, rapport serveur, meilleures ventes mois / année | Tests sur appareils réels et avec des commerçants |
-| Page d'accueil avant connexion | |
+| Page d'accueil avant connexion | Réinitialisation du mot de passe par code SMS ou e-mail |
+| Maquette v3 retenue (33 planches, design system) | |
