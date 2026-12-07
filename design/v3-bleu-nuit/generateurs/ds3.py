@@ -154,13 +154,15 @@ def chip(label, selected=False, count=None, icon=None):
             f'color: {fg}; border: 1px solid {bd}; font-size: 14px; font-weight: 600; flex-shrink: 0">{lead}{label}{n}</button>')
 
 
-def segmented(options, active=0):
+def segmented(options, active=0, hrefs=None):
     items = []
     for i, o in enumerate(options):
         on = i == active
         sep = f"border-left: 1px solid {C['line2']};" if i else ""
-        items.append(f'<button class="btn" role="tab" aria-selected="{"true" if on else "false"}" style="flex: 1; height: 44px; border-radius: 0; gap: 6px; padding: 0 8px; font-size: 14px; font-weight: 600; {sep}'
-                     f'background: {C["em_bg"] if on else "transparent"}; color: {C["em_txt"] if on else C["t1"]}">{ic("check", 16, C["em_txt"], 2.2) if on else ""}{o}</button>')
+        h = (hrefs or {}).get(i)
+        tag, hh = ("a", f' href="{h}"') if h else ("button", "")
+        items.append(f'<{tag}{hh} class="btn" role="tab" aria-selected="{"true" if on else "false"}" style="flex: 1; height: 44px; border-radius: 0; gap: 6px; padding: 0 8px; font-size: 14px; font-weight: 600; {sep}'
+                     f'background: {C["em_bg"] if on else "transparent"}; color: {C["em_txt"] if on else C["t1"]}">{ic("check", 16, C["em_txt"], 2.2) if on else ""}{o}</{tag}>')
     return f'<div class="row" role="tablist" style="border: 1px solid {C["line2"]}; border-radius: 22px; overflow: hidden">{"".join(items)}</div>'
 
 
@@ -376,6 +378,7 @@ body{{margin:0;background:#0C1427}}
 .amt{{font-family:Manrope,Inter,sans-serif;font-weight:800;letter-spacing:-0.03em;font-variant-numeric:tabular-nums}}
 .btn{{font-family:Inter,sans-serif;border:0;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:26px;font-weight:600;cursor:pointer;text-decoration:none}}
 .row{{display:flex;align-items:center}}
+.hs{{scrollbar-width:none}}.hs::-webkit-scrollbar{{display:none}}
 .col{{display:flex;flex-direction:column}}
 a{{color:inherit;text-decoration:none}}
 h1,h2,h3,p{{margin:0}}

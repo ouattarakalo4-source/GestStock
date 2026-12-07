@@ -29,7 +29,7 @@ def col(*parts, gap=4, extra=""):
 
 
 def scroller(*parts):
-    return f'<div class="row" style="gap: 8px; margin: 0 -20px; padding: 0 20px; overflow-x: auto">{"".join(parts)}</div>'
+    return f'<div class="row hs" style="gap: 8px; margin: 0 -20px; padding: 0 20px; overflow-x: auto">{"".join(parts)}</div>'
 
 
 def lum(h):
@@ -64,18 +64,19 @@ def stock_pill(q, s):
     return pill("ok", "En stock")
 
 
-def add_btn():
-    return (f'<button class="btn" aria-label="Ajouter au panier" style="width: 44px; height: 44px; padding: 0; border-radius: 22px; background: {C["em_bg"]}; flex-shrink: 0">'
-            f'{ic("plus", 22, C["em_txt"], 2.2)}</button>')
+def add_btn(href=None):
+    tag, h = ("a", f' href="{href}"') if href else ("button", "")
+    return (f'<{tag}{h} class="btn" aria-label="Ajouter au panier" style="width: 44px; height: 44px; padding: 0; border-radius: 22px; background: {C["em_bg"]}; flex-shrink: 0">'
+            f'{ic("plus", 22, C["em_txt"], 2.2)}</{tag}>')
 
 
-def pos_row(p, inc=0):
+def pos_row(p, inc=0, href=None):
     n, cat, sku, a, v, q, s = p
     if q == 0:
         right = pill("err", "Rupture")
         stock = muted("Plus en stock", 13, C["err"])
     else:
-        right = stepper(inc, True) if inc else add_btn()
+        right = stepper(inc, True) if inc else add_btn(href)
         stock = muted(f"{q} en stock", 13, C["warn"] if q <= s else C["t2"])
     op = ""
     return (f'<div class="row" style="gap: 12px; padding: 12px 16px; {op}{f"background: {C["em_bg"]};" if inc else ""}">{thumb(cat)}'
@@ -177,7 +178,7 @@ def gen_auth():
                       field("E-mail (facultatif)", "", "mail", placeholder="vous@exemple.ci", mode="email"),
                       field("Mot de passe", "", "lock", eye, helper="8 caractères minimum, dont un chiffre."), gap=16)
                 + checkbox("J’accepte les conditions d’utilisation", True)
-                + button("primaire", "Créer mon compte", href="Accueil.dc.html")
+                + button("primaire", "Créer mon compte", href="AccueilPremierLancement.dc.html")
                 + f'<p style="text-align: center; font-size: 14px; color: {C["t2"]}">Déjà inscrit ? <a href="Connexion.dc.html" style="font-weight: 600; color: {C["em_txt"]}">Se connecter</a></p>')
 
     auth_screen("MotDePasseOublie.dc.html", "Mot de passe oublié", 844, auth_head("Mot de passe oublié", "Indiquez l’identifiant de votre compte. Nous y envoyons un code à 6 chiffres.", "Connexion.dc.html")
@@ -189,9 +190,9 @@ def gen_auth():
     box = lambda d, on=False: (f'<span class="row amt" style="flex: 1; height: 56px; justify-content: center; border-radius: 12px; font-size: 24px; background: {C["card"]}; '
                                f'border: {"2px solid " + C["em_txt"] if on else "1px solid " + C["line2"]}">{d}</span>')
     auth_screen("CodeVerification.dc.html", "Code de vérification", 844, auth_head("Entrez le code", "Envoyé par SMS au numéro se terminant par 21.", "MotDePasseOublie.dc.html")
-                + col(f'<div class="row" role="group" aria-label="Code à 6 chiffres" style="gap: 8px">{"".join(box(d) for d in "4827")}{box("", True)}{box("")}</div>',
+                + col(f'<div class="row" role="group" aria-label="Code à 6 chiffres" style="gap: 8px">{"".join(box(d) for d in "48271")}{box("6", True)}</div>',
                       row(ic("clock", 16, C["t2"]), muted("Renvoyer le code dans 0:42", 14), gap=8), gap=14)
-                + button("primaire", "Vérifier le code", state="disabled")
+                + button("primaire", "Vérifier le code", href="Reinitialisation.dc.html")
                 + f'<div class="row" style="justify-content: center">{link("Recevoir le code par e-mail", "MotDePasseOublie.dc.html")}</div>')
 
     rule = lambda t, ok: row(ic("check" if ok else "x", 16, C["ok"] if ok else C["t2"], 2.4), muted(t, 13, C["t1"] if ok else C["t2"]), gap=8)
@@ -228,7 +229,7 @@ def gen_dashboard():
                  + bars([142, 96, 168, 121, 205, 233, 188], ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Auj."], 6, 110), gap=16, pad=16)
     top = col(h2("Meilleures ventes du mois", link("Tout voir", "MeilleuresVentes.dc.html")),
               group([top_row(i, t, 312) for i, t in enumerate(TOP[:3])]), gap=8)
-    inner = appbar_main() + body(segmented(["Aujourd’hui", "7 jours", "Mois", "Période"], 0), hero, stats, quick, alerts, chart, top, gap=20)
+    inner = appbar_main() + body(segmented(["Aujourd’hui", "7 jours", "Mois", "Période"], 0, {3: "PeriodePersonnalisee.dc.html"}), hero, stats, quick, alerts, chart, top, gap=20)
     save("Accueil.dc.html", phone("Accueil", 1700, inner, "Accueil"))
 
     # période personnalisée : feuille
@@ -243,11 +244,11 @@ def gen_dashboard():
     cal = (f'<div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px">'
            + "".join(f'<span style="text-align: center; font-size: 12px; font-weight: 600; color: {C["t2"]}">{x}</span>' for x in "LMMJVSD")
            + pad + "".join(days) + '</div>')
-    sh = sheet(h2("Période personnalisée", icon_button("x", "Fermer", size=40))
+    sh = sheet(h2("Période personnalisée", icon_button("x", "Fermer", size=40, href="Accueil.dc.html"))
                + row(field("Du", "01/12/2026", "calendar", state="focus"), field("Au", "07/12/2026", "calendar", state="filled"), gap=12)
                + row(icon_button("chevron-left", "Mois précédent", size=40), f'<span style="flex: 1; text-align: center; {DISPLAY} font-size: 16px; font-weight: 700">Décembre 2026</span>',
                      icon_button("chevron-right", "Mois suivant", size=40))
-               + cal + row(button("contour", "Effacer"), button("primaire", "Appliquer"), gap=12), top=196)
+               + cal + row(button("contour", "Effacer", href="Accueil.dc.html"), button("primaire", "Appliquer", href="Accueil.dc.html"), gap=12), top=196)
     save("PeriodePersonnalisee.dc.html", phone("Période personnalisée", 1000, appbar_main() + body(segmented(["Aujourd’hui", "7 jours", "Mois", "Période"], 3), hero), "Accueil", scrim() + sh))
 
     # premier lancement
@@ -277,7 +278,7 @@ CATS = lambda a=0: scroller(*[chip(l, i == a, c) for i, (l, c) in enumerate([("T
 
 
 def gen_pos():
-    lst = group([pos_row(P[0], 1), pos_row(P[4], 2), pos_row(P[2]), pos_row(P[1]), pos_row(P[3]), pos_row(P[7]), pos_row(P[6])])
+    lst = group([pos_row(P[0], 1), pos_row(P[4], 2), pos_row(P[2]), pos_row(P[1], href="VenteStockInsuffisant.dc.html"), pos_row(P[3]), pos_row(P[7]), pos_row(P[6])])
     inner = appbar_title("Vente", "attente") + body(search(scan_href="Scanner.dc.html"), CATS(), lst, gap=16, pb=180)
     save("Vente.dc.html", phone("Vente", 1100, inner, "Vente", cart_bar()))
 
@@ -294,7 +295,7 @@ def gen_pos():
                + f'<p style="font-size: 15px; line-height: 22px; color: {C["t1"]}">Vous ajoutez 3 unités, il en reste 2 selon ce téléphone.</p>'
                + card(kv("Demandé", "3") + kv("Disponible", pill("warn", "2 en stock")) + kv("Dernière synchro", "il y a 4 min"), gap=6, bg=C["surf"])
                + muted("Une vente faite sur un autre appareil peut ne pas être encore arrivée.", 13)
-               + col(button("primaire", "Vendre les 2 disponibles"), button("contour", "Annuler"), gap=10), top=430)
+               + col(button("primaire", "Vendre les 2 disponibles", href="Panier.dc.html"), button("contour", "Annuler", href="Vente.dc.html"), gap=10), top=430)
     base = appbar_title("Vente", "attente") + body(search(), CATS(), group([pos_row(P[0], 1), pos_row(P[1], 2), pos_row(P[2])]), gap=16)
     save("VenteStockInsuffisant.dc.html", phone("Vente, stock insuffisant", 900, base, "Vente", scrim() + sh))
 
@@ -506,7 +507,7 @@ def gen_sync():
         version("Garder la version du serveur", "Modifiée par Koné sur la tablette, aujourd’hui à 09:58", "4 700", False),
         version("Garder la version de ce téléphone", "Modifiée par vous, aujourd’hui à 10:05", "4 500", True),
         banner("warn", "Conséquence de ce choix", "Le prix 4 500 FCFA remplacera 4 700 FCFA sur tous les appareils. Les ventes déjà faites gardent le prix auquel elles ont été conclues."),
-        col(button("primaire", "Appliquer : garder ce téléphone"), button("texte", "Décider plus tard", href="Synchronisation.dc.html"),
+        col(button("primaire", "Appliquer : garder ce téléphone", href="Synchronisation.dc.html"), button("texte", "Décider plus tard", href="Synchronisation.dc.html"),
             muted("Tant que le conflit n’est pas résolu, la modification reste sur ce téléphone et n’est pas envoyée.", 12), gap=8), gap=20, pb=32)
     save("Conflit.dc.html", phone("Conflit de synchronisation", 1140, inner))
 
