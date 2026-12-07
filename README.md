@@ -46,6 +46,8 @@ docker compose up --build
 # API : http://localhost:8000  ·  Documentation : http://localhost:8000/docs
 ```
 
+La base Docker est exposée sur le port **5433** du PC (pour ne pas gêner un PostgreSQL déjà installé sur 5432). Pour un autre port : `DB_PORT=5434 docker compose up`.
+
 Sans Docker (PostgreSQL installé localement) :
 
 ```bash

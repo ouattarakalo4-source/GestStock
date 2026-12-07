@@ -5,8 +5,10 @@ services:
       POSTGRES_USER: geststock
       POSTGRES_PASSWORD: geststock
       POSTGRES_DB: geststock
+    # Port exposé sur le PC : 5433 par défaut, pour ne pas entrer en conflit
+    # avec un PostgreSQL déjà installé (5432). L'API, elle, passe par le réseau Docker.
     ports:
-      - "5432:5432"
+      - "${DB_PORT:-5433}:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
