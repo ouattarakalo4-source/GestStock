@@ -431,61 +431,113 @@ export async function cancelSale(sale: Sale, reason: string | null) {
 // --------------------------------------------------------------------------- //
 
 export interface DashboardStats {
-  todayCount: number;
-  todayAmount: number;
+  /** Ventes de la période choisie. */
+  count: number;
+  amount: number;
   paidAmount: number;
+  unpaidInPeriod: number;
+  /** Ventes de la période pas encore confirmées par le serveur. */
+  pendingCount: number;
+  /** Même durée juste avant la période, pour la comparaison. */
+  previousAmount: number;
+  /** Impayés à encaisser, toutes dates confondues. */
   unpaidAmount: number;
+  unpaidCount: number;
   productsCount: number;
   outOfStock: number;
   lowStock: number;
   stockValue: number;
-  last7: { day: string; amount: number }[];
-  top: { name: string; quantity: number }[];
+  /** Barres du graphique : un point par jour (≤ 31 jours) ou par semaine. */
+  series: { label: string; amount: number; current: boolean }[];
+  top: { name: string; quantity: number; amount: number }[];
   alerts: Product[];
+  /** Compatibilité avec l'ancien écran. */
+  todayCount: number;
+  todayAmount: number;
+  last7: { day: string; amount: number }[];
 }
 
-export async function dashboardStats(storeId: string): Promise<DashboardStats> {
+export interface DateRange {
+  /** Début inclus, ISO. */
+  from: string;
+  /** Fin exclue, ISO. */
+  to: string;
+}
+
+const DAY_MS = 86_400_000;
+const DAYS = ['Di', 'Lu', 'Ma', 'Me', 'Je', 'Ve', 'Sa'];
+
+export async function dashboardStats(
+  storeId: string,
+  range: DateRange = { from: startOfDayIso(), to: startOfDayIso(1) },
+): Promise<DashboardStats> {
   const db = await getDb();
-  const today = startOfDayIso();
-  const t = await db.getFirstAsync<{ c: number; a: number; p: number }>(
-    `SELECT COUNT(*) c, COALESCE(SUM(total_amount),0) a,
-       COALESCE(SUM(CASE WHEN payment_status='PAID' THEN total_amount ELSE 0 END),0) p
-     FROM sales WHERE store_id = ? AND status = 'VALIDATED' AND occurred_at >= ?`, storeId, today,
-  );
-  const unpaid = await db.getFirstAsync<{ a: number }>(
-    `SELECT COALESCE(SUM(total_amount),0) a FROM sales
+  const sumIn = async (from: string, to: string) =>
+    db.getFirstAsync<{ c: number; a: number; p: number; u: number; pend: number }>(
+      `SELECT COUNT(*) c, COALESCE(SUM(total_amount),0) a,
+         COALESCE(SUM(CASE WHEN payment_status='PAID' THEN total_amount ELSE 0 END),0) p,
+         COALESCE(SUM(CASE WHEN payment_status='UNPAID' THEN total_amount ELSE 0 END),0) u,
+         COALESCE(SUM(CASE WHEN sync_status != 'SYNCED' THEN 1 ELSE 0 END),0) pend
+       FROM sales WHERE store_id = ? AND status = 'VALIDATED' AND occurred_at >= ? AND occurred_at < ?`,
+      storeId, from, to,
+    );
+  const fromMs = new Date(range.from).getTime();
+  const toMs = new Date(range.to).getTime();
+  const span = Math.max(DAY_MS, toMs - fromMs);
+  const t = await sumIn(range.from, range.to);
+  const prev = await sumIn(new Date(fromMs - span).toISOString(), range.from);
+  const today = await sumIn(startOfDayIso(), startOfDayIso(1));
+  const unpaid = await db.getFirstAsync<{ c: number; a: number }>(
+    `SELECT COUNT(*) c, COALESCE(SUM(total_amount),0) a FROM sales
      WHERE store_id = ? AND status = 'VALIDATED' AND payment_status = 'UNPAID'`, storeId,
   );
   const products = await listProducts(storeId);
-  const alerts = products.filter((p) => p.quantity <= p.alert_threshold);
-  const last7: { day: string; amount: number }[] = [];
-  for (let i = 6; i >= 0; i--) {
-    const from = startOfDayIso(-i);
-    const to = startOfDayIso(-i + 1);
+  const alerts = products.filter((p) => p.quantity <= p.alert_threshold).sort((a, b) => a.quantity - b.quantity);
+
+  // Graphique : 7 jours minimum, par jour jusqu'à 31 jours, par semaine au-delà.
+  const days = Math.round(span / DAY_MS);
+  const chartFrom = days < 7 ? toMs - 7 * DAY_MS : fromMs;
+  const step = days > 31 ? 7 * DAY_MS : DAY_MS;
+  const series: DashboardStats['series'] = [];
+  const nowMs = Date.now();
+  for (let a = chartFrom; a < toMs; a += step) {
+    const b = Math.min(a + step, toMs);
     const r = await db.getFirstAsync<{ a: number }>(
       `SELECT COALESCE(SUM(total_amount),0) a FROM sales
-       WHERE store_id = ? AND status = 'VALIDATED' AND occurred_at >= ? AND occurred_at < ?`, storeId, from, to,
+       WHERE store_id = ? AND status = 'VALIDATED' AND occurred_at >= ? AND occurred_at < ?`,
+      storeId, new Date(a).toISOString(), new Date(b).toISOString(),
     );
-    const d = new Date(from);
-    last7.push({ day: ['Di', 'Lu', 'Ma', 'Me', 'Je', 'Ve', 'Sa'][d.getDay()], amount: r?.a ?? 0 });
+    const d = new Date(a);
+    const label = step === DAY_MS ? (days > 7 ? String(d.getDate()) : DAYS[d.getDay()]) : `${d.getDate()}/${d.getMonth() + 1}`;
+    series.push({ label, amount: r?.a ?? 0, current: nowMs >= a && nowMs < b });
   }
-  const top = await db.getAllAsync<{ name: string; quantity: number }>(
-    `SELECT i.product_name name, SUM(i.quantity) quantity FROM sale_items i JOIN sales s ON s.id = i.sale_id
-     WHERE s.store_id = ? AND s.status = 'VALIDATED' AND s.occurred_at >= ?
-     GROUP BY i.product_id ORDER BY quantity DESC LIMIT 5`, storeId, startOfDayIso(-29),
+  const last7 = series.slice(-7).map((s) => ({ day: s.label, amount: s.amount }));
+
+  const top = await db.getAllAsync<{ name: string; quantity: number; amount: number }>(
+    `SELECT i.product_name name, SUM(i.quantity) quantity, SUM(i.quantity * i.unit_price) amount
+     FROM sale_items i JOIN sales s ON s.id = i.sale_id
+     WHERE s.store_id = ? AND s.status = 'VALIDATED' AND s.occurred_at >= ? AND s.occurred_at < ?
+     GROUP BY i.product_id ORDER BY amount DESC LIMIT 3`, storeId, range.from, range.to,
   );
   return {
-    todayCount: t?.c ?? 0,
-    todayAmount: t?.a ?? 0,
+    count: t?.c ?? 0,
+    amount: t?.a ?? 0,
     paidAmount: t?.p ?? 0,
+    unpaidInPeriod: t?.u ?? 0,
+    pendingCount: t?.pend ?? 0,
+    previousAmount: prev?.a ?? 0,
     unpaidAmount: unpaid?.a ?? 0,
+    unpaidCount: unpaid?.c ?? 0,
     productsCount: products.length,
     outOfStock: products.filter((p) => p.quantity <= 0).length,
     lowStock: products.filter((p) => p.quantity > 0 && p.quantity <= p.alert_threshold).length,
     stockValue: products.reduce((s, p) => s + Math.max(0, p.quantity) * p.purchase_price, 0),
-    last7,
+    series,
     top,
     alerts: alerts.slice(0, 8),
+    todayCount: today?.c ?? 0,
+    todayAmount: today?.a ?? 0,
+    last7,
   };
 }
 

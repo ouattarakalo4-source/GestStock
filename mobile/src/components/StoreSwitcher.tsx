@@ -22,23 +22,32 @@ export function StoreSwitcher() {
         disabled={!many}
         onPress={() => setOpen(true)}
         accessibilityLabel={`Boutique : ${current.name}${many ? ', changer de boutique' : ''}`}
-        style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}
+        style={{ flexDirection: 'row', alignItems: 'center', gap: 12, flexShrink: 1 }}
       >
-        <Ionicons name="storefront-outline" size={18} color={colors.textMuted} />
-        <T variant="h3" numberOfLines={1}>
-          {current.name}
-        </T>
-        {many && <Ionicons name="chevron-down" size={16} color={colors.textMuted} />}
+        <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: colors.surfaceAlt, alignItems: 'center', justifyContent: 'center' }}>
+          <Ionicons name="storefront-outline" size={20} color={colors.text} />
+        </View>
+        <View style={{ flexShrink: 1 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+            <T variant="h2" numberOfLines={1} style={{ fontSize: 16, lineHeight: 20, flexShrink: 1 }}>
+              {current.name}
+            </T>
+            {many && <Ionicons name="chevron-down" size={16} color={colors.textMuted} />}
+          </View>
+          <T variant="tiny" muted>
+            {{ OWNER: 'Propriétaire', MANAGER: 'Gérant', CASHIER: 'Caissier' }[current.role]}
+          </T>
+        </View>
       </Pressable>
       <Modal visible={open} transparent animationType="fade" onRequestClose={() => setOpen(false)}>
-        <Pressable style={{ flex: 1, backgroundColor: '#000A', justifyContent: 'flex-end' }} onPress={() => setOpen(false)}>
+        <Pressable style={{ flex: 1, backgroundColor: 'rgba(4,8,18,0.62)', justifyContent: 'flex-end' }} onPress={() => setOpen(false)}>
           <View
             style={{
               backgroundColor: colors.surface,
               padding: spacing.lg,
               gap: spacing.sm,
-              borderTopLeftRadius: radius.lg,
-              borderTopRightRadius: radius.lg,
+              borderTopLeftRadius: radius.sheet,
+              borderTopRightRadius: radius.sheet,
               paddingBottom: 40,
             }}
           >
@@ -53,7 +62,8 @@ export function StoreSwitcher() {
                 style={{
                   padding: spacing.md,
                   borderRadius: radius.sm,
-                  backgroundColor: s.id === current.id ? colors.accent : colors.surfaceAlt,
+                  backgroundColor: s.id === current.id ? colors.primarySoft : colors.surfaceAlt,
+                  minHeight: 52,
                   flexDirection: 'row',
                   alignItems: 'center',
                   gap: spacing.sm,
@@ -61,7 +71,7 @@ export function StoreSwitcher() {
               >
                 <Ionicons name="storefront" size={18} color={colors.text} />
                 <T style={{ flex: 1 }}>{s.name}</T>
-                {s.id === current.id && <Ionicons name="checkmark" size={18} color={colors.primary} />}
+                {s.id === current.id && <Ionicons name="checkmark" size={18} color={colors.primaryText} />}
               </Pressable>
             ))}
           </View>

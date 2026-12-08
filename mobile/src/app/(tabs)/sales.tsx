@@ -1,5 +1,5 @@
-import { router } from 'expo-router';
-import { useState } from 'react';
+import { router, useLocalSearchParams } from 'expo-router';
+import { useEffect, useState } from 'react';
 import { FlatList, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -21,7 +21,12 @@ const FILTERS: { value: SaleFilter; label: string }[] = [
 
 export default function Sales() {
   const storeId = useSession((s) => s.storeId)!;
-  const [filter, setFilter] = useState<SaleFilter>('ALL');
+  const params = useLocalSearchParams<{ filter?: SaleFilter }>();
+  const [filter, setFilter] = useState<SaleFilter>(params.filter ?? 'ALL');
+  // Lien depuis l'Accueil (« Impayés ») : applique le filtre demandé.
+  useEffect(() => {
+    if (params.filter && FILTERS.some((f) => f.value === params.filter)) setFilter(params.filter);
+  }, [params.filter]);
   const { data: sales = [] } = useLocal(['sales', filter], () => listSales(storeId, filter));
 
   return (
