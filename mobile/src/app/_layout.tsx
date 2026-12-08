@@ -72,8 +72,8 @@ export default function RootLayout() {
             </Stack.Protected>
             <Stack.Protected guard={phase === 'signedOut'}>
               <Stack.Screen name="welcome" options={{ headerShown: false }} />
-              <Stack.Screen name="login" options={{ title: 'Connexion' }} />
-              <Stack.Screen name="register" options={{ title: 'Créer un compte' }} />
+              <Stack.Screen name="login" options={{ headerShown: false }} />
+              <Stack.Screen name="register" options={{ headerShown: false }} />
             </Stack.Protected>
           </Stack>
         )}

@@ -1,10 +1,14 @@
-import { API_URL } from '@/lib/util';
+import { Ionicons } from '@expo/vector-icons';
+import { router } from 'expo-router';
 import { useState } from 'react';
+import { View } from 'react-native';
 
 import { NetworkError, register } from '@/api/client';
-import { Button, Field, Screen, T } from '@/components/ui';
+import { AuthHeader } from '@/components/AuthHeader';
+import { Banner, Button, Field, IconButton, LinkText, Row, Screen, T } from '@/components/ui';
+import { API_URL } from '@/lib/util';
 import { useSession } from '@/store/session';
-import { colors } from '@/theme';
+import { colors, spacing } from '@/theme';
 
 export default function RegisterScreen() {
   const [form, setForm] = useState({
@@ -12,16 +16,18 @@ export default function RegisterScreen() {
     identifier: '',
     password: '',
     organization_name: '',
-    store_name: 'Ma boutique principale',
+    store_name: '',
     store_activity: '',
   });
+  const [show, setShow] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const set = (k: keyof typeof form) => (v: string) => setForm((f) => ({ ...f, [k]: v }));
+  const longEnough = form.password.length >= 8;
 
   const submit = async () => {
     setError(null);
-    if (form.password.length < 8) return setError('Le mot de passe doit contenir au moins 8 caractères');
+    if (!longEnough) return setError('Le mot de passe doit contenir au moins 8 caractères.');
     setLoading(true);
     try {
       const id = form.identifier.trim();
@@ -36,39 +42,63 @@ export default function RegisterScreen() {
       await useSession.getState().refreshMe();
       useSession.setState({ phase: 'signedIn' });
     } catch (e) {
-      setError(e instanceof NetworkError ? `Serveur injoignable. Connexion Internet requise pour créer un compte.${__DEV__ ? `\n(${API_URL})` : ''}` : (e as Error).message);
+      setError(
+        e instanceof NetworkError
+          ? `Serveur injoignable. Une connexion Internet est nécessaire pour créer un compte.${__DEV__ ? `\n(${API_URL})` : ''}`
+          : (e as Error).message,
+      );
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <Screen edges={['bottom']}>
-      <T muted>Seules les informations nécessaires à votre activité sont demandées.</T>
-      <Field label="Votre nom (affiché aux vendeurs)" value={form.display_name} onChangeText={set('display_name')} />
+    <Screen edges={['top', 'bottom']}>
+      <AuthHeader title="Créer votre compte" subtitle="Seules les informations nécessaires à votre activité sont demandées." />
+      <Field label="Votre nom" icon="person-outline" value={form.display_name} onChangeText={set('display_name')} placeholder="Ex. Awa Koné" autoComplete="name" />
       <Field
-        label="E-mail ou téléphone"
+        label="Téléphone ou e-mail"
+        icon="call-outline"
         value={form.identifier}
         onChangeText={set('identifier')}
         autoCapitalize="none"
         keyboardType="email-address"
+        placeholder="07 00 00 00 00"
+        helper="Il servira à vous connecter."
       />
-      <Field label="Mot de passe (8 caractères min.)" value={form.password} onChangeText={set('password')} secureTextEntry />
-      <Field label="Nom de l'entreprise" value={form.organization_name} onChangeText={set('organization_name')} />
-      <Field label="Nom de la boutique" value={form.store_name} onChangeText={set('store_name')} />
-      <Field
-        label="Activité (facultatif)"
-        value={form.store_activity}
-        onChangeText={set('store_activity')}
-        placeholder="Alimentation, cosmétiques, quincaillerie…"
-      />
-      {error && <T color={colors.danger}>{error}</T>}
+      <View style={{ gap: 8 }}>
+        <Field
+          label="Mot de passe"
+          icon="lock-closed-outline"
+          value={form.password}
+          onChangeText={set('password')}
+          secureTextEntry={!show}
+          autoComplete="new-password"
+          right={<IconButton icon={show ? 'eye-off-outline' : 'eye-outline'} label={show ? 'Masquer le mot de passe' : 'Afficher le mot de passe'} color={colors.textMuted} onPress={() => setShow(!show)} />}
+        />
+        <Row style={{ gap: 8 }}>
+          <Ionicons name={longEnough ? 'checkmark' : 'close'} size={16} color={longEnough ? colors.success : colors.textMuted} />
+          <T variant="small" color={longEnough ? colors.text : colors.textMuted}>
+            8 caractères minimum
+          </T>
+        </Row>
+      </View>
+      <Field label="Nom de la boutique" icon="storefront-outline" value={form.store_name} onChangeText={set('store_name')} placeholder="Ex. Boutique Cocody" />
+      <Field label="Nom de l’entreprise (facultatif)" icon="business-outline" value={form.organization_name} onChangeText={set('organization_name')} helper="Si vide, votre nom est utilisé." />
+      <Field label="Activité (facultatif)" icon="pricetag-outline" value={form.store_activity} onChangeText={set('store_activity')} placeholder="Alimentation, cosmétiques, quincaillerie…" />
+      {error && <Banner tone="danger" title="Compte non créé" message={error} />}
       <Button
         title="Créer mon compte"
         onPress={submit}
         loading={loading}
-        disabled={!form.display_name || !form.identifier || !form.password || !form.store_name}
+        disabled={!form.display_name.trim() || !form.identifier.trim() || !form.password || !form.store_name.trim()}
       />
+      <Row style={{ justifyContent: 'center', marginTop: spacing.sm }}>
+        <T variant="small" muted>
+          Déjà inscrit ?
+        </T>
+        <LinkText onPress={() => router.replace('/login')}>Se connecter</LinkText>
+      </Row>
     </Screen>
   );
 }

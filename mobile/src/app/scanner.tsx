@@ -58,7 +58,7 @@ export default function Scanner() {
             <IconButton icon="close" label="Fermer le scanner" onPress={close} />
           </View>
         </View>
-        <View style={{ alignSelf: 'center', width: '85%', height: 160, borderWidth: 3, borderColor: colors.primary, borderRadius: radius.md }} />
+        <View style={{ alignSelf: 'center', width: '85%', height: 160, borderWidth: 3, borderColor: colors.primaryText, borderRadius: radius.md }} />
         <T style={{ textAlign: 'center', backgroundColor: '#0008', padding: spacing.sm, borderRadius: radius.sm }}>
           Placez le code-barres dans le cadre
         </T>
