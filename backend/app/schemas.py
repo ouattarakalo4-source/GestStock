@@ -37,6 +37,29 @@ class LoginIn(BaseModel):
     password: str
 
 
+class ForgotIn(BaseModel):
+    identifier: str = Field(min_length=3, max_length=255, description="E-mail ou téléphone du compte")
+    channel: Literal["sms", "email"] = "sms"
+
+
+class ForgotOut(BaseModel):
+    message: str
+
+
+class VerifyCodeIn(BaseModel):
+    identifier: str = Field(min_length=3, max_length=255)
+    code: str = Field(pattern=r"^\s*\d{6}\s*$")
+
+
+class VerifyCodeOut(BaseModel):
+    reset_token: str
+
+
+class ResetPasswordIn(BaseModel):
+    reset_token: str = Field(min_length=20, max_length=200)
+    new_password: str = Field(min_length=8, max_length=128)
+
+
 class RefreshIn(BaseModel):
     refresh_token: str
 

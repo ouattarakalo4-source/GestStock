@@ -39,8 +39,7 @@ export default function RegisterScreen() {
         store_name: form.store_name.trim(),
         store_activity: form.store_activity.trim() || undefined,
       });
-      await useSession.getState().refreshMe();
-      useSession.setState({ phase: 'signedIn' });
+      await useSession.getState().completeSignIn();
     } catch (e) {
       setError(
         e instanceof NetworkError

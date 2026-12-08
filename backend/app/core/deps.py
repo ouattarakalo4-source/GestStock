@@ -8,7 +8,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
-from app.core.security import decode_token
+from app.core.security import decode_token_version
 from app.models import Role, Store, StoreMembership, User
 
 bearer = HTTPBearer(auto_error=False)
@@ -22,12 +22,15 @@ def get_current_user(
 ) -> User:
     if creds is None:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Authentification requise")
-    user_id = decode_token(creds.credentials, "access")
-    if user_id is None:
+    decoded = decode_token_version(creds.credentials, "access")
+    if decoded is None:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Jeton invalide ou expiré")
+    user_id, version = decoded
     user = db.get(User, user_id)
     if user is None or not user.is_active:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Compte inactif")
+    if version != user.token_version:
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Session expirée, reconnectez-vous")
     return user
 
 

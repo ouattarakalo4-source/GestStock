@@ -1,20 +1,27 @@
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 
 import { login, NetworkError } from '@/api/client';
 import { AuthHeader } from '@/components/AuthHeader';
-import { Sheet } from '@/components/Sheet';
 import { Banner, Button, Field, IconButton, LinkText, Row, Screen, T } from '@/components/ui';
 import { API_URL } from '@/lib/util';
-import { useSession } from '@/store/session';
+import { kvGet } from '@/db/database';
+import { countUnsentOps, useSession } from '@/store/session';
 import { colors, spacing } from '@/theme';
 
 export default function LoginScreen() {
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
   const [show, setShow] = useState(false);
-  const [forgot, setForgot] = useState(false);
+  const [unsent, setUnsent] = useState(0);
+
+  // Session expirée avec des opérations non envoyées : on les garde et on le dit.
+  useEffect(() => {
+    (async () => {
+      if (await kvGet('locked_user')) setUnsent(await countUnsentOps());
+    })();
+  }, []);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -23,8 +30,7 @@ export default function LoginScreen() {
     setLoading(true);
     try {
       await login(identifier.trim(), password);
-      await useSession.getState().refreshMe();
-      useSession.setState({ phase: 'signedIn' });
+      await useSession.getState().completeSignIn();
     } catch (e) {
       setError(
         e instanceof NetworkError
@@ -39,6 +45,13 @@ export default function LoginScreen() {
   return (
     <Screen edges={['top', 'bottom']}>
       <AuthHeader title="Connexion" subtitle="Retrouvez votre boutique et vos ventes." />
+      {unsent > 0 && (
+        <Banner
+          tone="warning"
+          title="Session expirée"
+          message={`${unsent} opération${unsent > 1 ? 's' : ''} non envoyée${unsent > 1 ? 's sont conservées' : ' est conservée'} sur ce téléphone. Reconnectez-vous avec le même compte pour les envoyer.`}
+        />
+      )}
       <Field
         label="Téléphone ou e-mail"
         icon="person-outline"
@@ -62,7 +75,7 @@ export default function LoginScreen() {
           right={<IconButton icon={show ? 'eye-off-outline' : 'eye-outline'} label={show ? 'Masquer le mot de passe' : 'Afficher le mot de passe'} color={colors.textMuted} onPress={() => setShow(!show)} />}
         />
         <Row style={{ justifyContent: 'flex-end' }}>
-          <LinkText onPress={() => setForgot(true)}>Mot de passe oublié ?</LinkText>
+          <LinkText onPress={() => router.push({ pathname: '/mot-de-passe-oublie', params: identifier ? { identifier } : {} })}>Mot de passe oublié ?</LinkText>
         </Row>
       </View>
       {error && <Banner tone="danger" title="Connexion impossible" message={error} />}
@@ -74,18 +87,6 @@ export default function LoginScreen() {
         <LinkText onPress={() => router.replace('/register')}>Créer un compte</LinkText>
       </Row>
 
-      <Sheet visible={forgot} onClose={() => setForgot(false)}>
-        <T variant="h2">Mot de passe oublié</T>
-        <T muted>
-          La réinitialisation par code à 6 chiffres, envoyé par SMS ou par e-mail, arrive dans une prochaine version.
-        </T>
-        <Banner
-          tone="info"
-          title="En attendant"
-          message="Si vous êtes caissier ou gérant, demandez au propriétaire de la boutique. Sinon, contactez l’assistance GestStock."
-        />
-        <Button title="Compris" kind="ghost" onPress={() => setForgot(false)} />
-      </Sheet>
     </Screen>
   );
 }

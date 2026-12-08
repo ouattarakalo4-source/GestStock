@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 
 import { clearTokens, fetchMe, hasSession, type Me, type MeStore } from '@/api/client';
-import { kvGet, kvSet, resetLocalData } from '@/db/database';
+import { getDb, kvGet, kvSet, resetLocalData } from '@/db/database';
 import { uuid } from '@/lib/util';
 
 type Phase = 'loading' | 'signedOut' | 'signedIn';
@@ -17,6 +17,10 @@ interface SessionState {
   refreshMe: () => Promise<void>;
   setStore: (id: string) => Promise<void>;
   signOut: () => Promise<void>;
+  /** Session refusée par le serveur (expirée, mot de passe changé) : garde les opérations non envoyées. */
+  sessionExpired: () => Promise<void>;
+  /** Après connexion ou inscription : charge le profil, vérifie qu'il s'agit du bon compte. */
+  completeSignIn: () => Promise<void>;
   bump: () => void;
 }
 
@@ -75,8 +79,42 @@ export const useSession = create<SessionState>((set, get) => ({
     set({ me: null, storeId: null, phase: 'signedOut' });
   },
 
+  sessionExpired: async () => {
+    await clearTokens();
+    const unsent = await countUnsentOps();
+    if (unsent === 0) {
+      await get().signOut();
+      return;
+    }
+    // Des opérations attendent : on garde les données et on verrouille sur ce compte.
+    const owner = get().me?.user.id ?? (JSON.parse((await kvGet('me')) ?? 'null') as Me | null)?.user.id;
+    if (owner) await kvSet('locked_user', owner);
+    set({ phase: 'signedOut' });
+  },
+
+  completeSignIn: async () => {
+    const locked = await kvGet('locked_user');
+    await get().refreshMe();
+    if (locked && get().me?.user.id !== locked) {
+      await clearTokens();
+      set({ me: null });
+      throw new Error(
+        'Ce téléphone contient des opérations non envoyées d’un autre compte. Reconnectez-vous avec ce compte pour les envoyer d’abord.',
+      );
+    }
+    if (locked) await kvSet('locked_user', null);
+    set({ phase: 'signedIn' });
+  },
+
   bump: () => set((s) => ({ dataVersion: s.dataVersion + 1 })),
 }));
+
+/** Opérations locales pas encore acceptées par le serveur. */
+export async function countUnsentOps(): Promise<number> {
+  const db = await getDb();
+  const r = await db.getFirstAsync<{ n: number }>(`SELECT COUNT(*) n FROM outbox WHERE status IN ('PENDING','SYNCING','FAILED','CONFLICT')`);
+  return r?.n ?? 0;
+}
 
 export function useCurrentStore(): MeStore | null {
   return useSession((s) => s.me?.stores.find((st) => st.id === s.storeId) ?? null);

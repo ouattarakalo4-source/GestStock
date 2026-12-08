@@ -5,13 +5,18 @@ from app.core.deps import PERMISSIONS, CurrentUser, DbSession
 from app.core.security import (
     create_access_token,
     create_refresh_token,
-    decode_token,
+    decode_token_version,
     hash_password,
     verify_password,
 )
 from app.models import Organization, Role, Store, StoreMembership, User
 from app.schemas import (
+    ForgotIn,
+    ForgotOut,
     LoginIn,
+    ResetPasswordIn,
+    VerifyCodeIn,
+    VerifyCodeOut,
     MeOut,
     PlanOut,
     RefreshIn,
@@ -20,6 +25,7 @@ from app.schemas import (
     TokenOut,
     UserOut,
 )
+from app.services import password_reset
 from app.services.common import audit, get_default_plan
 
 router = APIRouter(prefix="/auth", tags=["Authentification"])
@@ -32,7 +38,8 @@ def _normalize_phone(phone: str | None) -> str | None:
 
 
 def _tokens(user: User) -> TokenOut:
-    return TokenOut(access_token=create_access_token(user.id), refresh_token=create_refresh_token(user.id))
+    v = user.token_version or 0
+    return TokenOut(access_token=create_access_token(user.id, v), refresh_token=create_refresh_token(user.id, v))
 
 
 @router.post("/register", response_model=TokenOut, status_code=status.HTTP_201_CREATED)
@@ -81,10 +88,38 @@ def login(data: LoginIn, db: DbSession) -> TokenOut:
 
 @router.post("/refresh", response_model=TokenOut)
 def refresh(data: RefreshIn, db: DbSession) -> TokenOut:
-    user_id = decode_token(data.refresh_token, "refresh")
-    user = db.get(User, user_id) if user_id else None
-    if user is None or not user.is_active:
+    decoded = decode_token_version(data.refresh_token, "refresh")
+    user = db.get(User, decoded[0]) if decoded else None
+    if user is None or not user.is_active or decoded[1] != (user.token_version or 0):
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Session expirée, reconnectez-vous")
+    return _tokens(user)
+
+
+FORGOT_MESSAGE = "Si un compte correspond, un code à 6 chiffres vient d’être envoyé."
+
+
+@router.post("/password/forgot", response_model=ForgotOut, status_code=status.HTTP_202_ACCEPTED)
+def password_forgot(data: ForgotIn, db: DbSession) -> ForgotOut:
+    """Envoie un code par SMS ou e-mail. Réponse identique que le compte existe ou non."""
+    password_reset.request_code(db, data.identifier, data.channel)
+    return ForgotOut(message=FORGOT_MESSAGE)
+
+
+@router.post("/password/verify", response_model=VerifyCodeOut)
+def password_verify(data: VerifyCodeIn, db: DbSession) -> VerifyCodeOut:
+    try:
+        return VerifyCodeOut(reset_token=password_reset.verify_code(db, data.identifier, data.code))
+    except password_reset.ResetError as e:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, str(e)) from e
+
+
+@router.post("/password/reset", response_model=TokenOut)
+def password_reset_confirm(data: ResetPasswordIn, db: DbSession) -> TokenOut:
+    """Enregistre le nouveau mot de passe, ferme toutes les sessions ouvertes et connecte l'utilisateur."""
+    try:
+        user = password_reset.reset_password(db, data.reset_token, data.new_password)
+    except password_reset.ResetError as e:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, str(e)) from e
     return _tokens(user)
 
 

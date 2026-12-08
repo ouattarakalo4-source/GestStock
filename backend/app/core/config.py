@@ -23,6 +23,23 @@ class Settings(BaseSettings):
     # Nombre maximum d'enregistrements renvoyés par type lors d'un pull
     sync_pull_limit: int = 500
 
+    # Réinitialisation du mot de passe
+    reset_code_minutes: int = 10  # durée de vie du code à 6 chiffres
+    reset_token_minutes: int = 15  # délai pour choisir le nouveau mot de passe après le code
+    reset_max_attempts: int = 5  # essais de code avant invalidation
+    reset_max_per_window: int = 3  # codes envoyés au plus par compte…
+    reset_window_minutes: int = 15  # …sur cette fenêtre
+
+    # Envoi des messages. « console » écrit le message dans les journaux du serveur (développement).
+    sms_provider: str = "console"  # console | (fournisseur à brancher : voir app/services/notify.py)
+    sms_sender: str = "GestStock"
+    smtp_host: str | None = None  # si vide : e-mails écrits dans les journaux
+    smtp_port: int = 587
+    smtp_user: str | None = None
+    smtp_password: str | None = None
+    smtp_from: str = "GestStock <no-reply@geststock.example>"
+    smtp_starttls: bool = True
+
 
 @lru_cache
 def get_settings() -> Settings:

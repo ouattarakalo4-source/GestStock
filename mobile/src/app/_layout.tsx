@@ -30,7 +30,7 @@ export default function RootLayout() {
 
   useEffect(() => {
     getDb().then(() => useSession.getState().bootstrap());
-    setSessionExpiredHandler(() => useSession.getState().signOut());
+    setSessionExpiredHandler(() => void useSession.getState().sessionExpired());
   }, []);
 
   useEffect(() => {
@@ -74,6 +74,9 @@ export default function RootLayout() {
               <Stack.Screen name="welcome" options={{ headerShown: false }} />
               <Stack.Screen name="login" options={{ headerShown: false }} />
               <Stack.Screen name="register" options={{ headerShown: false }} />
+              <Stack.Screen name="mot-de-passe-oublie" options={{ headerShown: false }} />
+              <Stack.Screen name="code-verification" options={{ headerShown: false }} />
+              <Stack.Screen name="nouveau-mot-de-passe" options={{ headerShown: false }} />
             </Stack.Protected>
           </Stack>
         )}

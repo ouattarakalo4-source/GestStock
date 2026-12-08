@@ -145,3 +145,30 @@ export const fetchMe = () => api<Me>('/auth/me');
 
 export const createStore = (data: { name: string; address?: string; activity_category?: string }) =>
   api<MeStore>('/stores', { method: 'POST', body: JSON.stringify(data) });
+
+// --------------------------------------------------------------------------- //
+// Mot de passe oublié : code à 6 chiffres par SMS ou e-mail (en ligne uniquement)
+// --------------------------------------------------------------------------- //
+
+export type ResetChannel = 'sms' | 'email';
+
+/** Demande un code. Réponse identique que le compte existe ou non. */
+export async function requestResetCode(identifier: string, channel: ResetChannel): Promise<string> {
+  const res = await rawFetch('/auth/password/forgot', { method: 'POST', body: JSON.stringify({ identifier, channel }) });
+  return (await parse<{ message: string }>(res)).message;
+}
+
+/** Vérifie le code ; rend un jeton à usage unique pour choisir le nouveau mot de passe. */
+export async function verifyResetCode(identifier: string, code: string): Promise<string> {
+  const res = await rawFetch('/auth/password/verify', { method: 'POST', body: JSON.stringify({ identifier, code }) });
+  return (await parse<{ reset_token: string }>(res)).reset_token;
+}
+
+/** Enregistre le nouveau mot de passe et ouvre une session (les autres sessions sont fermées). */
+export async function resetPassword(resetToken: string, newPassword: string): Promise<void> {
+  const res = await rawFetch('/auth/password/reset', {
+    method: 'POST',
+    body: JSON.stringify({ reset_token: resetToken, new_password: newPassword }),
+  });
+  await saveTokens(await parse<Tokens>(res));
+}

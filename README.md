@@ -57,8 +57,21 @@ pip install -r requirements-dev.txt
 cp .env.example .env          # adapter DATABASE_URL et JWT_SECRET
 alembic upgrade head
 uvicorn app.main:app --reload --host 0.0.0.0
-pytest                        # 16 tests
+pytest                        # 20 tests
 ```
+
+### Mot de passe oublié (code par SMS ou e-mail)
+
+En développement, aucun fournisseur n'est nécessaire : le code à 6 chiffres est écrit dans les journaux du serveur.
+
+```bash
+docker compose logs -f api      # repérer la ligne « [SMS console] » ou « [E-MAIL console] »
+```
+
+Pour de vrais envois : renseigner `SMTP_HOST`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM` (e-mail) et brancher un
+fournisseur SMS dans `backend/app/services/notify.py` (voir `.env.example`). Changer de mot de passe ferme
+toutes les sessions ouvertes ; un téléphone qui avait des opérations non envoyées les garde jusqu'à la reconnexion
+avec le même compte.
 
 ### 2. Mobile
 
