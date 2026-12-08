@@ -1,7 +1,8 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
+import { View } from 'react-native';
 
-import { Button, Card, Chip, Field, Row, Screen, T } from '@/components/ui';
+import { Banner, Button, Card, Field, Row, Screen, Segmented, T, Thumb } from '@/components/ui';
 import { addStockMovement, getProduct } from '@/db/repo';
 import { useLocal } from '@/lib/hooks';
 import { useSession } from '@/store/session';
@@ -44,15 +45,16 @@ export default function StockMovementScreen() {
 
   return (
     <Screen edges={['bottom']}>
-      <Card style={{ gap: 4 }}>
-        <T variant="h3">{product.name}</T>
-        <T muted>Stock actuel : {product.quantity}</T>
-      </Card>
-      <Row>
-        {KINDS.map((k) => (
-          <Chip key={k.value} label={k.label} active={kind === k.value} onPress={() => setKind(k.value)} />
-        ))}
+      <Row style={{ gap: 12 }}>
+        <Thumb size={48} />
+        <View style={{ flex: 1 }}>
+          <T variant="h2">{product.name}</T>
+          <T variant="small" muted>
+            Stock actuel : {product.quantity}
+          </T>
+        </View>
       </Row>
+      <Segmented<Kind> value={kind} onChange={setKind} options={KINDS.map((k) => ({ value: k.value, label: k.label }))} />
       <T variant="small" muted>
         {KINDS.find((k) => k.value === kind)?.hint}
       </T>
@@ -63,14 +65,31 @@ export default function StockMovementScreen() {
         keyboardType="number-pad"
         autoFocus
       />
-      <Field label="Motif (facultatif)" value={reason} onChangeText={setReason} />
+      <Field label="Motif (facultatif)" value={reason} onChangeText={setReason} placeholder="Ex. livraison du fournisseur" />
       {qty !== '' && (
-        <T color={delta >= 0 ? colors.success : colors.danger}>
-          Nouveau stock : {product.quantity + delta} ({delta >= 0 ? '+' : ''}
-          {delta})
-        </T>
+        <Card style={{ gap: 6 }}>
+          <T variant="small" muted>
+            Nouveau stock
+          </T>
+          <Row style={{ alignItems: 'baseline', gap: 10 }}>
+            <T variant="amount" color={colors.textMuted}>
+              {product.quantity}
+            </T>
+            <T muted>→</T>
+            <T variant="amountXL" style={{ fontSize: 32, lineHeight: 38 }}>
+              {product.quantity + delta}
+            </T>
+            <T variant="h3" color={delta >= 0 ? colors.success : colors.dangerText}>
+              ({delta >= 0 ? '+' : '−'}
+              {Math.abs(delta)})
+            </T>
+          </Row>
+          <T variant="small" muted>
+            Enregistré sur ce téléphone, puis envoyé au serveur.
+          </T>
+        </Card>
       )}
-      {error && <T color={colors.danger}>{error}</T>}
+      {error && <Banner tone="danger" title="Mouvement impossible" message={error} />}
       <Button title="Enregistrer le mouvement" icon="checkmark" onPress={save} />
     </Screen>
   );
