@@ -367,16 +367,29 @@ export async function createSale(
   return saleId;
 }
 
-export type SaleFilter = 'ALL' | 'UNPAID' | 'PAID' | 'CANCELLED';
+export type SaleFilter = 'ALL' | 'UNPAID' | 'PAID' | 'CANCELLED' | 'PENDING';
 
-export async function listSales(storeId: string, filter: SaleFilter = 'ALL', limit = 200): Promise<Sale[]> {
+export type SaleRow = Sale & { articles: number };
+
+/** Ventes, les plus récentes d'abord, avec le nombre d'articles. `range` : début inclus, fin exclue (ISO). */
+export async function listSales(
+  storeId: string,
+  filter: SaleFilter = 'ALL',
+  limit = 200,
+  range?: { from: string; to: string },
+): Promise<SaleRow[]> {
   const db = await getDb();
   const where =
-    filter === 'UNPAID' ? "AND status = 'VALIDATED' AND payment_status = 'UNPAID'"
-    : filter === 'PAID' ? "AND status = 'VALIDATED' AND payment_status = 'PAID'"
-    : filter === 'CANCELLED' ? "AND status = 'CANCELLED'" : '';
-  return db.getAllAsync<Sale>(
-    `SELECT * FROM sales WHERE store_id = ? ${where} ORDER BY occurred_at DESC LIMIT ?`, storeId, limit,
+    filter === 'UNPAID' ? "AND s.status = 'VALIDATED' AND s.payment_status = 'UNPAID'"
+    : filter === 'PAID' ? "AND s.status = 'VALIDATED' AND s.payment_status = 'PAID'"
+    : filter === 'CANCELLED' ? "AND s.status = 'CANCELLED'"
+    : filter === 'PENDING' ? "AND s.sync_status != 'SYNCED'" : '';
+  const dates = range ? 'AND s.occurred_at >= ? AND s.occurred_at < ?' : '';
+  const args: (string | number)[] = [storeId, ...(range ? [range.from, range.to] : []), limit];
+  return db.getAllAsync<SaleRow>(
+    `SELECT s.*, COALESCE((SELECT SUM(i.quantity) FROM sale_items i WHERE i.sale_id = s.id), 0) articles
+     FROM sales s WHERE s.store_id = ? ${where} ${dates} ORDER BY s.occurred_at DESC LIMIT ?`,
+    ...args,
   );
 }
 

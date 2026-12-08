@@ -1,8 +1,7 @@
-import { Badge } from '@/components/ui';
+import { Pill } from '@/components/ui';
 import type { Sale } from '@/db/repo';
-import { colors } from '@/theme';
 
 export function SaleStatusBadge({ sale }: { sale: Sale }) {
-  if (sale.status === 'CANCELLED') return <Badge label="Annulée" color={colors.grey} />;
-  return sale.payment_status === 'PAID' ? <Badge label="Payée" color={colors.success} /> : <Badge label="Non payée" color={colors.warning} />;
+  if (sale.status === 'CANCELLED') return <Pill label="Annulée" tone="neutral" />;
+  return sale.payment_status === 'PAID' ? <Pill label="Payée" tone="success" /> : <Pill label="Impayée" tone="warning" />;
 }
