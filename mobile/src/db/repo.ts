@@ -575,6 +575,19 @@ export async function problemOps(): Promise<OutboxOp[]> {
   );
 }
 
+/** Opérations en file d'attente (pas encore confirmées), les plus anciennes d'abord. */
+export async function pendingOps(limit = 30): Promise<OutboxOp[]> {
+  const db = await getDb();
+  return db.getAllAsync<OutboxOp>(
+    `SELECT * FROM outbox WHERE status IN ('PENDING','SYNCING') ORDER BY created_at LIMIT ?`, limit,
+  );
+}
+
+export async function getOp(opId: string): Promise<OutboxOp | null> {
+  const db = await getDb();
+  return db.getFirstAsync<OutboxOp>('SELECT * FROM outbox WHERE op_id = ?', opId);
+}
+
 /** Opérations à envoyer, dans l'ordre de création (les dépendances restent ordonnées). */
 export async function takeOpsToSend(limit: number): Promise<OutboxOp[]> {
   const db = await getDb();

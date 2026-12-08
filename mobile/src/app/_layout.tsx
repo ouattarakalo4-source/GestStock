@@ -62,6 +62,7 @@ export default function RootLayout() {
               <Stack.Screen name="stock/[id]" options={{ title: 'Mouvement de stock' }} />
               <Stack.Screen name="sale/[id]" options={{ title: 'Détail de la vente' }} />
               <Stack.Screen name="sync" options={{ title: 'Synchronisation' }} />
+              <Stack.Screen name="conflict/[opId]" options={{ title: 'Conflit à résoudre' }} />
               <Stack.Screen name="top-products" options={{ title: 'Meilleures ventes' }} />
               <Stack.Screen name="store-new" options={{ title: 'Nouvelle boutique' }} />
               <Stack.Screen name="panier" options={{ title: 'Panier' }} />
