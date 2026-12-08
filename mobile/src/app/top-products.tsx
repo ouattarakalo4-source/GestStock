@@ -2,14 +2,11 @@ import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
 import { View } from 'react-native';
 
-import { Card, Chip, Empty, IconButton, Row, Screen, T } from '@/components/ui';
+import { Amount, Card, Empty, Group, IconButton, Row, Screen, SectionTitle, Segmented, T } from '@/components/ui';
 import { topProducts, type RankedProduct, type TopPeriod } from '@/db/repo';
 import { useLocal } from '@/lib/hooks';
-import { formatFCFA } from '@/lib/util';
 import { useSession } from '@/store/session';
 import { colors, radius, spacing } from '@/theme';
-
-const MEDAL = [colors.primary, '#C9D3E3', '#C98A5A'];
 
 function Trend({ p }: { p: RankedProduct }) {
   if (p.previous_quantity === 0) {
@@ -24,8 +21,8 @@ function Trend({ p }: { p: RankedProduct }) {
   const up = diff >= 0;
   return (
     <Row style={{ gap: 2 }}>
-      <Ionicons name={up ? 'arrow-up' : 'arrow-down'} size={12} color={up ? colors.success : colors.danger} />
-      <T variant="small" color={up ? colors.success : colors.danger}>
+      <Ionicons name={up ? 'arrow-up' : 'arrow-down'} size={12} color={up ? colors.success : colors.dangerText} />
+      <T variant="small" color={up ? colors.success : colors.dangerText}>
         {up ? '+' : ''}
         {pct} %
       </T>
@@ -53,89 +50,90 @@ export default function TopProductsScreen() {
 
   return (
     <Screen edges={['bottom']}>
-      <Row>
-        <Chip label="Ce mois" active={period === 'month'} onPress={() => setPeriod('month')} />
-        <Chip label="Cette année" active={period === 'year'} onPress={() => setPeriod('year')} />
-      </Row>
+      <Segmented<TopPeriod>
+        value={period}
+        onChange={setPeriod}
+        options={[
+          { value: 'month', label: 'Mois' },
+          { value: 'year', label: 'Année' },
+        ]}
+      />
 
       <Row style={{ justifyContent: 'space-between' }}>
-        <IconButton icon="chevron-back" label="Période précédente" onPress={() => shift(-1)} />
-        <T variant="h2">{data?.label ?? ''}</T>
+        <IconButton icon="chevron-back" label="Période précédente" filled onPress={() => shift(-1)} />
+        <T variant="section">{data?.label ?? ''}</T>
         <IconButton
           icon="chevron-forward"
           label="Période suivante"
+          filled
           onPress={() => !isCurrent && shift(1)}
-          color={isCurrent ? colors.border : colors.text}
+          color={isCurrent ? colors.textDisabled : colors.text}
         />
       </Row>
 
-      <Row style={{ gap: spacing.md }}>
-        <Card style={{ flex: 1, gap: 4 }}>
-          <T variant="small" muted>
-            Articles vendus
+      <Row style={{ gap: spacing.sm }}>
+        <Card style={{ flex: 1, gap: 4, padding: 14 }}>
+          <T variant="tiny" muted>
+            Unités vendues
           </T>
-          <T variant="h2">{data?.total_quantity ?? 0}</T>
+          <T variant="amount" style={{ fontSize: 20, lineHeight: 24 }}>
+            {data?.total_quantity ?? 0}
+          </T>
         </Card>
-        <Card style={{ flex: 1, gap: 4 }}>
-          <T variant="small" muted>
-            Chiffre d'affaires
+        <Card style={{ flex: 1.4, gap: 4, padding: 14 }}>
+          <T variant="tiny" muted>
+            Chiffre d’affaires
           </T>
-          <T variant="h3">{formatFCFA(data?.total_amount ?? 0)}</T>
+          <Amount value={data?.total_amount ?? 0} size="sm" />
+        </Card>
+        <Card style={{ flex: 1, gap: 4, padding: 14 }}>
+          <T variant="tiny" muted>
+            Produits vendus
+          </T>
+          <T variant="amount" style={{ fontSize: 20, lineHeight: 24 }}>
+            {data?.products.length ?? 0}
+          </T>
         </Card>
       </Row>
 
-      {data && data.products.length === 0 && (
+      {data && data.products.length === 0 ? (
         <Empty icon="trophy-outline" title="Aucune vente sur cette période" hint="Les ventes annulées ne sont pas comptées." />
+      ) : (
+        <View style={{ gap: 8 }}>
+          <SectionTitle right={<T variant="tiny" muted>par unités vendues</T>}>Classement</SectionTitle>
+          <Group>
+            {(data?.products ?? []).map((p) => (
+              <Row key={p.product_id} style={{ gap: 12, padding: 14, alignItems: 'flex-start' }}>
+                <View style={{ width: 28, height: 28, borderRadius: 8, alignItems: 'center', justifyContent: 'center', backgroundColor: p.rank === 1 ? colors.primarySoft : colors.surfaceAlt }}>
+                  <T variant="amount" style={{ fontSize: 14, lineHeight: 18 }} color={p.rank === 1 ? colors.primaryText : colors.text}>
+                    {p.rank}
+                  </T>
+                </View>
+                <View style={{ flex: 1, gap: 8 }}>
+                  <Row style={{ justifyContent: 'space-between' }}>
+                    <T variant="h3" numberOfLines={1} style={{ flex: 1 }}>
+                      {p.name}
+                    </T>
+                    <Amount value={p.amount} size="sm" />
+                  </Row>
+                  <View style={{ height: 8, backgroundColor: colors.surfaceAlt, borderRadius: radius.pill, overflow: 'hidden' }}>
+                    <View style={{ height: 8, width: `${(p.quantity / max) * 100}%`, backgroundColor: colors.primaryText, borderRadius: radius.pill }} />
+                  </View>
+                  <Row style={{ justifyContent: 'space-between' }}>
+                    <T variant="small" muted>
+                      {p.quantity} vendus · {Math.round(p.share * 100)} % du CA
+                    </T>
+                    <Trend p={p} />
+                  </Row>
+                </View>
+              </Row>
+            ))}
+          </Group>
+        </View>
       )}
 
-      {data?.products.map((p) => (
-        <Card key={p.product_id} style={{ gap: spacing.sm, paddingVertical: spacing.md }}>
-          <Row>
-            <View
-              style={{
-                width: 28,
-                height: 28,
-                borderRadius: radius.pill,
-                alignItems: 'center',
-                justifyContent: 'center',
-                backgroundColor: p.rank <= 3 ? MEDAL[p.rank - 1] : colors.surfaceAlt,
-              }}
-            >
-              <T variant="h3" color={p.rank <= 3 ? colors.onPrimary : colors.text}>
-                {p.rank}
-              </T>
-            </View>
-            <View style={{ flex: 1 }}>
-              <T variant="h3" numberOfLines={1}>
-                {p.name}
-              </T>
-              <T variant="small" muted>
-                {p.sales_count} vente(s) · {Math.round(p.share * 100)} % du CA
-              </T>
-            </View>
-            <View style={{ alignItems: 'flex-end' }}>
-              <T variant="h3">{p.quantity} vendus</T>
-              <Trend p={p} />
-            </View>
-          </Row>
-          <View style={{ height: 6, backgroundColor: colors.surfaceAlt, borderRadius: radius.pill }}>
-            <View
-              style={{
-                height: 6,
-                width: `${(p.quantity / max) * 100}%`,
-                backgroundColor: p.rank === 1 ? colors.primary : colors.accent,
-                borderRadius: radius.pill,
-              }}
-            />
-          </View>
-          <T variant="small" muted>
-            {formatFCFA(p.amount)}
-          </T>
-        </Card>
-      ))}
-
-      <T variant="small" muted style={{ textAlign: 'center' }}>
-        Calculé sur les ventes enregistrées sur ce téléphone. Évolution comparée {period === 'year' ? "à l'année" : 'au mois'} précédent(e).
+      <T variant="tiny" muted style={{ textAlign: 'center' }}>
+        Calculé sur les ventes de ce téléphone, ventes non envoyées comprises. Évolution comparée {period === 'year' ? 'à l’année précédente' : 'au mois précédent'}.
       </T>
     </Screen>
   );

@@ -2,10 +2,9 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 
 import { ApiError, createStore, NetworkError } from '@/api/client';
-import { Button, Field, Screen, T } from '@/components/ui';
+import { Banner, Button, Field, Screen, T } from '@/components/ui';
 import { useSession } from '@/store/session';
 import { SyncEngine } from '@/sync/SyncEngine';
-import { colors } from '@/theme';
 
 /** Création de boutique : nécessite Internet (contrôle du forfait côté serveur). */
 export default function NewStore() {
@@ -35,10 +34,11 @@ export default function NewStore() {
 
   return (
     <Screen edges={['bottom']}>
+      <T muted>Chaque boutique a son propre stock, ses ventes et son équipe. Création possible seulement en ligne.</T>
       <Field label="Nom de la boutique *" value={name} onChangeText={setName} placeholder="ex. Boutique Cocody" />
-      <Field label="Adresse (facultatif)" value={address} onChangeText={setAddress} />
-      <Field label="Activité (facultatif)" value={activity} onChangeText={setActivity} />
-      {error && <T color={colors.danger}>{error}</T>}
+      <Field label="Quartier ou adresse (facultatif)" value={address} onChangeText={setAddress} placeholder="ex. Cocody, Riviera 2" />
+      <Field label="Activité (facultatif)" value={activity} onChangeText={setActivity} placeholder="ex. Alimentation générale" />
+      {error && <Banner tone="danger" title="Boutique non créée" message={error} />}
       <Button title="Créer la boutique" onPress={submit} loading={loading} disabled={name.trim().length < 2} />
     </Screen>
   );
