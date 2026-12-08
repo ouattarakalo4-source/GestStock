@@ -91,6 +91,21 @@ Aucun compte n'existe au départ : sur l'écran de connexion, touchez **Créer u
 
 Le scanner utilise la caméra : tester sur un **development build** (`npx expo run:android` / `run:ios` ou EAS) plutôt que dans Expo Go si un module natif manque.
 
+
+### 3. APK Android de test (sans Expo Go)
+
+Le profil `preview` d'`eas.json` produit un APK installable directement (« GestStock (test) », à côté de l'app
+de production). Il parle au serveur local en HTTP : adapter `EXPO_PUBLIC_API_URL` dans `eas.json` à l'IP du PC.
+
+```bash
+cd mobile
+npx eas-cli@latest login                      # même compte qu'Expo Go
+npx eas-cli@latest build -p android --profile preview
+# À la fin : un lien et un QR code pour télécharger l'APK sur le téléphone Android
+```
+
+Sur iPhone, continuer avec Expo Go : un build iOS installable demande un compte Apple Developer (payant).
+
 ## Documentation
 
 | Document | Contenu |
