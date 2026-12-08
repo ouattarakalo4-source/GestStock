@@ -95,7 +95,10 @@ Le scanner utilise la caméra : tester sur un **development build** (`npx expo r
 ### 3. APK Android de test (sans Expo Go)
 
 Le profil `preview` d'`eas.json` produit un APK installable directement (« GestStock (test) », à côté de l'app
-de production). Il parle au serveur local en HTTP : adapter `EXPO_PUBLIC_API_URL` dans `eas.json` à l'IP du PC.
+de production). Il parle au serveur local en HTTP, à l'adresse `EXPO_PUBLIC_API_URL` d'`eas.json`.
+Si l'IP du PC change, inutile de reconstruire : sur l'écran d'accueil, de connexion ou d'inscription,
+toucher « Serveur de test : … Modifier », saisir l'IPv4 donnée par `ipconfig`, tester puis enregistrer.
+Ce réglage n'existe que dans l'APK de test et en développement, jamais dans la version publiée.
 
 ```bash
 cd mobile

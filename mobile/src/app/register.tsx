@@ -6,7 +6,8 @@ import { View } from 'react-native';
 import { NetworkError, register } from '@/api/client';
 import { AuthHeader } from '@/components/AuthHeader';
 import { Banner, Button, Field, IconButton, LinkText, Row, Screen, T } from '@/components/ui';
-import { API_URL } from '@/lib/util';
+import { getApiUrl, IS_TEST_BUILD } from '@/lib/util';
+import { ServerSetting } from '@/components/ServerSetting';
 import { useSession } from '@/store/session';
 import { colors, spacing } from '@/theme';
 
@@ -43,7 +44,7 @@ export default function RegisterScreen() {
     } catch (e) {
       setError(
         e instanceof NetworkError
-          ? `Serveur injoignable. Une connexion Internet est nécessaire pour créer un compte.${__DEV__ ? `\n(${API_URL})` : ''}`
+          ? `Serveur injoignable. Une connexion Internet est nécessaire pour créer un compte.${IS_TEST_BUILD ? `\n(${getApiUrl()})` : ''}`
           : (e as Error).message,
       );
     } finally {
@@ -98,6 +99,7 @@ export default function RegisterScreen() {
         </T>
         <LinkText onPress={() => router.replace('/login')}>Se connecter</LinkText>
       </Row>
+      <ServerSetting />
     </Screen>
   );
 }

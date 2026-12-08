@@ -1,6 +1,6 @@
 import * as SecureStore from 'expo-secure-store';
 
-import { API_URL } from '@/lib/util';
+import { getApiUrl } from '@/lib/util';
 
 // Les jetons ne sont jamais stockés en clair dans SQLite : uniquement dans SecureStore.
 const ACCESS = 'geststock.access_token';
@@ -60,7 +60,7 @@ async function rawFetch(path: string, init: RequestInit, timeoutMs = 15000): Pro
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
-    return await fetch(`${API_URL}/api/v1${path}`, {
+    return await fetch(`${getApiUrl()}/api/v1${path}`, {
       ...init,
       signal: controller.signal,
       headers: { 'Content-Type': 'application/json', ...(init.headers ?? {}) },

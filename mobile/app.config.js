@@ -6,6 +6,7 @@ module.exports = ({ config }) => {
   return {
     ...config,
     name: preview ? 'GestStock (test)' : config.name,
+    extra: { ...config.extra, variant: preview ? 'preview' : 'production' },
     android: {
       ...config.android,
       package: preview ? 'ci.geststock.app.preview' : config.android.package,

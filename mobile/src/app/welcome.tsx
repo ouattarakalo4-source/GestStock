@@ -2,6 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { Image, Text, View } from 'react-native';
 
+import { ServerSetting } from '@/components/ServerSetting';
 import { Button, Card, Row, Screen, T, type IconName } from '@/components/ui';
 import { colors, fonts, spacing } from '@/theme';
 
@@ -53,6 +54,7 @@ export default function Welcome() {
           Gratuit pendant le lancement. Aucune donnée sur vos acheteurs.
         </T>
       </Row>
+      <ServerSetting />
     </Screen>
   );
 }
