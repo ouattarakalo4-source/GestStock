@@ -78,9 +78,12 @@ export function T({
   style,
   numberOfLines,
   onPress,
+  selectable,
 }: {
   children: ReactNode;
   onPress?: () => void;
+  /** Texte copiable (appui long). */
+  selectable?: boolean;
   variant?: keyof typeof font;
   muted?: boolean;
   color?: string;
@@ -91,6 +94,7 @@ export function T({
     <Text
       numberOfLines={numberOfLines}
       onPress={onPress}
+      selectable={selectable}
       suppressHighlighting
       style={[font[variant], { color: color ?? (muted ? colors.textMuted : colors.text) }, style]}
     >

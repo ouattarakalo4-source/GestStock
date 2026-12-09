@@ -81,8 +81,11 @@ def login(data: LoginIn, db: DbSession) -> TokenOut:
         user = db.scalar(select(User).where(User.email == ident.lower()))
     else:
         user = db.scalar(select(User).where(User.phone == _normalize_phone(ident)))
-    if user is None or not user.is_active or not verify_password(data.password, user.password_hash):
+    if user is None or not verify_password(data.password, user.password_hash):
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Identifiants incorrects")
+    if not user.is_active:
+        # Révélé seulement avec le bon mot de passe : la personne sait à qui s'adresser.
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Ce compte a été désactivé. Contactez le propriétaire de la boutique.")
     return _tokens(user)
 
 

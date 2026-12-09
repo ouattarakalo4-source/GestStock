@@ -141,6 +141,23 @@ class MemberOut(BaseModel):
     user_id: uuid.UUID
     display_name: str
     role: Role
+    email: str | None = None
+    phone: str | None = None
+    is_active: bool = True
+    joined_at: datetime | None = None
+
+
+class MemberUpdate(BaseModel):
+    """Changement de rôle (Gérant / Caissier) et/ou désactivation ou réactivation du compte."""
+
+    role: Literal[Role.MANAGER, Role.CASHIER] | None = None
+    is_active: bool | None = None
+
+    @model_validator(mode="after")
+    def need_change(self):
+        if self.role is None and self.is_active is None:
+            raise ValueError("Indiquez un rôle ou un état du compte")
+        return self
 
 
 # --------------------------------------------------------------------------- #

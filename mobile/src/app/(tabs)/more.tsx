@@ -8,11 +8,11 @@ import { Sheet } from '@/components/Sheet';
 import { SyncIndicator } from '@/components/SyncIndicator';
 import { Banner, Button, Card, LinkText, Pill, Row, Screen, T, type IconName } from '@/components/ui';
 import { outboxCounts } from '@/db/repo';
+import { ROLE_LABEL } from '@/lib/roles';
 import { useCan, useCurrentStore, useSession } from '@/store/session';
 import { useSync } from '@/sync/SyncEngine';
 import { colors, fonts, radius, spacing } from '@/theme';
 
-const ROLE_LABEL = { OWNER: 'Propriétaire', MANAGER: 'Gérant', CASHIER: 'Caissier' } as const;
 
 type Item = {
   icon: IconName;
@@ -149,7 +149,9 @@ export default function More() {
         title="Gestion"
         items={[
           storesItem,
-          { icon: 'people-outline', label: 'Équipe', soon: true },
+          ...(isOwner
+            ? [{ icon: 'people-outline' as IconName, label: 'Équipe', sub: 'Membres, rôles et accès', onPress: () => router.push('/equipe') }]
+            : []),
           { icon: 'pricetags-outline', label: 'Catégories', sub: 'Se créent depuis la fiche produit', soon: true },
           { icon: 'clipboard-outline', label: 'Inventaire', sub: 'Par produit : Ajuster le stock', soon: true },
           { icon: 'bus-outline', label: 'Fournisseurs', soon: true },

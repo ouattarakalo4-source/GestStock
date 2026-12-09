@@ -19,7 +19,8 @@ Authentification : en-tête `Authorization: Bearer <access_token>`.
 | POST | `/stores` | propriétaire | Crée une boutique (402 si limite du forfait atteinte) |
 | PATCH | `/stores/{id}` | store.manage | Modifie nom, adresse, activité |
 | GET | `/stores/{id}/members` | members.manage | Liste des utilisateurs de la boutique |
-| POST | `/stores/{id}/members` | members.manage | Crée un compte Gérant ou Vendeur (402 si limite atteinte) |
+| POST | `/stores/{id}/members` | members.manage | Crée un compte Gérant ou Vendeur (402 si limite atteinte : seuls les comptes actifs comptent) |
+| PATCH | `/stores/{id}/members/{user_id}` | members.manage | `role` (MANAGER / CASHIER) et/ou `is_active`. Désactiver coupe toutes les sessions du compte et bloque la connexion (403 explicite si le mot de passe est bon) ; l'historique est conservé. Réactiver : 402 si la limite est atteinte. Propriétaire non modifiable, pas de modification de soi-même (403). Journalisé (`member.role_change`, `member.deactivate`, `member.reactivate`). |
 
 ## Lecture des données
 

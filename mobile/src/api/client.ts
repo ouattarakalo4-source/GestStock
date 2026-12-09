@@ -172,3 +172,32 @@ export async function resetPassword(resetToken: string, newPassword: string): Pr
   });
   await saveTokens(await parse<Tokens>(res));
 }
+
+/* ------------------------------------------------------------------ équipe */
+
+export interface Member {
+  user_id: string;
+  display_name: string;
+  role: 'OWNER' | 'MANAGER' | 'CASHIER';
+  email: string | null;
+  phone: string | null;
+  is_active: boolean;
+  joined_at: string | null;
+}
+
+export interface MemberInput {
+  display_name: string;
+  email?: string;
+  phone?: string;
+  password: string;
+  role: 'MANAGER' | 'CASHIER';
+}
+
+/** Gestion de l'équipe : en ligne uniquement (le serveur contrôle le forfait et coupe les sessions). */
+export const listMembers = (storeId: string) => api<Member[]>(`/stores/${storeId}/members`);
+
+export const addMember = (storeId: string, input: MemberInput) =>
+  api<Member>(`/stores/${storeId}/members`, { method: 'POST', body: JSON.stringify(input) });
+
+export const updateMember = (storeId: string, userId: string, patch: { role?: 'MANAGER' | 'CASHIER'; is_active?: boolean }) =>
+  api<Member>(`/stores/${storeId}/members/${userId}`, { method: 'PATCH', body: JSON.stringify(patch) });

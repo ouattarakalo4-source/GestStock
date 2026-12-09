@@ -10,7 +10,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
-import { ActivityIndicator, View } from 'react-native';
+import { ActivityIndicator, AppState, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { setSessionExpiredHandler } from '@/api/client';
@@ -36,6 +36,15 @@ export default function RootLayout() {
   useEffect(() => {
     if (phase === 'signedIn') SyncEngine.start();
     else SyncEngine.stop();
+  }, [phase]);
+
+  // Retour au premier plan : profil à jour (rôle changé par le propriétaire, boutiques, offre).
+  useEffect(() => {
+    if (phase !== 'signedIn') return;
+    const sub = AppState.addEventListener('change', (st) => {
+      if (st === 'active') useSession.getState().refreshMe().catch(() => undefined);
+    });
+    return () => sub.remove();
   }, [phase]);
 
   return (
@@ -66,6 +75,8 @@ export default function RootLayout() {
               <Stack.Screen name="abonnement" options={{ title: 'Abonnement' }} />
               <Stack.Screen name="top-products" options={{ title: 'Meilleures ventes' }} />
               <Stack.Screen name="store-new" options={{ title: 'Nouvelle boutique' }} />
+              <Stack.Screen name="equipe" options={{ title: 'Équipe' }} />
+              <Stack.Screen name="equipe-ajout" options={{ title: 'Ajouter un membre' }} />
               <Stack.Screen name="panier" options={{ title: 'Panier' }} />
               <Stack.Screen name="vente-enregistree" options={{ headerShown: false, gestureEnabled: false }} />
               <Stack.Screen name="scanner" options={{ title: 'Scanner', presentation: 'fullScreenModal', headerShown: false }} />
