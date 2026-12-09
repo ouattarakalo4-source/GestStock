@@ -4,10 +4,11 @@ import { useMemo, useState } from 'react';
 import { FlatList, Modal, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { QuantitySheet } from '@/components/QuantitySheet';
 import { SyncIndicator } from '@/components/SyncIndicator';
-import { Amount, Banner, Button, Chip, Empty, LinkText, Pill, Row, Stepper, T, Thumb } from '@/components/ui';
-import { findProductByBarcode, listCategories, listProducts, type Product } from '@/db/repo';
-import { useLocal, useScanner } from '@/lib/hooks';
+import { Amount, Button, Chip, Empty, Pill, Row, Stepper, T, Thumb } from '@/components/ui';
+import { listCategories, listProducts, type Product } from '@/db/repo';
+import { useLocal } from '@/lib/hooks';
 import { cartCount, cartTotal, useCart } from '@/store/cart';
 import { useCan, useSession } from '@/store/session';
 import { colors, font, fonts, radius, spacing } from '@/theme';
@@ -18,8 +19,8 @@ export default function Vente() {
   const canCreateProduct = useCan('product.write');
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState<string | null>(null);
-  const [unknownCode, setUnknownCode] = useState<string | null>(null);
   const [shortage, setShortage] = useState<{ product: Product; wanted: number } | null>(null);
+  const [editing, setEditing] = useState<Product | null>(null);
   const { lines, add } = useCart();
   const { data: products = [] } = useLocal(['pos-products', search], () => listProducts(storeId!, search));
   const { data: categories = [] } = useLocal(['categories'], () => listCategories(storeId!));
@@ -36,15 +37,9 @@ export default function Vente() {
     else add(p);
   };
 
+  /** Scan en continu : la caméra reste ouverte et chaque code ajoute un article. */
   const scan = () => {
-    useScanner.getState().request(async (code) => {
-      const p = await findProductByBarcode(storeId!, code);
-      if (p) {
-        setUnknownCode(null);
-        tryAdd(p);
-      } else setUnknownCode(code);
-    });
-    router.push('/scanner');
+    router.push('/scan-vente');
   };
 
   return (
@@ -99,21 +94,6 @@ export default function Vente() {
         </ScrollView>
       )}
 
-      {unknownCode && (
-        <View style={{ paddingHorizontal: spacing.page, marginTop: spacing.lg }}>
-          <Banner
-            tone="info"
-            title="Code-barres inconnu"
-            message={`Le code ${unknownCode} n’est associé à aucun produit de cette boutique.`}
-            action={
-              canCreateProduct ? (
-                <LinkText onPress={() => router.push(`/product/new?barcode=${encodeURIComponent(unknownCode)}`)}>Créer ce produit</LinkText>
-              ) : undefined
-            }
-          />
-        </View>
-      )}
-
       <FlatList
         data={visible}
         keyExtractor={(p) => p.id}
@@ -129,8 +109,13 @@ export default function Vente() {
           return (
             <Pressable
               onPress={() => tryAdd(item)}
+              onLongPress={() => setEditing(item)}
+              delayLongPress={350}
               accessibilityRole="button"
               accessibilityLabel={`Ajouter ${item.name} au panier`}
+              accessibilityHint="Appui long pour saisir une quantité"
+              accessibilityActions={[{ name: 'longpress', label: 'Saisir une quantité' }]}
+              onAccessibilityAction={(e) => e.nativeEvent.actionName === 'longpress' && setEditing(item)}
               style={({ pressed }) => [
                 styles.row,
                 first && { borderTopLeftRadius: radius.lg, borderTopRightRadius: radius.lg },
@@ -153,7 +138,7 @@ export default function Vente() {
                 </Row>
               </View>
               {q > 0 ? (
-                <Stepper value={q} label={item.name} onMinus={() => add(item, -1)} onPlus={() => tryAdd(item)} />
+                <Stepper value={q} label={item.name} onMinus={() => add(item, -1)} onPlus={() => tryAdd(item)} onPressValue={() => setEditing(item)} />
               ) : out ? (
                 <Pill label="Rupture" tone="danger" />
               ) : (
@@ -208,6 +193,8 @@ export default function Vente() {
           </Row>
         </Pressable>
       )}
+
+      <QuantitySheet product={editing} onClose={() => setEditing(null)} />
 
       <Modal visible={!!shortage} transparent animationType="slide" onRequestClose={() => setShortage(null)}>
         <Pressable style={styles.scrim} onPress={() => setShortage(null)} accessibilityLabel="Fermer" />

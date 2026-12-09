@@ -4,8 +4,9 @@ import { useState } from 'react';
 import { Alert, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { QuantitySheet } from '@/components/QuantitySheet';
 import { Amount, Button, Card, Chip, Empty, Group, IconButton, Row, SectionTitle, Stepper, T, Thumb } from '@/components/ui';
-import { createSale } from '@/db/repo';
+import { createSale, type Product } from '@/db/repo';
 import { PAYMENT_METHODS } from '@/lib/util';
 import { cartCount, cartTotal, useCart } from '@/store/cart';
 import { useSession } from '@/store/session';
@@ -21,6 +22,7 @@ export default function Panier() {
   const { storeId, me, deviceId } = useSession();
   const { lines, add, remove, method, setMethod, clear } = useCart();
   const [saving, setSaving] = useState<'paid' | 'unpaid' | null>(null);
+  const [editing, setEditing] = useState<Product | null>(null);
   const total = cartTotal(lines);
   const count = cartCount(lines);
 
@@ -83,7 +85,13 @@ export default function Panier() {
                 <IconButton icon="trash-outline" label={`Retirer ${l.product.name}`} color={colors.textMuted} onPress={() => remove(l.product.id)} />
               </Row>
               <Row style={{ justifyContent: 'space-between' }}>
-                <Stepper value={l.quantity} label={l.product.name} onMinus={() => add(l.product, -1)} onPlus={() => add(l.product, 1)} />
+                <Stepper
+                  value={l.quantity}
+                  label={l.product.name}
+                  onMinus={() => add(l.product, -1)}
+                  onPlus={() => add(l.product, 1)}
+                  onPressValue={() => setEditing(l.product)}
+                />
                 <Amount value={l.product.sale_price * l.quantity} />
               </Row>
             </View>
@@ -128,6 +136,7 @@ export default function Panier() {
         <Button title="Marquer comme payé" icon="checkmark" loading={saving === 'paid'} disabled={saving === 'unpaid'} onPress={() => validate(true)} />
         <Button title="Marquer comme impayé" icon="time-outline" kind="ghost" loading={saving === 'unpaid'} disabled={saving === 'paid'} onPress={() => validate(false)} />
       </View>
+      <QuantitySheet product={editing} onClose={() => setEditing(null)} />
     </SafeAreaView>
   );
 }

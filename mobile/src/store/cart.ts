@@ -12,6 +12,8 @@ interface CartState {
   lines: CartLine[];
   method: PaymentMethod;
   add: (p: Product, delta?: number) => void;
+  /** Fixe la quantité d'un produit ; 0 le retire du panier. */
+  setQuantity: (p: Product, quantity: number) => void;
   remove: (productId: string) => void;
   setMethod: (m: PaymentMethod) => void;
   clear: () => void;
@@ -28,6 +30,13 @@ export const useCart = create<CartState>((set) => ({
       return {
         lines: q <= 0 ? lines.filter((l) => l.product.id !== p.id) : lines.map((l) => (l.product.id === p.id ? { ...l, quantity: q } : l)),
       };
+    }),
+  setQuantity: (p, quantity) =>
+    set(({ lines }) => {
+      const q = Math.max(0, Math.floor(quantity));
+      const exists = lines.some((l) => l.product.id === p.id);
+      if (q === 0) return { lines: lines.filter((l) => l.product.id !== p.id) };
+      return { lines: exists ? lines.map((l) => (l.product.id === p.id ? { ...l, quantity: q } : l)) : [...lines, { product: p, quantity: q }] };
     }),
   remove: (productId) => set(({ lines }) => ({ lines: lines.filter((l) => l.product.id !== productId) })),
   setMethod: (method) => set({ method }),

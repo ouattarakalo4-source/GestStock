@@ -297,13 +297,41 @@ export function Segmented<V extends string>({
 }
 
 /** Quantité : moins (surface) et plus (émeraude). */
-export function Stepper({ value, onMinus, onPlus, label }: { value: number; onMinus: () => void; onPlus: () => void; label: string }) {
+export function Stepper({
+  value,
+  onMinus,
+  onPlus,
+  onPressValue,
+  label,
+}: {
+  value: number;
+  onMinus: () => void;
+  onPlus: () => void;
+  /** Toucher le chiffre ouvre la saisie directe de la quantité. */
+  onPressValue?: () => void;
+  label: string;
+}) {
+  const valueText = (
+    <Text style={[font.amount, { fontSize: 17, minWidth: 30, textAlign: 'center', color: colors.text }]}>{value}</Text>
+  );
   return (
     <Row style={{ gap: 2 }}>
       <Pressable accessibilityRole="button" accessibilityLabel={`Retirer un ${label}`} onPress={onMinus} style={[styles.step, { backgroundColor: colors.surfaceAlt }]}>
         <Ionicons name="remove" size={18} color={colors.text} />
       </Pressable>
-      <Text style={[font.amount, { fontSize: 17, width: 30, textAlign: 'center', color: colors.text }]}>{value}</Text>
+      {onPressValue ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`${value} ${label}. Saisir la quantité`}
+          onPress={onPressValue}
+          hitSlop={8}
+          style={{ minHeight: 44, paddingHorizontal: 4, justifyContent: 'center', borderBottomWidth: 1.5, borderBottomColor: colors.borderStrong }}
+        >
+          {valueText}
+        </Pressable>
+      ) : (
+        valueText
+      )}
       <Pressable accessibilityRole="button" accessibilityLabel={`Ajouter un ${label}`} onPress={onPlus} style={[styles.step, { backgroundColor: colors.primary }]}>
         <Ionicons name="add" size={18} color={colors.onPrimary} />
       </Pressable>

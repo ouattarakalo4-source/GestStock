@@ -69,6 +69,7 @@ export default function RootLayout() {
               <Stack.Screen name="panier" options={{ title: 'Panier' }} />
               <Stack.Screen name="vente-enregistree" options={{ headerShown: false, gestureEnabled: false }} />
               <Stack.Screen name="scanner" options={{ title: 'Scanner', presentation: 'fullScreenModal', headerShown: false }} />
+              <Stack.Screen name="scan-vente" options={{ title: 'Scan en continu', presentation: 'fullScreenModal', headerShown: false }} />
             </Stack.Protected>
             <Stack.Protected guard={phase === 'signedOut'}>
               <Stack.Screen name="welcome" options={{ headerShown: false }} />
