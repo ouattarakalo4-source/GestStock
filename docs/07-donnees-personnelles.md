@@ -88,7 +88,7 @@ D'après le texte de la loi n° 2013-450 consulté (à confirmer sur la version 
 ## Statistiques anonymes (exploitant)
 
 But : suivre la croissance (nombre de ventes, montant) et l'usage de l'app sans pouvoir
-identifier ni contacter personne. Annoncé dans la politique (version 2026-12-3).
+identifier ni contacter personne. Annoncé dans la politique (version 2026-12-4).
 
 **Ventes, toutes boutiques confondues** — `backend/app/services/platform_stats.py`
 - Seuls des totaux sortent : ventes validées, montant, payé / impayé, panier moyen, annulations,
@@ -97,6 +97,12 @@ identifier ni contacter personne. Annoncé dans la politique (version 2026-12-3)
 - **Anonymat** : un total (période ou jour) qui réunit moins de `PLATFORM_STATS_MIN_STORES`
   boutiques (3 par défaut) est **masqué**. Au début, avec une ou deux boutiques, les montants
   restent donc masqués : c'est voulu.
+- **Classement des produits** (20 premiers, par quantité ou par montant avec `--tri montant` /
+  `tri=montant`) : un même produit est regroupé entre boutiques par code-barres (EAN/UPC), sinon
+  par nom normalisé (« Riz 5 kg », « RIZ-5KG » → même produit) ; un produit sans code-barres
+  rejoint le code-barres porté par le même nom ailleurs. Un produit n'apparaît que s'il a été
+  vendu par au moins `PLATFORM_STATS_MIN_STORES` boutiques (un produit propre à une boutique la
+  désignerait) ; le nombre de produits masqués est indiqué.
 - Organisations de test exclues avec `PLATFORM_STATS_EXCLUDE_ORG_IDS` (à régler avant le lancement).
 - Les mois terminés depuis 15 jours sont figés dans `platform_monthly_stats` (seulement s'ils
   réunissent assez de boutiques) : l'historique ne baisse pas quand un compte est effacé.

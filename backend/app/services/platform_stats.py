@@ -13,7 +13,9 @@ Principes (annoncés dans la politique de confidentialité) :
 """
 
 import re
+import unicodedata
 import uuid
+from collections import defaultdict
 from datetime import date, datetime, timedelta, timezone
 
 from sqlalchemy import and_, delete, func, not_, select
@@ -24,7 +26,9 @@ from app.models import (
     Organization,
     PaymentStatus,
     PlatformMonthlyStats,
+    Product,
     Sale,
+    SaleItem,
     SaleStatus,
     Store,
     UsageCount,
@@ -189,6 +193,79 @@ def organizations(db: Session, start: datetime, end: datetime) -> dict:
 
 
 # --------------------------------------------------------------------------- #
+# Classement des produits, toutes boutiques confondues
+# --------------------------------------------------------------------------- #
+
+BARCODE = re.compile(r"^\d{8,14}$")
+TOP_PRODUCTS = 20
+
+
+def product_key(name: str) -> str:
+    """Nom comparable d'une boutique à l'autre : « Riz 5 kg », « RIZ-5KG » et « riz 5kg » → « riz5kg »."""
+    plain = unicodedata.normalize("NFKD", name).encode("ascii", "ignore").decode().lower()
+    return re.sub(r"[^a-z0-9]", "", plain)
+
+
+def top_products(db: Session, start: datetime, end: datetime, sort: str = "quantite", limit: int = TOP_PRODUCTS) -> dict:
+    """Produits les plus vendus sur la période, regroupés entre boutiques.
+
+    Regroupement : par code-barres (EAN/UPC) quand il existe, sinon par nom normalisé ; un produit
+    sans code-barres rejoint le code-barres porté par le même nom ailleurs. **Anonymat** : un
+    produit n'apparaît que s'il a été vendu par au moins `PLATFORM_STATS_MIN_STORES` boutiques
+    (un produit propre à une boutique la désignerait)."""
+    rows = db.execute(
+        select(Sale.store_id, SaleItem.product_name, Product.barcode, func.sum(SaleItem.quantity), func.sum(SaleItem.line_total))
+        .join(Sale, SaleItem.sale_id == Sale.id)
+        .outerjoin(Product, SaleItem.product_id == Product.id)
+        .where(*_scope(), *_in(start, end), Sale.status == SaleStatus.VALIDATED)
+        .group_by(Sale.store_id, SaleItem.product_name, Product.barcode)
+    ).all()
+
+    # Nom normalisé → code-barres, quand ce nom n'est associé qu'à un seul code-barres
+    barcodes_by_name: dict[str, set[str]] = defaultdict(set)
+    for _store, name, barcode, _q, _a in rows:
+        if barcode and BARCODE.match(barcode):
+            barcodes_by_name[product_key(name)].add(barcode)
+
+    groups: dict[str, dict] = {}
+    for store, name, barcode, qty, amount in rows:
+        nkey = product_key(name)
+        if not nkey:
+            continue
+        if barcode and BARCODE.match(barcode):
+            key = f"ean:{barcode}"
+        elif len(barcodes_by_name.get(nkey, ())) == 1:
+            key = f"ean:{next(iter(barcodes_by_name[nkey]))}"
+        else:
+            key = f"nom:{nkey}"
+        g = groups.setdefault(key, {"stores": set(), "quantity": 0, "revenue": 0, "names": defaultdict(set), "name_qty": defaultdict(int)})
+        g["stores"].add(store)
+        g["quantity"] += int(qty or 0)
+        g["revenue"] += int(amount or 0)
+        g["names"][name.strip()].add(store)
+        g["name_qty"][name.strip()] += int(qty or 0)
+
+    min_stores = get_settings().platform_stats_min_stores
+    shown = [g for g in groups.values() if len(g["stores"]) >= min_stores]
+    order = (lambda g: (-g["revenue"], -g["quantity"])) if sort == "montant" else (lambda g: (-g["quantity"], -g["revenue"]))
+    shown.sort(key=order)
+    total_qty = sum(g["quantity"] for g in groups.values())
+    items = []
+    for rank, g in enumerate(shown[:limit], start=1):
+        # Libellé : le nom employé par le plus de boutiques, puis le plus vendu
+        label = min(g["names"], key=lambda n: (-len(g["names"][n]), -g["name_qty"][n], n))
+        items.append({
+            "rank": rank,
+            "name": label,
+            "quantity": g["quantity"],
+            "revenue": g["revenue"],
+            "stores": len(g["stores"]),
+            "share_pct": round(g["quantity"] * 100 / total_qty, 1) if total_qty else 0.0,
+        })
+    return {"sort": sort, "min_stores": min_stores, "items": items, "products_hidden": len(groups) - len(shown)}
+
+
+# --------------------------------------------------------------------------- #
 # Utilisation de l'app
 # --------------------------------------------------------------------------- #
 
@@ -262,7 +339,7 @@ def purge_usage(db: Session) -> int:
 # --------------------------------------------------------------------------- #
 
 
-def build(db: Session, period: str, ref: date) -> dict:
+def build(db: Session, period: str, ref: date, products_sort: str = "quantite") -> dict:
     if period == "day":
         start, end = _utc(ref), _utc(ref + timedelta(days=1))
         prev = _utc(ref - timedelta(days=1))
@@ -289,6 +366,7 @@ def build(db: Session, period: str, ref: date) -> dict:
         "totals": totals,
         "previous": prev_public,
         "daily": daily_series(db, start, end) if period != "day" else [],
+        "top_products": top_products(db, start, end, products_sort),
         "all_time": all_time(db),
         "accounts": organizations(db, start, end),
         "usage": usage_summary(db, start.date(), end.date()),
@@ -335,6 +413,15 @@ def as_text(r: dict) -> str:
                 lines.append(f"  {d['day']}  masqué")
             elif d["sales_count"]:
                 lines.append(f"  {d['day']}  {d['sales_count']:>6} ventes  {_fcfa(d['revenue'])}")
+    tp = r["top_products"]
+    lines += ["", f"Produits les plus vendus ({'par montant' if tp['sort'] == 'montant' else 'par quantité'}, vendus dans au moins {tp['min_stores']} boutiques) :"]
+    if tp["items"]:
+        for p in tp["items"]:
+            lines.append(f"  {p['rank']:>2}. {p['name'][:40]:<40} {_num(p['quantity']):>8} vendus  {_fcfa(p['revenue']):>16}  {p['stores']} boutiques  {p['share_pct']} %")
+    else:
+        lines.append("  aucun produit vendu dans assez de boutiques sur la période")
+    if tp["products_hidden"]:
+        lines.append(f"  ({tp['products_hidden']} autres produits non affichés : vendus dans trop peu de boutiques)")
     u = r["usage"]
     if u["top"] or u["errors"]:
         lines += ["", "Utilisation de l'app (compteurs anonymes) :"]

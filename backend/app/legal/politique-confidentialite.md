@@ -32,7 +32,7 @@ Pour toute question ou demande : **{{contact}}**.
 
 Pour suivre la croissance de GestStock et l'améliorer, nous calculons des statistiques **anonymes** :
 
-- **Le total des ventes de toutes les boutiques réunies** (nombre de ventes, montant, nombre de boutiques actives). Jamais de chiffre par boutique, par commerçant ou par employé. Un total n'est consulté que s'il réunit au moins {{min_stores}} boutiques, pour qu'on ne puisse pas y reconnaître une boutique. Ces totaux, conservés mois par mois, restent après la suppression d'un compte puisqu'ils ne permettent pas de le retrouver.
+- **Le total des ventes de toutes les boutiques réunies** (nombre de ventes, montant, nombre de boutiques actives) et **le classement des produits les plus vendus** (nom du produit, quantité, montant). Jamais de chiffre par boutique, par commerçant ou par employé ; un produit n'apparaît dans le classement que s'il est vendu par au moins {{min_stores}} boutiques. Un total n'est consulté que s'il réunit au moins {{min_stores}} boutiques, pour qu'on ne puisse pas y reconnaître une boutique. Ces totaux, conservés mois par mois, restent après la suppression d'un compte puisqu'ils ne permettent pas de le retrouver.
 - **Des compteurs d'utilisation de l'application** : combien de fois chaque écran est ouvert, certaines actions (vente enregistrée, scan, export) et les erreurs de l'application (type d'erreur seulement). Ils ne contiennent ni nom, ni téléphone, ni boutique, ni identifiant du téléphone, ni contenu de vos ventes, et sont conservés {{usage_months}} mois. Vous pouvez les désactiver dans **Plus → Confidentialité**.
 
 ## Qui peut voir vos informations

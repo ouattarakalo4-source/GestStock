@@ -159,3 +159,38 @@ def test_policy_announces_anonymous_statistics(client, stats_on):
     assert "Statistiques anonymes" in text and "au moins 3 boutiques" in text and "24 mois" in text
     assert "Plus → Confidentialité" in text
     assert client.get("/api/v1/legal/retention").json()["usage_stats_days"] == 730
+
+
+def _sell_named(api: Api, name: str, price: int, qty: int, when: datetime, barcode: str | None = None):
+    pid = api.create_product(name=name, qty=500, price=price, barcode=barcode)
+    op = api.sale_op(pid, qty, price=price)
+    op["payload"]["occurred_at"] = when.isoformat()
+    assert api.push(op)[0]["status"] == "APPLIED"
+
+
+def test_product_ranking_groups_across_shops_and_hides_rare_products(client, stats_on):
+    now = datetime.now(timezone.utc).replace(hour=9, minute=0, second=0, microsecond=0)
+    a, b, c, d = (_shop(client, n) for n in range(4))
+    # Même riz, écrit différemment, avec ou sans code-barres : un seul produit
+    _sell_named(a, "Riz 5 kg", 4500, 10, now, barcode="6151234567890")
+    _sell_named(b, "RIZ-5KG", 4600, 5, now)
+    _sell_named(c, "riz 5kg", 4500, 3, now)
+    # Huile : vendue par 3 boutiques, moins de quantité mais plus de montant
+    for api in (a, b, d):
+        _sell_named(api, "Huile Dinor 1L", 9000, 4, now, barcode="6150000000017")
+    # Produit propre à une seule boutique : jamais affiché (il la désignerait)
+    _sell_named(d, "Gâteau de Tantie Awa", 1000, 50, now)
+
+    tp = _stats(client, period="day").json()["top_products"]
+    assert [p["name"] for p in tp["items"]] == ["Riz 5 kg", "Huile Dinor 1L"]
+    riz, huile = tp["items"]
+    assert (riz["rank"], riz["quantity"], riz["stores"]) == (1, 18, 3)
+    assert riz["revenue"] == 10 * 4500 + 5 * 4600 + 3 * 4500
+    assert (huile["quantity"], huile["revenue"], huile["stores"]) == (12, 108000, 3)
+    assert tp["products_hidden"] == 1 and "Tantie" not in json.dumps(tp)
+    assert riz["share_pct"] == round(18 * 100 / 80, 1)
+
+    by_amount = _stats(client, period="day", tri="montant").json()["top_products"]["items"]
+    assert [p["name"] for p in by_amount] == ["Huile Dinor 1L", "Riz 5 kg"]
+    text = _stats(client, period="day", format="text").text
+    assert "Produits les plus vendus" in text and "Huile Dinor 1L" in text and "1 autres produits non affichés" in text

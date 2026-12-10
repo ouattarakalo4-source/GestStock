@@ -56,7 +56,7 @@ class Settings(BaseSettings):
     codes_retention_hours: int = 24  # codes de mot de passe oublié / de changement de contact, après expiration
     backup_retention_days: int = 30  # durée de conservation des sauvegardes : doit correspondre au réglage de Dokploy (phase 5)
     purge_interval_hours: int = 24  # tâche d'effacement automatique ; 0 = désactivée (lancer app.jobs.purge par cron)
-    privacy_policy_version: str = "2026-12-3"  # à changer à chaque nouvelle version de la politique (T44)
+    privacy_policy_version: str = "2026-12-4"  # à changer à chaque nouvelle version de la politique (T44)
     privacy_policy_date: str = "2026-12-11"  # date d'entrée en vigueur de cette version (AAAA-MM-JJ)
     # Informations affichées dans la politique (app/legal/politique-confidentialite.md)
     privacy_controller: str = "GestStock (responsable à compléter avant la mise en ligne)"

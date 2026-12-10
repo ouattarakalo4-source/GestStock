@@ -40,12 +40,13 @@ def stats(
     period: Literal["day", "week", "month"] = "month",
     ref: date | None = Query(default=None, alias="date"),
     format: Literal["json", "text"] = "json",
+    tri: Literal["quantite", "montant"] = "quantite",
 ):
     expected = get_settings().platform_stats_token
     # Route invisible tant qu'aucun jeton n'est configuré, et pour un jeton faux.
     if not expected or not token or not hmac.compare_digest(token.encode(), expected.encode()):
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Not Found")
-    report = platform_stats.build(db, period, ref or datetime.now(timezone.utc).date())
+    report = platform_stats.build(db, period, ref or datetime.now(timezone.utc).date(), tri)
     if format == "text":
         return PlainTextResponse(platform_stats.as_text(report))
     return report
