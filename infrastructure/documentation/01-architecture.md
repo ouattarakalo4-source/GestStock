@@ -7,6 +7,10 @@ Conséquence ARTCI : le serveur est hors de Côte d'Ivoire → **autorisation pr
 à obtenir auprès de l'ARTCI (T45, plateforme CERTINUM) **avant d'y mettre les données de vrais
 commerçants**. Les tests avec nos propres données de démonstration peuvent commencer avant.
 
+**Cloudflare ajouté (10/12/2026)** : DNS, proxy devant l'API (HTTPS au plus près des utilisateurs,
+point de présence à Abidjan, protection DDoS, pare-feu applicatif) et Cloudflare Access devant
+l'interface Dokploy. Les sauvegardes restent **chez un autre fournisseur** que Cloudflare et OVHcloud.
+
 Objectif : héberger GestStock puis d'autres applications sur une infrastructure portable,
 reconstructible sur un nouveau VPS avec peu d'interventions, sans perdre de données et sans
 dépendre des fonctions propres à un hébergeur.
@@ -46,43 +50,50 @@ donc pas perdre de ventes ; elle retarde seulement la synchronisation.
 flowchart LR
   subgraph Utilisateurs
     P[Téléphones GestStock<br/>hors ligne d'abord]
-    A[Admin : Koffi<br/>SSH par clé + interface Dokploy]
+    A[Admin : Koffi]
   end
 
-  DNS[(DNS indépendant<br/>de l'hébergeur<br/>TTL court)]
+  subgraph CF["Cloudflare (gratuit)"]
+    DNS[(DNS du domaine<br/>géré par API)]
+    PX[Proxy · point de présence Abidjan<br/>HTTPS · DDoS · WAF]
+    ACC[Cloudflare Access<br/>connexion par e-mail]
+  end
 
-  subgraph VPS["VPS — hébergeur interchangeable (Ubuntu 24.04 LTS)"]
-    FW[Pare-feu UFW<br/>22 · 80 · 443]
+  subgraph VPS["VPS OVHcloud — France (Ubuntu 24.04 LTS)"]
+    FW[Pare-feu UFW<br/>80/443 : Cloudflare seulement<br/>22 : SSH par clé]
     subgraph Dokploy["Dokploy (Docker Swarm)"]
-      T[Traefik<br/>HTTPS Let's Encrypt]
+      T[Traefik<br/>certificat d'origine]
       API[API GestStock<br/>FastAPI]
       PG[(PostgreSQL 16<br/>volume persistant)]
-      UI[Interface Dokploy<br/>accès restreint]
+      UI[Interface Dokploy]
     end
-    MON[Agent de supervision<br/>ressources + journaux]
   end
 
-  S3[(Stockage de sauvegardes<br/>compatible S3, chiffré<br/>autre fournisseur)]
+  S3[(Sauvegardes chiffrées<br/>Scaleway ou Backblaze B2<br/>fournisseur séparé)]
   GH[GitHub<br/>code + Actions]
   REG[(Registre d'images<br/>GHCR)]
   UP[Surveillance externe<br/>de disponibilité]
 
-  P -- HTTPS --> DNS --> FW --> T --> API --> PG
-  A -- SSH --> FW
-  A -- HTTPS --> UI
+  P -- HTTPS --> PX
+  PX -- HTTPS Full strict --> FW --> T --> API --> PG
+  A -- HTTPS --> ACC --> FW --> T --> UI
+  A -- SSH par clé --> FW
+  DNS -. résout .-> PX
   GH -- construit et publie --> REG
   GH -- webhook de déploiement --> UI
   REG -- image --> API
   PG -- sauvegarde chiffrée planifiée --> S3
   Dokploy -- sauvegarde de la configuration --> S3
-  UP -- vérifie /health --> T
+  UP -- vérifie /health --> PX
 ```
+
 
 ### Les couches
 
 | Couche | Rôle | Outil | Portable ? |
 |---|---|---|---|
 | **A. Fournisseur** | Créer le VPS, l'IP, le disque | OpenTofu avec le provider officiel OVHcloud (`providers/ovh/`) ; fiche manuelle pour les hébergeurs sans API | Isolée dans `providers/` : seule partie qui change d'un hébergeur à l'autre |
+| **Réseau** | DNS, HTTPS public, filtrage des attaques, accès admin | Cloudflare (DNS, proxy, Access) | Oui : changer de VPS = changer une IP d'origine dans Cloudflare |
 | **B. Serveur** | Ubuntu, utilisateurs, SSH, pare-feu, mises à jour, Docker | Ansible | Oui : n'importe quel Ubuntu 24.04 |
 | **C. Plateforme** | Déployer, router, HTTPS, bases, sauvegardes | Dokploy (Traefik + Docker Swarm) | Oui : s'installe partout, se restaure depuis S3 |
 | **D. Applications** | Une pile Docker Compose par app, variables d'environnement | Docker Compose dans Dokploy | Oui : fichiers dans Git, images dans un registre |
@@ -116,6 +127,37 @@ Ce qu'on garde en dehors de Dokploy, pour ne pas en dépendre :
 
 Si un jour on quitte Dokploy, les applications restent des images Docker et des fichiers Compose :
 on peut les relancer avec `docker compose` et un Traefik configuré à la main.
+
+### Cloudflare : DNS, proxy et accès administrateur
+
+- **DNS** : gratuit, rapide, piloté par API (module OpenTofu officiel). Le domaine n'est lié ni à
+  OVHcloud ni à un autre hébergeur.
+- **Proxy devant l'API** (« nuage orange ») : la connexion HTTPS s'établit au point de présence
+  Cloudflare d'Abidjan, plus rapide pour les téléphones ; protection DDoS et pare-feu applicatif
+  gratuits ; l'adresse IP du VPS n'est pas publique.
+- **Migration** : changer de VPS revient à changer l'adresse d'origine dans Cloudflare ; c'est
+  immédiat pour les utilisateurs, sans attendre la propagation du DNS.
+- **Cloudflare Access** devant `deploy.<domaine>` : il faut s'identifier par e-mail avant même
+  d'atteindre l'interface Dokploy (gratuit sous 50 utilisateurs).
+- **Mode SSL « Full (strict) »** : chiffré de bout en bout, Cloudflare vérifie le certificat du
+  serveur (certificat d'origine Cloudflare installé dans Traefik, valable 15 ans, ou Let's Encrypt).
+
+Ce qu'on **ne** confie **pas** à Cloudflare :
+- **les sauvegardes** : si le compte Cloudflare était bloqué ou piraté, on perdrait en même temps
+  l'accès au service et les sauvegardes. Elles vont chez un fournisseur séparé ;
+- **Cloudflare Tunnel** (aucun port ouvert) pour l'instant : il rendrait l'API entièrement dépendante
+  de Cloudflare. À réévaluer plus tard ; le pare-feu limité aux adresses Cloudflare donne déjà
+  l'essentiel de la protection.
+
+Points à régler (intégrés aux phases 2 et 3) :
+- **Pare-feu** : ports 80/443 ouverts **uniquement** aux plages d'adresses publiées par Cloudflare
+  (mises à jour par Ansible), sinon on pourrait contourner Cloudflare et usurper une IP.
+- **IP réelle des utilisateurs** : Traefik fait confiance aux en-têtes de Cloudflare seulement ;
+  l'API lit `CF-Connecting-IP` (`TRUST_PROXY=true`, `CLIENT_IP_HEADER=CF-Connecting-IP`) pour la
+  limitation des tentatives de connexion.
+- **ARTCI** : en mode proxy, Cloudflare déchiffre le trafic (dont les identifiants de connexion) :
+  c'est un **sous-traitant hors de Côte d'Ivoire**, à inclure dans la demande d'autorisation (T45)
+  et dans la politique de confidentialité (`PRIVACY_HOSTING`).
 
 ### Ubuntu Server 24.04 LTS
 Version longue durée (support standard jusqu'en 2029), proposée par tous les hébergeurs,
@@ -186,15 +228,15 @@ lors de la simulation de migration (phase 7).
 
 ## 5. Réseau, domaine et migrations
 
-- **DNS indépendant de l'hébergeur** : les enregistrements sont gérés chez le bureau
-  d'enregistrement du domaine ou un service DNS dédié, jamais chez l'hébergeur du VPS. Changer de
-  VPS = changer une adresse IP dans le DNS.
-- **TTL court (300 s)** sur les enregistrements de l'API, pour qu'un changement d'IP soit pris en
-  compte en quelques minutes.
+- **DNS chez Cloudflare**, indépendant de l'hébergeur : le domaine est acheté chez un bureau
+  d'enregistrement, puis ses serveurs de noms sont pointés vers Cloudflare. Changer de VPS =
+  changer l'adresse d'origine de l'enregistrement dans Cloudflare.
+- Enregistrements **proxifiés** (nuage orange) pour `api` et `deploy` : changement d'origine pris en
+  compte immédiatement. Enregistrements non proxifiés (SSH, supervision) avec un TTL court (300 s).
 - **Noms prévus** : `api.<domaine>` (API GestStock), `deploy.<domaine>` (interface Dokploy, accès
   restreint), `status.<domaine>` (page de disponibilité, optionnelle).
-- **Certificats** : Let's Encrypt via Traefik ; sur le nouveau VPS, ils sont redemandés
-  automatiquement dès que le DNS pointe vers lui.
+- **Certificats** : côté public, Cloudflare (automatique). Côté serveur, certificat d'origine
+  Cloudflare dans Traefik (copié avec la configuration lors d'une migration, rien à redemander).
 - **L'app mobile n'utilise que le nom de domaine**, jamais une adresse IP : une migration ne
   demande aucune mise à jour de l'app.
 
@@ -220,9 +262,9 @@ est simplement **ajouté à la même demande d'autorisation ARTCI**.
 ## 7. Sécurité (vue d'ensemble, détaillée en phase 2)
 
 - SSH **par clé uniquement**, connexion directe en `root` désactivée, utilisateur d'administration dédié.
-- Pare-feu UFW : seulement 22 (SSH), 80 et 443 ouverts ; l'interface Dokploy (port 3000) n'est
-  **pas** exposée directement : elle passe par `deploy.<domaine>` en HTTPS, avec liste d'IP
-  autorisées ou accès par tunnel SSH.
+- Pare-feu UFW : 22 (SSH) ouvert ; **80 et 443 ouverts seulement aux adresses de Cloudflare** ;
+  l'interface Dokploy (port 3000) n'est **pas** exposée : elle passe par `deploy.<domaine>`,
+  protégé par Cloudflare Access.
 - Attention : Docker modifie lui-même les règles du pare-feu. Les ports des conteneurs ne sont donc
   **jamais publiés** sur l'hôte (sauf 80/443 par Traefik) ; PostgreSQL reste sur le réseau Docker interne.
 - Mises à jour de sécurité automatiques (`unattended-upgrades`), redémarrage planifié si nécessaire.
@@ -251,9 +293,10 @@ infrastructure/
 │   ├── 06-supervision.md
 │   ├── 07-migration.md
 │   └── checklist-securite.md
-├── providers/                    # SEULE partie propre à chaque hébergeur
-│   ├── manuel/                   # fiche de création pour les hébergeurs sans API
-│   └── hetzner/ … ovh/           # modules OpenTofu, si utilisés
+├── providers/                    # SEULE partie propre à chaque fournisseur
+│   ├── ovh/                      # OpenTofu : VPS OVHcloud
+│   ├── cloudflare/               # OpenTofu : DNS, réglages SSL, Access
+│   └── manuel/                   # fiche de création pour les hébergeurs sans API
 ├── ansible/
 │   ├── ansible.cfg
 │   ├── inventories/
@@ -297,7 +340,8 @@ infrastructure/
 | *ou* OVHcloud **VPS-1** (2 vCores, 4 Go, 40 Go NVMe) | ≈ 2 500 FCFA HT (3,81 € HT) | Suffit au départ ; idéal comme **VPS de test** pour la phase 2 |
 | Stockage des sauvegardes (option 1) | 0 à ≈ 1 000 FCFA | Quelques Go la première année |
 | Nom de domaine | quelques milliers de FCFA par an | Selon l'extension (.ci, .com) |
-| DNS, Dokploy, GitHub Actions, GHCR, surveillance externe | 0 FCFA | Offres gratuites suffisantes au départ |
+| Cloudflare (DNS, proxy, WAF, Access) | 0 FCFA | Offre gratuite |
+| Dokploy, GitHub Actions, GHCR, surveillance externe | 0 FCFA | Offres gratuites suffisantes au départ |
 | **Total** | **≈ 5 000 à 7 500 FCFA HT / mois** (production + VPS de test) | Prix OVHcloud affichés en décembre 2026, 1 € = 655,957 FCFA |
 
 ---
@@ -318,8 +362,10 @@ infrastructure/
 
 1. **Dokploy** comme plateforme de déploiement (au lieu de Traefik et Compose configurés à la main) — avec Ansible pour le serveur et un test de restauration indépendant.
 2. **Dépôt séparé `infrastructure`** (recommandé) ou dossier `infrastructure/` dans le dépôt GestStock.
-3. **Stockage des sauvegardes** : option 1 (second hébergeur ivoirien), 2 (international + autorisation ARTCI) ou 3.
+3. **Stockage des sauvegardes** : fournisseur séparé d'OVHcloud et de Cloudflare (Scaleway ou Backblaze B2, région UE).
 4. **Supervision légère au départ**, Prometheus/Grafana/Loki avec un VPS de supervision plus tard.
 5. **RPO 1 h / RTO 4 h**.
+7. ~~Réseau~~ : **Cloudflare** pour le DNS, le proxy de l'API et l'accès à Dokploy (décidé).
+   Il faut un **nom de domaine** ajouté à Cloudflare.
 6. ~~Hébergeur~~ : **OVHcloud** (décidé). Commander un **VPS-1 de test** (Ubuntu 24.04) pour la
    phase 2 ; le VPS de production (VPS-2) se commande quand la phase 4 est prête.

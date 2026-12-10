@@ -37,6 +37,9 @@ class Settings(BaseSettings):
     login_attempts_retention_hours: int = 24  # purge des tentatives
     # Derrière un proxy (Nginx, Caddy) : lire l'IP du client dans X-Forwarded-For
     trust_proxy: bool = False
+    # Derrière Cloudflare : en-tête contenant l'IP réelle du client (ex. « CF-Connecting-IP »).
+    # À n'activer que si le serveur n'accepte QUE le trafic venant de Cloudflare (pare-feu).
+    client_ip_header: str = ""
 
     # Conservation des données (T28). Une seule source : la politique de confidentialité (T44)
     # et l'application lisent ces valeurs via GET /legal/retention.

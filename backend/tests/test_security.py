@@ -129,3 +129,20 @@ def test_unhandled_error_hides_details(client, monkeypatch):
     assert r.status_code == 500
     body = r.json()
     assert "secret" not in body["detail"] and body["request_id"] == r.headers["X-Request-ID"]
+
+
+def test_cloudflare_client_ip_header(client, monkeypatch):
+    from app.core.config import get_settings
+
+    settings = get_settings()
+    monkeypatch.setattr(settings, "trust_proxy", True)
+    monkeypatch.setattr(settings, "client_ip_header", "CF-Connecting-IP")
+    register(client)
+    headers = {"CF-Connecting-IP": "102.64.1.1", "X-Forwarded-For": "102.64.1.1, 172.70.1.1"}
+    for i in range(20):
+        client.post("/api/v1/auth/login", json={"identifier": f"+22507001{i:05d}", "password": "x"}, headers=headers)
+    blocked = client.post("/api/v1/auth/login", json={"identifier": EMAIL, "password": GOOD}, headers=headers)
+    assert blocked.status_code == 429
+    other = client.post("/api/v1/auth/login", json={"identifier": EMAIL, "password": GOOD},
+                        headers={"CF-Connecting-IP": "102.64.1.2"})
+    assert other.status_code == 200

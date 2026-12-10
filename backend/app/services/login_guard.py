@@ -50,7 +50,12 @@ def identifier_hash(normalized_identifier: str) -> str:
 
 
 def client_ip(request: Request) -> str:
-    if get_settings().trust_proxy:
+    s = get_settings()
+    if s.trust_proxy and s.client_ip_header:
+        value = request.headers.get(s.client_ip_header, "").strip()
+        if value:
+            return value[:45]
+    if s.trust_proxy:
         forwarded = request.headers.get("x-forwarded-for", "")
         if forwarded:
             return forwarded.split(",")[0].strip()[:45]
