@@ -120,6 +120,8 @@ Sur iPhone, continuer avec Expo Go : un build iOS installable demande un compte 
 | [docs/05-parcours-utilisateurs.md](docs/05-parcours-utilisateurs.md) | Navigation, caisse, cycle de vie d'une vente |
 | [docs/06-tests-et-recette.md](docs/06-tests-et-recette.md) | Correspondance tests ↔ critères MVP, plan de recette |
 | [docs/07-donnees-personnelles.md](docs/07-donnees-personnelles.md) | Données personnelles, conservation, export et suppression de compte |
+| [docs/08-publication-stores.md](docs/08-publication-stores.md) | Compte Google Play, test fermé, étapes de publication |
+| [infrastructure/documentation/](infrastructure/documentation/) | Infrastructure : architecture, décisions, coûts, stabilité |
 | [design/README.md](design/README.md) | Maquettes v3 retenues, système de design, export Figma |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Conventions Git et de code de l'équipe |
 
