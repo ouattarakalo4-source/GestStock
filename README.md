@@ -57,7 +57,7 @@ pip install -r requirements-dev.txt
 cp .env.example .env          # adapter DATABASE_URL et JWT_SECRET
 alembic upgrade head
 uvicorn app.main:app --reload --host 0.0.0.0
-pytest                        # 50 tests
+pytest                        # 55 tests
 ```
 
 ### Mot de passe oublié (code par SMS ou e-mail)
@@ -129,13 +129,13 @@ Sur iPhone, continuer avec Expo Go : un build iOS installable demande un compte 
 
 | Fait | À faire |
 |---|---|
-| Auth JWT, multi-boutiques, forfaits configurables, rôles | Export PDF / Excel des rapports, écran Rapports |
-| Produits, catégories, scan code-barres (aussi en continu), unicité SKU / code-barres | Icônes adaptatives et écran de démarrage |
-| Stock par mouvements, inventaire, alertes | Mise en ligne du serveur (VPS, HTTPS, sauvegardes) |
-| Caisse hors ligne, saisie rapide de quantité, règlements, annulation avec restauration | Fournisseur SMS et e-mail d'envoi des codes |
-| Synchronisation idempotente, conflits, ventes simultanées | Politique de confidentialité, formalités ARTCI |
-| Tableau de bord local, rapport serveur, meilleures ventes mois / année | Tests sur appareils réels et avec des commerçants |
-| Maquette v3 intégrée dans l'app, page d'accueil avant connexion | Publication Play Store / App Store |
+| Auth JWT, multi-boutiques, forfaits configurables, rôles | Mise en ligne du serveur (VPS, HTTPS, sauvegardes) |
+| Produits, catégories, scan code-barres (aussi en continu), unicité SKU / code-barres | Fournisseur SMS et e-mail d'envoi des codes |
+| Stock par mouvements, inventaire, alertes | Formalités ARTCI, relecture juridique de la politique |
+| Caisse hors ligne, saisie rapide de quantité, règlements, annulation avec restauration | Tests sur appareils réels et avec des commerçants |
+| Synchronisation idempotente, conflits, ventes simultanées | Publication Play Store / App Store |
+| Tableau de bord local, rapports semaine / mois, export PDF / Excel, journal d'audit | |
+| Maquette v3 intégrée dans l'app, page d'accueil avant connexion, icônes et écran de démarrage | |
 | Mot de passe oublié par code SMS ou e-mail | |
 | Équipe : ajout, rôles, désactivation (propriétaire) | |
 | Limitation des tentatives de connexion, journaux applicatifs | |

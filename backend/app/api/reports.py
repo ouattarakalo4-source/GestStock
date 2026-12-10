@@ -1,14 +1,25 @@
 from collections import defaultdict
-from datetime import datetime, timedelta, timezone
+from dataclasses import asdict
+from datetime import date, datetime, timedelta, timezone
 
 from typing import Literal
 
-from fastapi import APIRouter, HTTPException, Query, status
+from fastapi import APIRouter, HTTPException, Query, Response, status
 from sqlalchemy import case, func, select
 
 from app.core.deps import DbSession, StoreCtx
 from app.models import PaymentStatus, Product, Sale, SaleItem, SaleStatus
-from app.schemas import DailyPoint, RankedProduct, ReportSummary, TopProduct, TopProductsReport
+from app.schemas import (
+    AuditPageOut,
+    DailyPoint,
+    PeriodReportOut,
+    RankedProduct,
+    ReportSummary,
+    TopProduct,
+    TopProductsReport,
+)
+from app.services import audit_view, report_export
+from app.services.reports import build_period_report
 
 router = APIRouter(prefix="/stores/{store_id}/reports", tags=["Rapports"])
 
@@ -179,3 +190,69 @@ def top_products(
             for i, (pid, name, q, a, n) in enumerate(rows[:limit])
         ],
     )
+
+
+PeriodParam = Literal["week", "month"]
+
+
+def _ref_date(value: date | None) -> date:
+    return value or datetime.now(timezone.utc).date()
+
+
+@router.get("/period", response_model=PeriodReportOut)
+def period_report(
+    access: StoreCtx,
+    db: DbSession,
+    period: PeriodParam = "week",
+    day: date | None = Query(default=None, alias="date", description="Un jour quelconque de la période (défaut : aujourd'hui)"),
+) -> PeriodReportOut:
+    """Rapport de la semaine (lundi → dimanche) ou du mois contenant `date`, comparé à la période précédente."""
+    access.require("reports.read")
+    r = build_period_report(db, access.store, period, _ref_date(day))
+    data = asdict(r)
+    data.pop("sales")
+    return PeriodReportOut(**data)
+
+
+@router.get(
+    "/period/export",
+    response_class=Response,
+    responses={200: {"content": {"application/pdf": {}, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {}}}},
+)
+def period_export(
+    access: StoreCtx,
+    db: DbSession,
+    period: PeriodParam = "week",
+    day: date | None = Query(default=None, alias="date"),
+    fmt: Literal["pdf", "xlsx"] = Query(default="pdf", alias="format"),
+) -> Response:
+    """Le même rapport en PDF (à lire, imprimer) ou en Excel (avec le détail de chaque vente).
+
+    Réservé aux offres dont `features.export` est vrai (configurable en base, sans redéploiement)."""
+    access.require("reports.read")
+    if not (access.user.organization.plan.features or {}).get("export"):
+        raise HTTPException(status.HTTP_402_PAYMENT_REQUIRED, "L'export PDF et Excel n'est pas inclus dans votre offre")
+    r = build_period_report(db, access.store, period, _ref_date(day), include_sales=fmt == "xlsx")
+    if fmt == "pdf":
+        content, media = report_export.to_pdf(r), "application/pdf"
+    else:
+        content, media = report_export.to_xlsx(r), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    return Response(content, media_type=media,
+                    headers={"Content-Disposition": f'attachment; filename="{report_export.file_name(r, fmt)}"'})
+
+
+audit_router = APIRouter(prefix="/stores/{store_id}/audit", tags=["Rapports"])
+
+
+@audit_router.get("", response_model=AuditPageOut)
+def audit_log(
+    access: StoreCtx,
+    db: DbSession,
+    category: Literal["ventes", "stock", "equipe", "compte"] | None = None,
+    before: datetime | None = Query(default=None, description="Page suivante : valeur next_before de la page précédente"),
+    limit: int = Query(default=50, ge=1, le=200),
+) -> AuditPageOut:
+    """Journal des actions de la boutique (propriétaire), du plus récent au plus ancien."""
+    access.require("audit.read")
+    items, next_before = audit_view.list_entries(db, access.store, category, before, limit)
+    return AuditPageOut(items=items, next_before=next_before)

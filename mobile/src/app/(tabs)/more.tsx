@@ -160,7 +160,9 @@ export default function More() {
       <Group
         title="Analyse"
         items={[
-          { icon: 'document-text-outline', label: 'Rapports', soon: true },
+          ...(canReports
+            ? [{ icon: 'document-text-outline' as IconName, label: 'Rapports', sub: 'Semaine, mois, export PDF et Excel', onPress: () => router.push('/rapports') }]
+            : []),
           { icon: 'bar-chart-outline', label: 'Statistiques', sub: 'Chiffres clés sur l’Accueil', onPress: () => router.push('/') },
           ...(canReports ? [{ icon: 'trophy-outline' as IconName, label: 'Produits les plus vendus', onPress: () => router.push('/top-products') }] : []),
         ]}

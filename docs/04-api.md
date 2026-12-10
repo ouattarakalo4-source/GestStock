@@ -60,6 +60,14 @@ Pendant une suppression programmée, toutes les autres routes répondent **423**
 | GET | `/stores/{id}/reports/summary` | `from`, `to` (7 derniers jours par défaut) — reports.read |
 | GET | `/stores/{id}/reports/top-products` | `period` (`month` ou `year`), `year`, `month`, `limit` — classement par quantité, part du CA, évolution par rapport à la période précédente. Ventes annulées exclues — reports.read |
 
+## Rapports de période et journal (T24, T25)
+
+| Méthode | Route | Permission | Rôle |
+|---|---|---|---|
+| GET | `/stores/{id}/reports/period?period=week\|month&date=AAAA-MM-JJ` | reports.read | Semaine (lundi → dimanche) ou mois contenant `date` : CA, encaissé, impayé, panier moyen, annulations, comparaison avec la période précédente, jours, moyens de paiement, vendeurs, top 10 produits, mouvements de stock, état du stock |
+| GET | `/stores/{id}/reports/period/export?…&format=pdf\|xlsx` | reports.read + offre avec `features.export` (sinon 402) | Même rapport en PDF (A4) ou Excel (7 feuilles, dont le détail des ventes) |
+| GET | `/stores/{id}/audit?category=ventes\|stock\|equipe\|compte&before=…&limit=…` | audit.read (propriétaire) | Journal lisible (libellé, détail, auteur), pagination par `next_before` |
+
 ## Synchronisation (toutes les écritures métier)
 
 | Méthode | Route | Description |

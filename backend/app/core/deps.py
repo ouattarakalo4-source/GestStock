@@ -59,6 +59,7 @@ PERMISSIONS: dict[str, set[Role]] = {
     "sale.mark_paid": {Role.OWNER, Role.MANAGER, Role.CASHIER},
     "sale.cancel": {Role.OWNER, Role.MANAGER},
     "reports.read": {Role.OWNER, Role.MANAGER},
+    "audit.read": {Role.OWNER},
 }
 
 

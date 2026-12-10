@@ -32,7 +32,7 @@ export interface Me {
   user: { id: string; display_name: string; email: string | null; phone: string | null };
   organization_id: string;
   organization_name: string;
-  plan: { code: string; name: string; max_stores: number; max_users_per_store: number };
+  plan: { code: string; name: string; max_stores: number; max_users_per_store: number; features?: Record<string, unknown> };
   stores: MeStore[];
   permissions: Record<string, string[]>;
   is_owner?: boolean;
@@ -266,3 +266,67 @@ export async function getPrivacyPolicy(): Promise<PrivacyPolicy> {
 
 export const acceptPrivacyPolicy = (version: string) =>
   api<void>('/account/policy', { method: 'POST', body: JSON.stringify({ version }) });
+
+/* ------------------------------------------------------------------ rapports (T24, T25, T35) */
+
+export type ReportPeriod = 'week' | 'month';
+
+export interface PeriodReport {
+  store_name: string;
+  period: ReportPeriod;
+  label: string;
+  period_from: string;
+  period_to: string;
+  generated_at: string;
+  sales_count: number;
+  sales_amount: number;
+  paid_amount: number;
+  unpaid_amount: number;
+  average_basket: number;
+  items_sold: number;
+  cancelled_count: number;
+  cancelled_amount: number;
+  previous_sales_count: number;
+  previous_sales_amount: number;
+  evolution_amount_pct: number | null;
+  evolution_count_pct: number | null;
+  days: { day: string; label: string; count: number; amount: number }[];
+  payment_methods: { method: string | null; label: string; count: number; amount: number }[];
+  sellers: { name: string; count: number; amount: number }[];
+  top_products: { rank: number; name: string; quantity: number; amount: number; share: number }[];
+  movements: { type: string; label: string; count: number; quantity: number }[];
+  products_count: number;
+  out_of_stock_count: number;
+  low_stock_count: number;
+  stock_value_purchase: number;
+  stock_value_sale: number;
+}
+
+export const fetchPeriodReport = (storeId: string, period: ReportPeriod, date: string) =>
+  api<PeriodReport>(`/stores/${storeId}/reports/period?period=${period}&date=${date}`);
+
+export interface AuditEntry {
+  id: string;
+  created_at: string;
+  actor: string;
+  action: string;
+  label: string;
+  detail: string;
+}
+
+export type AuditCategory = 'ventes' | 'stock' | 'equipe' | 'compte';
+
+export const fetchAuditPage = (storeId: string, category: AuditCategory | null, before: string | null) => {
+  const q = new URLSearchParams({ limit: '40' });
+  if (category) q.set('category', category);
+  if (before) q.set('before', before);
+  return api<{ items: AuditEntry[]; next_before: string | null }>(`/stores/${storeId}/audit?${q.toString()}`);
+};
+
+/** URL et en-tête d'authentification à jour pour télécharger un fichier (export PDF / Excel). */
+export async function authorizedDownload(path: string): Promise<{ url: string; headers: Record<string, string> }> {
+  // Un appel léger renouvelle le jeton d'accès s'il a expiré.
+  await api<Me>('/auth/me');
+  const token = await SecureStore.getItemAsync(ACCESS);
+  return { url: `${getApiUrl()}/api/v1${path}`, headers: { Authorization: `Bearer ${token}` } };
+}

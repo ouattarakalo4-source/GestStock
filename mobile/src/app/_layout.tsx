@@ -78,6 +78,8 @@ export default function RootLayout() {
               <Stack.Screen name="equipe" options={{ title: 'Équipe' }} />
               <Stack.Screen name="equipe-ajout" options={{ title: 'Ajouter un membre' }} />
               <Stack.Screen name="compte" options={{ title: 'Mon compte' }} />
+              <Stack.Screen name="rapports" options={{ title: 'Rapports' }} />
+              <Stack.Screen name="journal" options={{ title: 'Journal des actions' }} />
               <Stack.Screen name="compte-suppression" options={{ title: 'Supprimer mon compte' }} />
               <Stack.Screen name="panier" options={{ title: 'Panier' }} />
               <Stack.Screen name="vente-enregistree" options={{ headerShown: false, gestureEnabled: false }} />

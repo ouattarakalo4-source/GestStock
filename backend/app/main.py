@@ -43,6 +43,7 @@ def create_app() -> FastAPI:
     for module in (auth, account, stores, data, sync, reports):
         app.include_router(module.router, prefix="/api/v1")
     app.include_router(account.legal, prefix="/api/v1")
+    app.include_router(reports.audit_router, prefix="/api/v1")
 
     @app.get("/health", tags=["Système"])
     def health() -> dict:

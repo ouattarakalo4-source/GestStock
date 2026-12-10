@@ -506,3 +506,88 @@ class ReportSummary(BaseModel):
     stock_value_sale: int
     top_products: list[TopProduct]
     daily: list[DailyPoint]
+
+
+# --------------------------------------------------------------------------- #
+# Rapports de période et journal d'audit (T24, T25)
+# --------------------------------------------------------------------------- #
+
+
+class PeriodDay(BaseModel):
+    day: str
+    label: str
+    count: int
+    amount: int
+
+
+class PeriodPayment(BaseModel):
+    method: str | None
+    label: str
+    count: int
+    amount: int
+
+
+class PeriodSeller(BaseModel):
+    name: str
+    count: int
+    amount: int
+
+
+class PeriodProduct(BaseModel):
+    rank: int
+    name: str
+    quantity: int
+    amount: int
+    share: float
+
+
+class PeriodMovement(BaseModel):
+    type: str
+    label: str
+    count: int
+    quantity: int
+
+
+class PeriodReportOut(BaseModel):
+    store_name: str
+    period: Literal["week", "month"]
+    label: str
+    period_from: datetime
+    period_to: datetime
+    generated_at: datetime
+    sales_count: int
+    sales_amount: int
+    paid_amount: int
+    unpaid_amount: int
+    average_basket: int
+    items_sold: int
+    cancelled_count: int
+    cancelled_amount: int
+    previous_sales_count: int
+    previous_sales_amount: int
+    evolution_amount_pct: float | None
+    evolution_count_pct: float | None
+    days: list[PeriodDay]
+    payment_methods: list[PeriodPayment]
+    sellers: list[PeriodSeller]
+    top_products: list[PeriodProduct]
+    movements: list[PeriodMovement]
+    products_count: int
+    out_of_stock_count: int
+    low_stock_count: int
+    stock_value_purchase: int
+    stock_value_sale: int
+
+
+class AuditEntryOut(BaseModel):
+    id: uuid.UUID
+    created_at: datetime
+    actor: str
+    action: str
+    label: str
+    detail: str
+
+
+class AuditPageOut(BaseModel):
+    items: list[AuditEntryOut]
+    next_before: datetime | None
