@@ -358,14 +358,17 @@ infrastructure/
 
 ---
 
-## 11. Décisions à valider avant la phase 2
+## 11. Décisions
 
+Déjà prises :
+- **Hébergeur : OVHcloud** (VPS, France). Un **VPS-1 de test** (Ubuntu 24.04) pour la phase 2 ;
+  le VPS de production (VPS-2) se commande quand la phase 4 est prête.
+- **Réseau : Cloudflare** pour le DNS, le proxy de l'API et l'accès à Dokploy. Il faut un **nom de
+  domaine** ajouté à Cloudflare.
+
+À valider avant la phase 2 :
 1. **Dokploy** comme plateforme de déploiement (au lieu de Traefik et Compose configurés à la main) — avec Ansible pour le serveur et un test de restauration indépendant.
 2. **Dépôt séparé `infrastructure`** (recommandé) ou dossier `infrastructure/` dans le dépôt GestStock.
 3. **Stockage des sauvegardes** : fournisseur séparé d'OVHcloud et de Cloudflare (Scaleway ou Backblaze B2, région UE).
 4. **Supervision légère au départ**, Prometheus/Grafana/Loki avec un VPS de supervision plus tard.
 5. **RPO 1 h / RTO 4 h**.
-7. ~~Réseau~~ : **Cloudflare** pour le DNS, le proxy de l'API et l'accès à Dokploy (décidé).
-   Il faut un **nom de domaine** ajouté à Cloudflare.
-6. ~~Hébergeur~~ : **OVHcloud** (décidé). Commander un **VPS-1 de test** (Ubuntu 24.04) pour la
-   phase 2 ; le VPS de production (VPS-2) se commande quand la phase 4 est prête.
