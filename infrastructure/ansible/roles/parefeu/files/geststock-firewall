@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# Pare-feu des conteneurs Docker (chaîne DOCKER-USER), IPv4 et IPv6.
+#  - trafic déjà établi et trafic interne : autorisé ;
+#  - nouvelles connexions venant d'Internet vers 80/443 : seulement depuis Cloudflare
+#    (ou depuis partout si CLOUDFLARE_ONLY=0) ;
+#  - toute autre nouvelle connexion venant d'Internet vers un conteneur (ex. Dokploy :3000) : refusée.
+# Relançable sans effet de bord : la chaîne est vidée puis reconstruite.
+set -euo pipefail
+# shellcheck source=/dev/null
+source /etc/geststock/firewall.env
+
+apply() {
+  local ipt=$1 list=$2
+  command -v "$ipt" >/dev/null || return 0
+  $ipt -N DOCKER-USER 2>/dev/null || true
+  $ipt -F DOCKER-USER
+  $ipt -A DOCKER-USER -m conntrack --ctstate RELATED,ESTABLISHED -j RETURN
+  $ipt -A DOCKER-USER ! -i "$PUBLIC_IF" -j RETURN
+  if [[ "$CLOUDFLARE_ONLY" == "1" ]]; then
+    while read -r net; do
+      [[ -z "$net" || "$net" == \#* ]] && continue
+      $ipt -A DOCKER-USER -i "$PUBLIC_IF" -p tcp -s "$net" -m conntrack --ctorigdstport 80 -j RETURN
+      $ipt -A DOCKER-USER -i "$PUBLIC_IF" -p tcp -s "$net" -m conntrack --ctorigdstport 443 -j RETURN
+    done < "$list"
+  else
+    $ipt -A DOCKER-USER -i "$PUBLIC_IF" -p tcp -m conntrack --ctorigdstport 80 -j RETURN
+    $ipt -A DOCKER-USER -i "$PUBLIC_IF" -p tcp -m conntrack --ctorigdstport 443 -j RETURN
+  fi
+  $ipt -A DOCKER-USER -i "$PUBLIC_IF" -m conntrack --ctstate NEW,INVALID -j DROP
+  $ipt -A DOCKER-USER -j RETURN
+}
+
+apply iptables /etc/geststock/cloudflare-ips-v4.txt
+apply ip6tables /etc/geststock/cloudflare-ips-v6.txt
+echo "Pare-feu des conteneurs appliqué (interface ${PUBLIC_IF}, Cloudflare seulement : ${CLOUDFLARE_ONLY})."

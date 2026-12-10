@@ -1,0 +1,6 @@
+---
+- name: Appliquer le pare-feu des conteneurs
+  ansible.builtin.systemd_service:
+    name: geststock-firewall.service
+    state: restarted
+    daemon_reload: true

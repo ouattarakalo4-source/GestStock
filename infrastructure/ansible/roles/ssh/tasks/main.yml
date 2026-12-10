@@ -1,0 +1,31 @@
+---
+- name: Paquets SSH et fail2ban
+  ansible.builtin.apt:
+    name: [openssh-server, fail2ban]
+    state: present
+
+- name: Durcissement SSH (fichier dédié, pris en compte avant la configuration d'Ubuntu)
+  ansible.builtin.template:
+    src: 10-geststock.conf.j2
+    dest: /etc/ssh/sshd_config.d/10-geststock.conf
+    mode: "0644"
+  notify: Vérifier puis redémarrer SSH
+
+- name: Retirer la configuration cloud-init qui réactive les mots de passe
+  ansible.builtin.file:
+    path: /etc/ssh/sshd_config.d/50-cloud-init.conf
+    state: absent
+  notify: Vérifier puis redémarrer SSH
+
+- name: Fail2ban pour SSH
+  ansible.builtin.template:
+    src: jail.local.j2
+    dest: /etc/fail2ban/jail.d/geststock.local
+    mode: "0644"
+  notify: Redémarrer fail2ban
+
+- name: Fail2ban démarré au boot
+  ansible.builtin.service:
+    name: fail2ban
+    enabled: true
+    state: started

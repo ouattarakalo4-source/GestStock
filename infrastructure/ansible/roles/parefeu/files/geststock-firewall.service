@@ -1,0 +1,14 @@
+[Unit]
+Description=GestStock — pare-feu des conteneurs (DOCKER-USER)
+# Réappliqué à chaque (re)démarrage de Docker, qui recrée ses propres chaînes.
+After=docker.service
+PartOf=docker.service
+Wants=docker.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=true
+ExecStart=/usr/local/sbin/geststock-firewall
+
+[Install]
+WantedBy=multi-user.target docker.service

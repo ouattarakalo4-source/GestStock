@@ -1,6 +1,6 @@
 # Phase 1 — Analyse des besoins et architecture
 
-Statut : **proposition, à valider** avant la phase 2 (préparation et sécurisation du VPS).
+Statut : **validé le 10/12/2026** (options recommandées retenues, voir section 11). Phase 2 : [02-preparation-vps.md](02-preparation-vps.md).
 
 **Hébergeur retenu (10/12/2026) : OVHcloud, gamme VPS**, datacenter en France.
 Conséquence ARTCI : le serveur est hors de Côte d'Ivoire → **autorisation préalable de transfert**
@@ -360,17 +360,16 @@ infrastructure/
 
 ## 11. Décisions
 
-Déjà prises :
-- **Hébergeur : OVHcloud** (VPS, France). Un **VPS-1 de test** (Ubuntu 24.04) pour la phase 2 ;
-  le VPS de production (VPS-2) se commande quand la phase 4 est prête.
+Prises (le détail et les coûts sont dans [00-decisions-et-couts.md](00-decisions-et-couts.md)) :
+- **Hébergeur : OVHcloud VPS-2** (France, Ubuntu 24.04). Pas de VPS de test permanent : les phases 2
+  à 6 se font sur le VPS-2 tant qu'il ne contient pas de données réelles ; un VPS-1 loué un mois pour
+  la simulation de migration (phase 7).
 - **Réseau : Cloudflare** pour le DNS, le proxy de l'API et l'accès à Dokploy.
 - **Domaine : un .com**, acheté chez un bureau d'enregistrement **séparé** de Cloudflare et
-  d'OVHcloud (ex. Porkbun), avec ses serveurs de noms pointés vers Cloudflare : un problème sur un
-  compte ne fait pas perdre le domaine.
-
-À valider avant la phase 2 :
-1. **Dokploy** comme plateforme de déploiement (au lieu de Traefik et Compose configurés à la main) — avec Ansible pour le serveur et un test de restauration indépendant.
-2. **Dépôt séparé `infrastructure`** (recommandé) ou dossier `infrastructure/` dans le dépôt GestStock.
-3. **Stockage des sauvegardes** : fournisseur séparé d'OVHcloud et de Cloudflare (Scaleway ou Backblaze B2, région UE).
-4. **Supervision légère au départ**, Prometheus/Grafana/Loki avec un VPS de supervision plus tard.
-5. **RPO 1 h / RTO 4 h**.
+  d'OVHcloud (ex. Porkbun), avec ses serveurs de noms pointés vers Cloudflare.
+- **Dokploy** pour les déploiements, **Ansible** pour le serveur, test de restauration indépendant.
+- **Dossier `infrastructure/`** dans le dépôt GestStock pour l'instant ; il est autonome (aucun lien
+  vers le reste du dépôt) et pourra devenir un dépôt séparé sans modification.
+- **Sauvegardes : Backblaze B2** (région UE).
+- **Supervision légère au départ**, Prometheus/Grafana/Loki sur un VPS de supervision plus tard.
+- **RPO 1 h / RTO 4 h**.

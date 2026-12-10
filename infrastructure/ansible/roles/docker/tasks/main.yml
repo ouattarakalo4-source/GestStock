@@ -1,0 +1,62 @@
+---
+# Docker Engine depuis le dépôt officiel de Docker (pas le paquet docker.io d'Ubuntu, plus ancien).
+- name: Retirer les paquets Docker non officiels
+  ansible.builtin.apt:
+    name: [docker.io, docker-doc, docker-compose, podman-docker, containerd, runc]
+    state: absent
+
+- name: Dossier des clés APT
+  ansible.builtin.file:
+    path: /etc/apt/keyrings
+    state: directory
+    mode: "0755"
+
+- name: Clé de signature du dépôt Docker
+  ansible.builtin.get_url:
+    url: https://download.docker.com/linux/ubuntu/gpg
+    dest: /etc/apt/keyrings/docker.asc
+    mode: "0644"
+
+- name: Dépôt Docker
+  ansible.builtin.copy:
+    dest: /etc/apt/sources.list.d/docker.sources
+    content: |
+      Types: deb
+      URIs: https://download.docker.com/linux/ubuntu
+      Suites: {{ ansible_distribution_release }}
+      Components: stable
+      Architectures: {{ 'arm64' if ansible_architecture == 'aarch64' else 'amd64' }}
+      Signed-By: /etc/apt/keyrings/docker.asc
+    mode: "0644"
+
+- name: Installer Docker Engine et Compose
+  ansible.builtin.apt:
+    name: "{{ docker_packages }}"
+    state: present
+    update_cache: true
+
+- name: Configuration du démon Docker (journaux limités)
+  ansible.builtin.copy:
+    dest: /etc/docker/daemon.json
+    content: "{{ docker_daemon | to_nice_json }}\n"
+    mode: "0644"
+  vars:
+    docker_daemon:
+      log-driver: json-file
+      log-opts:
+        max-size: "{{ docker_log_max_size }}"
+        max-file: "{{ docker_log_max_file }}"
+      # live-restore est incompatible avec Docker Swarm (utilisé par Dokploy) : laissé désactivé.
+  notify: Redémarrer Docker
+
+- name: Docker démarré au boot
+  ansible.builtin.service:
+    name: docker
+    enabled: true
+    state: started
+
+- name: L'administrateur peut utiliser Docker sans sudo
+  ansible.builtin.user:
+    name: "{{ admin_user }}"
+    groups: docker
+    append: true

@@ -1,0 +1,18 @@
+---
+# Phase 2 — préparation et sécurisation d'un VPS Ubuntu 24.04 neuf.
+# Relançable à volonté : chaque tâche vérifie l'état avant d'agir.
+#
+#   Sur le VPS (recommandé) : bash infrastructure/scripts/preparer-vps.sh
+#   Depuis Linux/macOS/WSL  : ansible-playbook playbooks/site.yml -e @../environments/production/admin.yml [-e ansible_user=ubuntu]
+#
+# L'ordre compte : le compte d'administration et sa clé existent AVANT que SSH
+# n'interdise les mots de passe et la connexion des autres comptes.
+- name: Préparer et sécuriser le serveur
+  hosts: geststock
+  become: true
+  roles:
+    - { role: base, tags: [base] }
+    - { role: utilisateurs, tags: [utilisateurs] }
+    - { role: docker, tags: [docker] }
+    - { role: parefeu, tags: [parefeu] }
+    - { role: ssh, tags: [ssh] }

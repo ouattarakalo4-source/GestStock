@@ -1,0 +1,7 @@
+# Collections utilisées par les rôles. Installation : ansible-galaxy collection install -r requirements.yml
+# (déjà incluses si Ansible est installé avec `pip install ansible`)
+collections:
+  - name: community.general
+    version: ">=10.0.0"
+  - name: ansible.posix
+    version: ">=1.6.0"

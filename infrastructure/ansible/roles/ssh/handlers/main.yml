@@ -1,0 +1,23 @@
+---
+# Les deux gestionnaires écoutent le même évènement et s'exécutent dans cet ordre :
+# la configuration est testée AVANT le redémarrage (une erreur ne coupe pas l'accès).
+- name: Tester la configuration SSH
+  ansible.builtin.command: /usr/sbin/sshd -t
+  changed_when: false
+  listen: Vérifier puis redémarrer SSH
+
+- name: Recharger systemd (port SSH lu par ssh.socket)
+  ansible.builtin.systemd_service:
+    daemon_reload: true
+  listen: Vérifier puis redémarrer SSH
+
+- name: Redémarrer SSH
+  ansible.builtin.service:
+    name: ssh
+    state: restarted
+  listen: Vérifier puis redémarrer SSH
+
+- name: Redémarrer fail2ban
+  ansible.builtin.service:
+    name: fail2ban
+    state: restarted

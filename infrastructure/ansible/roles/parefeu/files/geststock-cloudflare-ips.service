@@ -1,0 +1,8 @@
+[Unit]
+Description=GestStock — mise à jour des plages d'adresses Cloudflare
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/geststock-cloudflare-ips

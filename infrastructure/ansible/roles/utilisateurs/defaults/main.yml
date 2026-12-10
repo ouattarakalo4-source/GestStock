@@ -1,0 +1,3 @@
+---
+# Types de clés SSH publiques acceptés (une ligne d'authorized_keys sans options).
+utilisateurs_cle_ssh_regex: '^(ssh-ed25519|ecdsa-sha2-nistp[0-9]+|ssh-rsa|sk-ssh-ed25519@openssh\.com|sk-ecdsa-sha2-nistp256@openssh\.com)\s'

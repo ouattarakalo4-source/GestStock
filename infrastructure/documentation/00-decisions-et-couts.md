@@ -13,8 +13,8 @@ Complète [01-architecture.md](01-architecture.md).
 | Sauvegardes | Fournisseur séparé d'OVHcloud et de Cloudflare (**Backblaze B2**, région UE, 10 Go gratuits) | Indépendance |
 | ARTCI | Serveur, proxy Cloudflare et sauvegardes hors de Côte d'Ivoire → **autorisation de transfert** à obtenir sur CERTINUM avant les données de vrais commerçants (T45) | Loi n° 2013-450 |
 
-En attente de validation : Dokploy + Ansible, dépôt séparé `infrastructure`, supervision légère au
-départ, RPO 1 h / RTO 4 h.
+Validé ensuite (10/12) : Dokploy + Ansible, dossier `infrastructure/` autonome dans le dépôt GestStock
+(transférable plus tard dans un dépôt séparé), supervision légère au départ, RPO 1 h / RTO 4 h.
 
 ## Coût
 

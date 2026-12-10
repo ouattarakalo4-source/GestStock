@@ -1,0 +1,90 @@
+---
+- name: Interface réseau publique détectée
+  ansible.builtin.assert:
+    that: parefeu_public_interface | length > 0
+    fail_msg: "Interface publique introuvable : précisez parefeu_public_interface (ex. eth0, ens3) dans l'inventaire."
+
+- name: Paquets du pare-feu
+  ansible.builtin.apt:
+    name: [ufw, iptables]
+    state: present
+
+# --- 1. Ports de l'hôte (UFW) : seulement SSH -----------------------------------
+- name: UFW — tout refuser en entrée par défaut
+  community.general.ufw:
+    direction: incoming
+    default: deny
+
+- name: UFW — autoriser la sortie
+  community.general.ufw:
+    direction: outgoing
+    default: allow
+
+- name: UFW — SSH, avec limitation des connexions répétées
+  community.general.ufw:
+    rule: limit
+    port: "{{ ssh_port }}"
+    proto: tcp
+    comment: SSH (clé uniquement)
+
+- name: UFW — activer
+  community.general.ufw:
+    state: enabled
+    logging: low
+
+# --- 2. Ports des conteneurs (chaîne DOCKER-USER) --------------------------------
+# Docker publie les ports des conteneurs (Traefik : 80/443, Dokploy : 3000) en contournant UFW.
+# La chaîne DOCKER-USER, lue avant les règles de Docker, est le seul endroit fiable pour les filtrer.
+- name: Dossier de configuration
+  ansible.builtin.file:
+    path: /etc/geststock
+    state: directory
+    mode: "0755"
+
+- name: Réglages du pare-feu des conteneurs
+  ansible.builtin.template:
+    src: firewall.env.j2
+    dest: /etc/geststock/firewall.env
+    mode: "0644"
+  notify: Appliquer le pare-feu des conteneurs
+
+- name: Listes Cloudflare de secours (si aucune copie à jour n'existe encore)
+  ansible.builtin.copy:
+    dest: "/etc/geststock/cloudflare-ips-{{ item.v }}.txt"
+    content: "{{ item.list | join('\n') }}\n"
+    mode: "0644"
+    force: false
+  loop:
+    - { v: v4, list: "{{ parefeu_cloudflare_ips_v4 }}" }
+    - { v: v6, list: "{{ parefeu_cloudflare_ips_v6 }}" }
+  notify: Appliquer le pare-feu des conteneurs
+
+- name: Scripts du pare-feu
+  ansible.builtin.copy:
+    src: "{{ item }}"
+    dest: "/usr/local/sbin/{{ item }}"
+    mode: "0755"
+  loop:
+    - geststock-firewall
+    - geststock-cloudflare-ips
+  notify: Appliquer le pare-feu des conteneurs
+
+- name: Services systemd du pare-feu
+  ansible.builtin.copy:
+    src: "{{ item }}"
+    dest: "/etc/systemd/system/{{ item }}"
+    mode: "0644"
+  loop:
+    - geststock-firewall.service
+    - geststock-cloudflare-ips.service
+    - geststock-cloudflare-ips.timer
+  notify: Appliquer le pare-feu des conteneurs
+
+- name: Activer le pare-feu des conteneurs et la mise à jour hebdomadaire des adresses Cloudflare
+  ansible.builtin.systemd_service:
+    name: "{{ item }}"
+    enabled: true
+    daemon_reload: true
+  loop:
+    - geststock-firewall.service
+    - geststock-cloudflare-ips.timer

@@ -1,0 +1,74 @@
+---
+# Contrôles après la phase 2. N'effectue aucune modification.
+#   ansible-playbook playbooks/verification.yml
+- name: Vérifier la sécurisation du serveur
+  hosts: geststock
+  become: true
+  gather_facts: true
+  tasks:
+    - name: Lire la configuration SSH effective
+      ansible.builtin.command: sshd -T
+      register: sshd
+      changed_when: false
+
+    - name: SSH n'accepte que les clés, pas root
+      ansible.builtin.assert:
+        that:
+          - "'permitrootlogin no' in sshd.stdout"
+          - "'passwordauthentication no' in sshd.stdout"
+          - "'kbdinteractiveauthentication no' in sshd.stdout"
+          - "('allowusers ' ~ admin_user) in sshd.stdout"
+        success_msg: SSH — clé uniquement, root interdit, seul {{ admin_user }} autorisé
+
+    - name: État d'UFW
+      ansible.builtin.command: ufw status verbose
+      register: ufw
+      changed_when: false
+
+    - name: UFW actif, entrées refusées par défaut, SSH limité
+      ansible.builtin.assert:
+        that:
+          - "'Status: active' in ufw.stdout"
+          - "'deny (incoming)' in ufw.stdout"
+          - "(ssh_port | string) ~ '/tcp' in ufw.stdout"
+
+    - name: Règles DOCKER-USER
+      ansible.builtin.command: iptables -S DOCKER-USER
+      register: dockeruser
+      changed_when: false
+
+    - name: Conteneurs protégés (Cloudflare seulement sur 80/443, le reste refusé)
+      ansible.builtin.assert:
+        that:
+          - "'--ctstate INVALID,NEW -j DROP' in dockeruser.stdout"
+          - "not cloudflare_only or (dockeruser.stdout_lines | select('search', 'ctorigdstport 443') | list | length) > 5"
+
+    - name: Lire l'état des services
+      ansible.builtin.service_facts:
+
+    - name: Services actifs
+      ansible.builtin.assert:
+        that:
+          - ansible_facts.services[item ~ '.service'].state == 'running' or item == 'geststock-firewall'
+          - item != 'geststock-firewall' or ansible_facts.services['geststock-firewall.service'].status == 'enabled'
+        fail_msg: "{{ item }} n'est pas actif"
+      loop: [docker, fail2ban, unattended-upgrades, geststock-firewall, chrony]
+
+    - name: Mise à jour hebdomadaire des adresses Cloudflare programmée
+      ansible.builtin.stat:
+        path: /etc/systemd/system/timers.target.wants/geststock-cloudflare-ips.timer
+      register: cftimer
+      failed_when: not cftimer.stat.exists
+
+    - name: Versions
+      ansible.builtin.command: "{{ item }}"
+      loop: ["docker --version", "docker compose version"]
+      register: versions
+      changed_when: false
+
+    - name: Résumé
+      ansible.builtin.debug:
+        msg:
+          - "Système : {{ ansible_distribution }} {{ ansible_distribution_version }}, {{ ansible_memtotal_mb }} Mo de RAM, swap {{ ansible_swaptotal_mb }} Mo"
+          - "{{ versions.results | map(attribute='stdout') | list }}"
+          - "Fuseau : {{ ansible_date_time.tz }}"

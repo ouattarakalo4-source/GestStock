@@ -1,0 +1,13 @@
+# Géré par Ansible (rôle ssh).
+[DEFAULT]
+backend = systemd
+bantime = 1h
+findtime = 10m
+maxretry = 5
+# Les récidivistes sont bannis plus longtemps
+bantime.increment = true
+bantime.maxtime = 1w
+
+[sshd]
+enabled = true
+port = {{ ssh_port }}

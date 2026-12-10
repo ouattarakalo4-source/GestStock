@@ -1,0 +1,32 @@
+---
+- name: Au moins une clé SSH publique est fournie
+  ansible.builtin.assert:
+    that:
+      - admin_ssh_keys | length > 0
+      - admin_ssh_keys | select('match', utilisateurs_cle_ssh_regex) | list | length == admin_ssh_keys | length
+    fail_msg: >-
+      admin_ssh_keys est vide ou contient autre chose qu'une clé publique.
+      Sans clé, la désactivation des mots de passe SSH vous enfermerait dehors.
+
+- name: Compte d'administration
+  ansible.builtin.user:
+    name: "{{ admin_user }}"
+    shell: /bin/bash
+    groups: sudo
+    append: true
+    password: "!"            # pas de mot de passe : connexion par clé uniquement
+    update_password: on_create
+
+- name: Clés SSH autorisées (la liste remplace les clés existantes)
+  ansible.posix.authorized_key:
+    user: "{{ admin_user }}"
+    key: "{{ admin_ssh_keys | join('\n') }}"
+    path: "/home/{{ admin_user }}/.ssh/authorized_keys"
+    exclusive: true
+
+- name: Droits sudo
+  ansible.builtin.copy:
+    dest: "/etc/sudoers.d/90-{{ admin_user }}"
+    content: "{{ admin_user }} ALL=(ALL) {{ 'NOPASSWD: ' if admin_sudo_nopasswd else '' }}ALL\n"
+    mode: "0440"
+    validate: /usr/sbin/visudo -cf %s

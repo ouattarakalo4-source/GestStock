@@ -1,0 +1,13 @@
+// Géré par Ansible (rôle base) — complète 50unattended-upgrades fourni par Ubuntu.
+// Seules les mises à jour de SÉCURITÉ d'Ubuntu sont installées automatiquement (réglage Ubuntu par défaut).
+// Docker et Dokploy ne sont jamais mis à jour automatiquement : versions figées, mises à jour contrôlées.
+Unattended-Upgrade::Package-Blacklist {
+    "docker-ce";
+    "docker-ce-cli";
+    "containerd.io";
+    "docker-buildx-plugin";
+    "docker-compose-plugin";
+};
+Unattended-Upgrade::Remove-Unused-Dependencies "true";
+Unattended-Upgrade::Automatic-Reboot "true";
+Unattended-Upgrade::Automatic-Reboot-Time "{{ auto_reboot_time }}";

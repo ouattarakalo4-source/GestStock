@@ -1,0 +1,6 @@
+# Copier en admin.yml (non versionné) et y coller VOTRE clé SSH publique.
+# Une clé publique n'est pas un secret, mais ce fichier reste hors de Git pour pouvoir y ajouter
+# des valeurs propres à votre poste.
+admin_user: koffi
+admin_ssh_keys:
+  - "ssh-ed25519 AAAA...votre-cle-publique... koffi@pc"

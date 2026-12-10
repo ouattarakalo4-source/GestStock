@@ -1,0 +1,22 @@
+# Variables communes à tous les serveurs (non secrètes), lues quel que soit l'inventaire.
+# Les valeurs propres à un serveur vont dans inventories/<env>/hosts.yml ; les secrets, plus tard, dans un fichier chiffré par Ansible Vault.
+
+# --- Administration -------------------------------------------------------
+admin_user: koffi
+# Clés SSH PUBLIQUES autorisées pour admin_user (contenu de ~/.ssh/id_ed25519.pub). Obligatoire.
+admin_ssh_keys: []
+# sudo sans mot de passe pour admin_user : la connexion se fait uniquement par clé SSH.
+admin_sudo_nopasswd: true
+
+# --- Système --------------------------------------------------------------
+server_timezone: Africa/Abidjan   # UTC+0 toute l'année, comme l'API
+swap_size_mb: 2048                # filet de sécurité mémoire (Dokploy, PostgreSQL)
+auto_reboot_time: "04:00"         # redémarrage automatique si une mise à jour du noyau l'exige
+
+# --- SSH --------------------------------------------------------------------
+ssh_port: 22
+
+# --- Pare-feu ---------------------------------------------------------------
+# true : le trafic web (80/443) vers les conteneurs n'est accepté que depuis Cloudflare.
+# Mettre false (puis relancer le rôle parefeu) seulement en cas d'urgence pour contourner Cloudflare.
+cloudflare_only: true

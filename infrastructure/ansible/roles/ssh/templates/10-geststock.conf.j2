@@ -1,0 +1,15 @@
+# Géré par Ansible (rôle ssh) — ne pas modifier à la main.
+# Le premier réglage lu l'emporte : ce fichier (10-) passe avant ceux d'Ubuntu et de cloud-init.
+Port {{ ssh_port }}
+PermitRootLogin no
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+PubkeyAuthentication yes
+AuthenticationMethods publickey
+AllowUsers {{ admin_user }}
+MaxAuthTries 3
+LoginGraceTime 30
+X11Forwarding no
+AllowAgentForwarding no
+ClientAliveInterval 300
+ClientAliveCountMax 2

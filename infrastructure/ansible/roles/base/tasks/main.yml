@@ -1,0 +1,70 @@
+---
+- name: Vérifier la distribution (Ubuntu 24.04 attendu)
+  ansible.builtin.assert:
+    that:
+      - ansible_distribution == "Ubuntu"
+      - ansible_distribution_version is version("24.04", ">=")
+    fail_msg: "Ces rôles visent Ubuntu Server 24.04 LTS (trouvé : {{ ansible_distribution }} {{ ansible_distribution_version }})."
+
+- name: Mettre à jour la liste des paquets et le système
+  ansible.builtin.apt:
+    update_cache: true
+    cache_valid_time: 3600
+    upgrade: safe
+
+- name: Installer les outils de base
+  ansible.builtin.apt:
+    name:
+      - ca-certificates
+      - curl
+      - gnupg
+      - htop
+      - ncdu
+      - jq
+      - unattended-upgrades
+      - apt-listchanges
+      - needrestart
+      - chrony
+    state: present
+
+- name: Fuseau horaire
+  community.general.timezone:
+    name: "{{ server_timezone }}"
+
+- name: Mises à jour de sécurité automatiques
+  ansible.builtin.template:
+    src: "{{ item }}.j2"
+    dest: "/etc/apt/apt.conf.d/{{ item }}"
+    mode: "0644"
+  loop:
+    - 20auto-upgrades
+    - 52geststock-unattended-upgrades
+
+- name: Créer et activer le fichier d'échange (swap)
+  ansible.builtin.shell: |
+    set -e
+    fallocate -l {{ swap_size_mb }}M /swapfile
+    chmod 0600 /swapfile
+    mkswap /swapfile
+    swapon /swapfile
+  args:
+    creates: /swapfile
+    executable: /bin/bash
+  when: swap_size_mb | int > 0 and (ansible_swaptotal_mb | int) == 0
+
+- name: Fichier d'échange au démarrage
+  ansible.posix.mount:
+    src: /swapfile
+    path: none
+    fstype: swap
+    opts: sw
+    state: present
+  when: swap_size_mb | int > 0
+
+- name: Réglages noyau (réseau et mémoire)
+  ansible.posix.sysctl:
+    name: "{{ item.key }}"
+    value: "{{ item.value }}"
+    sysctl_file: /etc/sysctl.d/60-geststock.conf
+    reload: true
+  loop: "{{ base_sysctl | dict2items }}"

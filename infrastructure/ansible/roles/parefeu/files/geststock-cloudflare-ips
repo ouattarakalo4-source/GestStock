@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# Met à jour les plages d'adresses Cloudflare puis réapplique le pare-feu.
+# La copie locale n'est remplacée que si la liste reçue est valide (au moins 5 plages bien formées).
+set -euo pipefail
+dir=/etc/geststock
+changed=0
+fetch() {
+  local v=$1 url=$2 pattern=$3 tmp
+  tmp=$(mktemp)
+  if curl -fsS --max-time 20 "$url" -o "$tmp" && [[ $(grep -cE "$pattern" "$tmp") -ge 5 ]] && ! grep -vqE "$pattern|^$" "$tmp"; then
+    if ! cmp -s "$tmp" "$dir/cloudflare-ips-$v.txt"; then
+      install -m 0644 "$tmp" "$dir/cloudflare-ips-$v.txt"
+      changed=1
+    fi
+  else
+    echo "Liste Cloudflare $v non mise à jour (réponse invalide ou injoignable) : copie précédente conservée." >&2
+  fi
+  rm -f "$tmp"
+}
+fetch v4 https://www.cloudflare.com/ips-v4 '^[0-9]{1,3}(\.[0-9]{1,3}){3}/[0-9]{1,2}$'
+fetch v6 https://www.cloudflare.com/ips-v6 '^[0-9a-fA-F:]+/[0-9]{1,3}$'
+if [[ $changed == 1 ]]; then
+  systemctl restart geststock-firewall.service
+  echo "Plages Cloudflare mises à jour, pare-feu réappliqué."
+fi
