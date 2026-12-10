@@ -2,7 +2,7 @@ import uuid
 from dataclasses import dataclass
 from typing import Annotated
 
-from fastapi import Depends, HTTPException, status
+from fastapi import Depends, HTTPException, Request, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -16,7 +16,13 @@ bearer = HTTPBearer(auto_error=False)
 DbSession = Annotated[Session, Depends(get_db)]
 
 
+# Routes encore ouvertes au propriétaire pendant le délai de grâce d'une suppression :
+# profil, export des données et annulation. Tout le reste est verrouillé (423).
+DELETION_ALLOWED_PREFIXES = ("/api/v1/auth/me", "/api/v1/account")
+
+
 def get_current_user(
+    request: Request,
     db: DbSession,
     creds: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)],
 ) -> User:
@@ -31,6 +37,11 @@ def get_current_user(
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Compte inactif")
     if version != user.token_version:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Session expirée, reconnectez-vous")
+    if user.organization.deletion_scheduled_for is not None and not request.url.path.startswith(DELETION_ALLOWED_PREFIXES):
+        raise HTTPException(
+            status.HTTP_423_LOCKED,
+            "La suppression de ce compte est programmée. Le propriétaire peut l’annuler dans Plus → Mon compte.",
+        )
     return user
 
 

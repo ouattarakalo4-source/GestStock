@@ -113,6 +113,8 @@ class SyncEngineImpl {
     }
     const session = useSession.getState();
     if (session.phase !== 'signedIn' || !session.me) return;
+    // Suppression programmée : le serveur refuse tout (423) ; les opérations locales restent en file.
+    if (session.me.privacy?.deletion_scheduled_for) return;
     this.running = true;
     useSync.setState({ phase: 'syncing', lastError: null });
     try {

@@ -1,3 +1,4 @@
+import re
 import uuid
 from datetime import datetime
 from typing import Any, Literal
@@ -97,6 +98,12 @@ class UserOut(ORM):
     phone: str | None
 
 
+class PrivacyStatus(BaseModel):
+    policy_version: str  # version actuelle de la politique de confidentialité
+    accepted_policy_version: str | None  # version acceptée par l'utilisateur (None : jamais)
+    deletion_scheduled_for: datetime | None  # suppression programmée de l'organisation
+
+
 class MeOut(BaseModel):
     user: UserOut
     organization_id: uuid.UUID
@@ -104,6 +111,64 @@ class MeOut(BaseModel):
     plan: PlanOut
     stores: list[StoreWithRole]
     permissions: dict[str, list[str]]
+    is_owner: bool = False
+    privacy: PrivacyStatus | None = None
+
+
+# --------------------------------------------------------------------------- #
+# Mon compte (T28)
+# --------------------------------------------------------------------------- #
+
+
+class ProfileUpdate(BaseModel):
+    display_name: str = Field(min_length=2, max_length=100)
+
+
+class ContactChangeIn(BaseModel):
+    channel: Literal["sms", "email"]
+    value: str = Field(min_length=5, max_length=255)
+
+    @model_validator(mode="after")
+    def check_value(self):
+        v = self.value.strip()
+        if self.channel == "email":
+            if not re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]+", v):
+                raise ValueError("E-mail invalide")
+        elif sum(c.isdigit() for c in v) < 8:
+            raise ValueError("Numéro trop court")
+        return self
+
+
+class ContactConfirmIn(BaseModel):
+    code: str = Field(pattern=r"^\s*\d{6}\s*$")
+
+
+class PasswordChangeIn(BaseModel):
+    current_password: str
+    new_password: str = Field(min_length=8, max_length=128)
+
+
+class AccountDeleteIn(BaseModel):
+    password: str
+    # Propriétaire : nom exact de l'organisation, pour confirmer la suppression de tout le contenu.
+    confirm_name: str | None = None
+
+
+class AccountDeleteOut(BaseModel):
+    status: Literal["deleted", "scheduled"]
+    deletion_scheduled_for: datetime | None = None
+
+
+class PolicyAcceptIn(BaseModel):
+    version: str = Field(max_length=20)
+
+
+class RetentionOut(BaseModel):
+    policy_version: str
+    account_deletion_grace_days: int
+    audit_log_days: int
+    login_attempts_hours: int
+    verification_codes_hours: int
 
 
 # --------------------------------------------------------------------------- #

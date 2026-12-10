@@ -140,7 +140,7 @@ export default function More() {
       <Group
         title="Compte"
         items={[
-          { icon: 'person-outline', label: 'Profil', soon: true },
+          { icon: 'person-outline', label: 'Mon compte', sub: me?.user.display_name, onPress: () => router.push('/compte') },
           { icon: 'card-outline', label: 'Abonnement', sub: me?.plan.name, onPress: () => router.push('/abonnement') },
           { icon: 'settings-outline', label: 'Paramètres', soon: true },
         ]}

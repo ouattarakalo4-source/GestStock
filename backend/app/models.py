@@ -105,6 +105,9 @@ class Organization(Base):
     name: Mapped[str] = mapped_column(String(150))
     plan_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("subscription_plans.id"))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    # Suppression demandée par le propriétaire : tout est effacé à cette date, sauf annulation avant.
+    deletion_requested_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    deletion_scheduled_for: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), index=True)
 
     plan: Mapped[SubscriptionPlan] = relationship()
     stores: Mapped[list["Store"]] = relationship(back_populates="organization")
@@ -125,6 +128,11 @@ class User(Base):
     # Incrémenté à chaque changement de mot de passe : invalide toutes les sessions existantes.
     token_version: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    # Compte supprimé à la demande de la personne : données personnelles effacées (voir services/privacy.py).
+    deleted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # Version de la politique de confidentialité acceptée (T44 : nouvelle acceptation si elle change).
+    accepted_policy_version: Mapped[str | None] = mapped_column(String(20))
+    policy_accepted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
     organization: Mapped[Organization] = relationship()
     memberships: Mapped[list["StoreMembership"]] = relationship(back_populates="user")
@@ -167,6 +175,23 @@ class PasswordReset(Base):
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     reset_token_hash: Mapped[str | None] = mapped_column(String(128), unique=True)
+    used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class ContactChange(Base):
+    """Changement de téléphone ou d'e-mail en attente : appliqué seulement après le code reçu
+    sur la NOUVELLE adresse (preuve qu'elle appartient bien à la personne)."""
+
+    __tablename__ = "contact_changes"
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    channel: Mapped[str] = mapped_column(String(10))  # "sms" | "email"
+    new_value: Mapped[str] = mapped_column(String(255))
+    code_hash: Mapped[str] = mapped_column(String(128))
+    attempts: Mapped[int] = mapped_column(Integer, default=0)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 

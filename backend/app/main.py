@@ -1,12 +1,14 @@
-from contextlib import asynccontextmanager
+import asyncio
+from contextlib import asynccontextmanager, suppress
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api import auth, data, reports, stores, sync
+from app.api import account, auth, data, reports, stores, sync
 from app.core import logging as app_logging
 from app.core.config import get_settings
 from app.core.database import SessionLocal
+from app.jobs import purge
 from app.services.common import ensure_default_plans
 
 
@@ -14,7 +16,11 @@ from app.services.common import ensure_default_plans
 async def lifespan(_: FastAPI):
     with SessionLocal() as db:
         ensure_default_plans(db)
+    purge_task = asyncio.create_task(purge.run_forever())
     yield
+    purge_task.cancel()
+    with suppress(asyncio.CancelledError):
+        await purge_task
 
 
 def create_app() -> FastAPI:
@@ -34,8 +40,9 @@ def create_app() -> FastAPI:
         expose_headers=["X-Request-ID", "Retry-After"],
     )
     app_logging.install(app)
-    for module in (auth, stores, data, sync, reports):
+    for module in (auth, account, stores, data, sync, reports):
         app.include_router(module.router, prefix="/api/v1")
+    app.include_router(account.legal, prefix="/api/v1")
 
     @app.get("/health", tags=["Système"])
     def health() -> dict:

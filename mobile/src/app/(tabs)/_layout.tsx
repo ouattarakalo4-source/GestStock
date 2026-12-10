@@ -2,6 +2,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { Tabs } from 'expo-router/js-tabs';
 import { View } from 'react-native';
 
+import { DeletionPending } from '@/components/DeletionPending';
+import { useSession } from '@/store/session';
 import { colors, fonts } from '@/theme';
 
 type IconName = React.ComponentProps<typeof Ionicons>['name'];
@@ -27,6 +29,8 @@ const tab = (title: string, icon: IconName, iconActive: IconName) => ({
 });
 
 export default function TabsLayout() {
+  const pendingDeletion = useSession((s) => s.me?.privacy?.deletion_scheduled_for);
+  if (pendingDeletion) return <DeletionPending date={pendingDeletion} />;
   return (
     <Tabs
       screenOptions={{

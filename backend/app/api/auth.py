@@ -19,13 +19,14 @@ from app.schemas import (
     VerifyCodeOut,
     MeOut,
     PlanOut,
+    PrivacyStatus,
     RefreshIn,
     RegisterIn,
     StoreWithRole,
     TokenOut,
     UserOut,
 )
-from app.services import login_guard, password_reset
+from app.services import login_guard, password_reset, privacy
 from app.services.common import audit, get_default_plan
 
 router = APIRouter(prefix="/auth", tags=["Authentification"])
@@ -113,6 +114,8 @@ def login(data: LoginIn, request: Request, db: DbSession) -> TokenOut:
     if not user.is_active:
         # Révélé seulement avec le bon mot de passe : la personne sait à qui s'adresser.
         raise HTTPException(status.HTTP_403_FORBIDDEN, "Ce compte a été désactivé. Contactez le propriétaire de la boutique.")
+    if user.organization.deletion_scheduled_for is not None and not privacy.is_owner(db, user):
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Cette boutique est en cours de suppression. Contactez son propriétaire.")
     return _tokens(user)
 
 
@@ -179,4 +182,10 @@ def me(user: CurrentUser, db: DbSession) -> MeOut:
             for s, r in rows
         ],
         permissions={k: sorted(r.value for r in v) for k, v in PERMISSIONS.items()},
+        is_owner=privacy.is_owner(db, user),
+        privacy=PrivacyStatus(
+            policy_version=privacy.retention()["policy_version"],
+            accepted_policy_version=user.accepted_policy_version,
+            deletion_scheduled_for=org.deletion_scheduled_for,
+        ),
     )

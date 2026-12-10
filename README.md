@@ -57,7 +57,7 @@ pip install -r requirements-dev.txt
 cp .env.example .env          # adapter DATABASE_URL et JWT_SECRET
 alembic upgrade head
 uvicorn app.main:app --reload --host 0.0.0.0
-pytest                        # 35 tests
+pytest                        # 47 tests
 ```
 
 ### Mot de passe oublié (code par SMS ou e-mail)
@@ -119,6 +119,7 @@ Sur iPhone, continuer avec Expo Go : un build iOS installable demande un compte 
 | [docs/04-api.md](docs/04-api.md) | Routes de l'API |
 | [docs/05-parcours-utilisateurs.md](docs/05-parcours-utilisateurs.md) | Navigation, caisse, cycle de vie d'une vente |
 | [docs/06-tests-et-recette.md](docs/06-tests-et-recette.md) | Correspondance tests ↔ critères MVP, plan de recette |
+| [docs/07-donnees-personnelles.md](docs/07-donnees-personnelles.md) | Données personnelles, conservation, export et suppression de compte |
 | [design/README.md](design/README.md) | Maquettes v3 retenues, système de design, export Figma |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Conventions Git et de code de l'équipe |
 
@@ -126,11 +127,15 @@ Sur iPhone, continuer avec Expo Go : un build iOS installable demande un compte 
 
 | Fait | À faire |
 |---|---|
-| Auth JWT, multi-boutiques, forfaits configurables, rôles | Écrans de gestion des membres côté mobile |
-| Produits, catégories, scan code-barres, unicité SKU / code-barres | Export PDF / Excel des rapports |
-| Stock par mouvements, inventaire, alertes | Intégration de la maquette v3 (bleu nuit + émeraude) dans l'app mobile |
-| Caisse hors ligne, règlements, annulation avec restauration | Configuration EAS (builds, stores), icônes adaptatives |
-| Synchronisation idempotente, conflits, ventes simultanées | Politique de confidentialité, conservation, ARTCI |
+| Auth JWT, multi-boutiques, forfaits configurables, rôles | Export PDF / Excel des rapports, écran Rapports |
+| Produits, catégories, scan code-barres (aussi en continu), unicité SKU / code-barres | Icônes adaptatives et écran de démarrage |
+| Stock par mouvements, inventaire, alertes | Mise en ligne du serveur (VPS, HTTPS, sauvegardes) |
+| Caisse hors ligne, saisie rapide de quantité, règlements, annulation avec restauration | Fournisseur SMS et e-mail d'envoi des codes |
+| Synchronisation idempotente, conflits, ventes simultanées | Politique de confidentialité, formalités ARTCI |
 | Tableau de bord local, rapport serveur, meilleures ventes mois / année | Tests sur appareils réels et avec des commerçants |
-| Page d'accueil avant connexion | Réinitialisation du mot de passe par code SMS ou e-mail |
-| Maquette v3 retenue (35 planches, design system) | |
+| Maquette v3 intégrée dans l'app, page d'accueil avant connexion | Publication Play Store / App Store |
+| Mot de passe oublié par code SMS ou e-mail | |
+| Équipe : ajout, rôles, désactivation (propriétaire) | |
+| Limitation des tentatives de connexion, journaux applicatifs | |
+| Mon compte : correction, export, suppression, effacement automatique | |
+| APK Android de test (EAS) | |

@@ -29,6 +29,25 @@ Authentification : en-tête `Authorization: Bearer <access_token>`.
 - Les tentatives sont stockées sans l'identifiant en clair (empreinte HMAC) et purgées après 24 h.
 - Chaque réponse porte `X-Request-ID` ; une erreur 500 renvoie `{"detail", "request_id"}` sans détail interne. Journaux : une ligne par requête (méthode, chemin, statut, durée), événements `auth.login.failed` / `auth.login.locked`, jamais de corps, mot de passe ni jeton.
 
+## Mon compte (T28)
+
+Voir [07-donnees-personnelles.md](07-donnees-personnelles.md).
+
+| Méthode | Route | Rôle |
+|---|---|---|
+| GET | `/legal/retention` | Public : durées de conservation et version de la politique |
+| PATCH | `/account` | Changer son nom |
+| POST | `/account/contact` | Code à 6 chiffres envoyé au nouveau téléphone / e-mail (202 ; 409 si déjà utilisé ; 429 si trop de demandes) |
+| POST | `/account/contact/confirm` | Applique le changement avec le code |
+| POST | `/account/password` | Mot de passe actuel + nouveau ; renvoie de nouveaux jetons, les autres appareils sont déconnectés |
+| POST | `/account/policy` | Accepter la version en vigueur de la politique (409 si ce n'est pas elle) |
+| GET | `/account/export` | Export JSON versionné de ses données (propriétaire : toute l'organisation) |
+| POST | `/account/delete` | Employé : effacement immédiat. Propriétaire : `confirm_name` = nom de l'organisation, effacement après le délai de grâce |
+| POST | `/account/delete/cancel` | Propriétaire : annule la suppression programmée (204) |
+
+`/auth/me` renvoie aussi `is_owner` et `privacy` (`policy_version`, `accepted_policy_version`, `deletion_scheduled_for`).
+Pendant une suppression programmée, toutes les autres routes répondent **423** ; la connexion des employés est refusée (403).
+
 ## Lecture des données
 
 | Méthode | Route | Filtres |
@@ -60,3 +79,5 @@ Authentification : en-tête `Authorization: Bearer <access_token>`.
 | 404 | Ressource inexistante **ou** boutique non autorisée |
 | 409 | Identifiant de compte déjà utilisé |
 | 422 | Données invalides |
+| 423 | Organisation en cours de suppression (seuls `/auth/me` et `/account/*` restent ouverts) |
+| 429 | Trop de tentatives (connexion, codes) : voir `Retry-After` |

@@ -35,6 +35,9 @@ export interface Me {
   plan: { code: string; name: string; max_stores: number; max_users_per_store: number };
   stores: MeStore[];
   permissions: Record<string, string[]>;
+  is_owner?: boolean;
+  /** Absent sur un serveur plus ancien : l'app reste compatible. */
+  privacy?: { policy_version: string; accepted_policy_version: string | null; deletion_scheduled_for: string | null };
 }
 
 export async function saveTokens(t: Tokens) {
@@ -73,7 +76,7 @@ async function rawFetch(path: string, init: RequestInit, timeoutMs = 15000): Pro
 }
 
 async function parse<T>(res: Response): Promise<T> {
-  if (res.ok) return (await res.json()) as T;
+  if (res.ok) return (res.status === 204 ? undefined : await res.json()) as T;
   let message = `Erreur ${res.status}`;
   try {
     const body = await res.json();
@@ -201,3 +204,47 @@ export const addMember = (storeId: string, input: MemberInput) =>
 
 export const updateMember = (storeId: string, userId: string, patch: { role?: 'MANAGER' | 'CASHIER'; is_active?: boolean }) =>
   api<Member>(`/stores/${storeId}/members/${userId}`, { method: 'PATCH', body: JSON.stringify(patch) });
+
+/* ------------------------------------------------------------------ mon compte (T28) */
+
+export interface Retention {
+  policy_version: string;
+  account_deletion_grace_days: number;
+  audit_log_days: number;
+  login_attempts_hours: number;
+  verification_codes_hours: number;
+}
+
+export type ContactChannel = 'sms' | 'email';
+
+export const getRetention = () => api<Retention>('/legal/retention');
+
+export const updateProfile = (display_name: string) =>
+  api<Me['user']>('/account', { method: 'PATCH', body: JSON.stringify({ display_name }) });
+
+/** Envoie un code à la nouvelle adresse ; rien ne change avant confirmContactChange. */
+export const requestContactChange = (channel: ContactChannel, value: string) =>
+  api<{ message: string }>('/account/contact', { method: 'POST', body: JSON.stringify({ channel, value }) });
+
+export const confirmContactChange = (code: string) =>
+  api<Me['user']>('/account/contact/confirm', { method: 'POST', body: JSON.stringify({ code }) });
+
+/** Change le mot de passe : les autres téléphones sont déconnectés, celui-ci garde sa session. */
+export async function changePassword(current_password: string, new_password: string): Promise<void> {
+  const tokens = await api<Tokens>('/account/password', { method: 'POST', body: JSON.stringify({ current_password, new_password }) });
+  await saveTokens(tokens);
+}
+
+/** Export JSON de toutes les données (texte brut, à enregistrer dans un fichier). */
+export async function exportAccountData(): Promise<string> {
+  const data = await api<unknown>('/account/export');
+  return JSON.stringify(data, null, 2);
+}
+
+export const deleteAccount = (password: string, confirm_name?: string) =>
+  api<{ status: 'deleted' | 'scheduled'; deletion_scheduled_for: string | null }>('/account/delete', {
+    method: 'POST',
+    body: JSON.stringify({ password, confirm_name }),
+  });
+
+export const cancelAccountDeletion = () => api<void>('/account/delete/cancel', { method: 'POST' });

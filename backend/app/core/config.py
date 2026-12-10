@@ -38,6 +38,14 @@ class Settings(BaseSettings):
     # Derrière un proxy (Nginx, Caddy) : lire l'IP du client dans X-Forwarded-For
     trust_proxy: bool = False
 
+    # Conservation des données (T28). Une seule source : la politique de confidentialité (T44)
+    # et l'application lisent ces valeurs via GET /legal/retention.
+    account_deletion_grace_days: int = 30  # délai avant l'effacement définitif d'une organisation
+    audit_retention_days: int = 365  # journal d'audit (annulations, rôles, connexions…)
+    codes_retention_hours: int = 24  # codes de mot de passe oublié / de changement de contact, après expiration
+    purge_interval_hours: int = 24  # tâche d'effacement automatique ; 0 = désactivée (lancer app.jobs.purge par cron)
+    privacy_policy_version: str = "2026-12"  # à changer à chaque nouvelle version de la politique (T44)
+
     # Journaux applicatifs : « text » lisible en développement, « json » en production
     log_level: str = "INFO"
     log_format: str = "text"
