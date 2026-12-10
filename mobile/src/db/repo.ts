@@ -1,6 +1,7 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 
 import { getDb, kvGet, kvSet } from '@/db/database';
+import { track } from '@/lib/usage';
 import { nowIso, startOfDayIso, uuid, type PaymentMethod } from '@/lib/util';
 
 // --------------------------------------------------------------------------- //
@@ -364,6 +365,7 @@ export async function createSale(
       })),
     });
   });
+  void track(paid ? 'action:vente_enregistree_payee' : 'action:vente_enregistree_impayee');
   return saleId;
 }
 
@@ -412,6 +414,7 @@ export async function markSalePaid(sale: Sale, method: PaymentMethod | null) {
     );
     await enqueue(t, sale.store_id, 'sale.mark_paid', sale.id, { sale_id: sale.id, payment_method: method, changed_at: at });
   });
+  void track('action:vente_reglee');
 }
 
 export async function cancelSale(sale: Sale, reason: string | null) {
@@ -437,6 +440,7 @@ export async function cancelSale(sale: Sale, reason: string | null) {
       sale_id: sale.id, reason, cancelled_at: at, return_movements: returns,
     });
   });
+  void track('action:vente_annulee');
 }
 
 // --------------------------------------------------------------------------- //

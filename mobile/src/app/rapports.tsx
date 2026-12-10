@@ -8,6 +8,7 @@ import { ActivityIndicator, Text, View } from 'react-native';
 
 import { authorizedDownload, fetchPeriodReport, NetworkError, type PeriodReport, type ReportPeriod } from '@/api/client';
 import { Amount, Banner, Button, Card, Empty, Group, IconButton, LinkText, Pill, Row, Screen, SectionTitle, Segmented, T } from '@/components/ui';
+import { track } from '@/lib/usage';
 import { formatFCFA } from '@/lib/util';
 import { useCan, useCurrentStore, useSession } from '@/store/session';
 import { colors, fonts, radius, spacing } from '@/theme';
@@ -136,6 +137,7 @@ export default function Rapports() {
         mimeType: format === 'pdf' ? 'application/pdf' : 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
         dialogTitle: 'Enregistrer ou envoyer le rapport',
       });
+      void track(`action:rapport_export_${format}`);
     } catch (e) {
       const msg = e instanceof Error ? e.message : String(e);
       setExportError(

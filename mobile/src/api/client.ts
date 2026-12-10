@@ -264,6 +264,10 @@ export async function getPrivacyPolicy(): Promise<PrivacyPolicy> {
   return parse<PrivacyPolicy>(await rawFetch('/legal/privacy', { method: 'GET' }));
 }
 
+/** Compteurs anonymes d'utilisation : {"2026-12-10": {"ecran:caisse": 4}} (aucun identifiant). */
+export const sendUsage = (body: { platform: string; app_version: string; days: Record<string, Record<string, number>> }) =>
+  api<void>('/usage', { method: 'POST', body: JSON.stringify(body) });
+
 export const acceptPrivacyPolicy = (version: string) =>
   api<void>('/account/policy', { method: 'POST', body: JSON.stringify({ version }) });
 

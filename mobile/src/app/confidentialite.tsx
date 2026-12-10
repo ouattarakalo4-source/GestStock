@@ -1,16 +1,53 @@
-import { ActivityIndicator } from 'react-native';
+import { useEffect, useState } from 'react';
+import { ActivityIndicator, Switch, View } from 'react-native';
 
 import { NetworkError } from '@/api/client';
 import { Markdown } from '@/components/Markdown';
-import { Banner, Button, Screen } from '@/components/ui';
+import { Banner, Button, Card, Row, Screen, T } from '@/components/ui';
 import { usePrivacyPolicy } from '@/lib/policy';
-import { colors } from '@/theme';
+import { isUsageEnabled, setUsageEnabled } from '@/lib/usage';
+import { colors, spacing } from '@/theme';
+
+/** Choix « statistiques d'utilisation anonymes » : effet immédiat, gardé après déconnexion. */
+function UsageChoice() {
+  const [on, setOn] = useState<boolean | null>(null);
+  useEffect(() => {
+    void isUsageEnabled().then(setOn);
+  }, []);
+  if (on === null) return null;
+  const toggle = (value: boolean) => {
+    setOn(value);
+    void setUsageEnabled(value);
+  };
+  return (
+    <Card>
+      <Row style={{ gap: spacing.md, alignItems: 'center' }}>
+        <View style={{ flex: 1, gap: 2 }}>
+          <T variant="h3" style={{ fontSize: 15 }}>
+            Statistiques d’utilisation anonymes
+          </T>
+          <T variant="small" muted>
+            Écrans ouverts, actions et erreurs de l’application, sans nom, téléphone, boutique ni contenu de vos ventes. Aide à améliorer GestStock.
+          </T>
+        </View>
+        <Switch
+          value={on}
+          onValueChange={toggle}
+          accessibilityLabel="Envoyer les statistiques d’utilisation anonymes"
+          trackColor={{ true: colors.primary, false: colors.borderStrong }}
+          thumbColor={on ? colors.primaryText : colors.surfaceAlt}
+        />
+      </Row>
+    </Card>
+  );
+}
 
 /** Politique de confidentialité, servie par le serveur (toujours alignée sur les durées réelles). */
 export default function Confidentialite() {
   const { data, error, isLoading, refetch, isRefetching } = usePrivacyPolicy();
   return (
     <Screen edges={['bottom']}>
+      <UsageChoice />
       {isLoading ? (
         <ActivityIndicator color={colors.primaryText} style={{ marginTop: 32 }} />
       ) : data ? (

@@ -178,6 +178,7 @@ class RetentionOut(BaseModel):
     login_attempts_hours: int
     verification_codes_hours: int
     backups_days: int
+    usage_stats_days: int
 
 
 # --------------------------------------------------------------------------- #

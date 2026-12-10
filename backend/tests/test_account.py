@@ -228,10 +228,10 @@ def test_purge_retention_durations(client):
         db.add(ContactChange(user_id=user_id, channel="sms", new_value="+225", code_hash="x", expires_at=old))
         db.commit()
         counts = privacy.purge(db)
-        assert counts == {"login_attempts": 1, "verification_codes": 2, "audit_logs": 1, "deleted_organizations": 0}
+        assert counts == {"login_attempts": 1, "verification_codes": 2, "audit_logs": 1, "deleted_organizations": 0, "usage_counts": 0}
         actions = db.scalars(select(AuditLog.action)).all()
         assert "old" not in actions and "recent" in actions
-        assert privacy.purge(db) == {"login_attempts": 0, "verification_codes": 0, "audit_logs": 0, "deleted_organizations": 0}
+        assert privacy.purge(db) == {"login_attempts": 0, "verification_codes": 0, "audit_logs": 0, "deleted_organizations": 0, "usage_counts": 0}
     assert api.get("/api/v1/auth/me")
 
 

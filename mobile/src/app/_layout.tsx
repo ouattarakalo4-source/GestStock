@@ -7,7 +7,7 @@ import { Manrope_700Bold } from '@expo-google-fonts/manrope/700Bold';
 import { Manrope_800ExtraBold } from '@expo-google-fonts/manrope/800ExtraBold';
 import { useFonts } from 'expo-font';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { Stack } from 'expo-router';
+import { Stack, useSegments } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { ActivityIndicator, AppState, View } from 'react-native';
@@ -15,6 +15,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { setSessionExpiredHandler } from '@/api/client';
 import { getDb } from '@/db/database';
+import { flushUsage, installErrorCounter, track, trackScreen } from '@/lib/usage';
 import { useSession } from '@/store/session';
 import { SyncEngine } from '@/sync/SyncEngine';
 import { colors, fonts } from '@/theme';
@@ -27,6 +28,21 @@ export default function RootLayout() {
     Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold, Manrope_700Bold, Manrope_800ExtraBold,
   });
   const ready = phase !== 'loading' && (fontsLoaded || !!fontError);
+  const segments = useSegments();
+
+  // Statistiques anonymes : écran ouvert (nom de route seulement, jamais d'identifiant).
+  useEffect(() => {
+    if (ready) trackScreen(segments as string[]);
+  }, [ready, segments]);
+
+  useEffect(() => {
+    installErrorCounter();
+    void getDb().then(() => track('app:ouverture'));
+    const sub = AppState.addEventListener('change', (st) => {
+      if (st === 'active') void track('app:ouverture');
+    });
+    return () => sub.remove();
+  }, []);
 
   useEffect(() => {
     getDb().then(() => useSession.getState().bootstrap());
@@ -41,8 +57,11 @@ export default function RootLayout() {
   // Retour au premier plan : profil à jour (rôle changé par le propriétaire, boutiques, offre).
   useEffect(() => {
     if (phase !== 'signedIn') return;
+    void flushUsage();
     const sub = AppState.addEventListener('change', (st) => {
-      if (st === 'active') useSession.getState().refreshMe().catch(() => undefined);
+      if (st !== 'active') return;
+      useSession.getState().refreshMe().catch(() => undefined);
+      void flushUsage();
     });
     return () => sub.remove();
   }, [phase]);

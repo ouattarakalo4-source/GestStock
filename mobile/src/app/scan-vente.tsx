@@ -7,6 +7,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button, IconButton, LinkText, Row, T } from '@/components/ui';
 import { findProductByBarcode, type Product } from '@/db/repo';
+import { track } from '@/lib/usage';
 import { cartCount, cartTotal, useCart } from '@/store/cart';
 import { useCan, useSession } from '@/store/session';
 import { colors, font, fonts, radius, spacing } from '@/theme';
@@ -70,6 +71,7 @@ export default function ScanVente() {
       if (!p) {
         Vibration.vibrate([0, 80, 60, 80]);
         setFeedback({ kind: 'unknown', code });
+        void track('action:scan_code_inconnu');
         return;
       }
       const wanted = inCart(p.id) + 1;
@@ -78,6 +80,7 @@ export default function ScanVente() {
         setShortage({ product: p, wanted });
       } else {
         added(p);
+        void track('action:scan_ajout_panier');
       }
     } finally {
       busy.current = false;

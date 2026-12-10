@@ -102,6 +102,16 @@ const MIGRATIONS: string[] = [
   );
   CREATE INDEX IF NOT EXISTS ix_outbox_status ON outbox(status, created_at);
   `,
+  // Compteurs anonymes d'utilisation (écrans, actions, erreurs) : un total par jour et par nom.
+  // Aucune donnée de la boutique ni de la personne ; envoyés au serveur puis effacés d'ici.
+  `
+  CREATE TABLE IF NOT EXISTS usage_counts (
+    day TEXT NOT NULL,
+    name TEXT NOT NULL,
+    count INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (day, name)
+  );
+  `,
 ];
 
 let dbPromise: Promise<SQLite.SQLiteDatabase> | null = null;
@@ -128,13 +138,14 @@ export function getDb(): Promise<SQLite.SQLiteDatabase> {
   return dbPromise;
 }
 
-/** Efface toutes les données locales (déconnexion). */
+/** Efface les données locales (déconnexion). Restent : l'identifiant d'appareil, le choix sur les
+ * statistiques d'utilisation et les compteurs anonymes pas encore envoyés. */
 export async function resetLocalData() {
   const db = await getDb();
   await db.execAsync(`
     DELETE FROM categories; DELETE FROM products; DELETE FROM stock_movements;
     DELETE FROM sales; DELETE FROM sale_items; DELETE FROM outbox;
-    DELETE FROM kv WHERE key <> 'device_id';
+    DELETE FROM kv WHERE key NOT IN ('device_id', 'usage_stats_enabled');
   `);
 }
 

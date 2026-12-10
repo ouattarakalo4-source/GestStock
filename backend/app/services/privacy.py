@@ -24,6 +24,7 @@ from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
 from app.core.security import hash_password
+from app.services import platform_stats
 from app.models import (
     AuditLog,
     Category,
@@ -83,6 +84,7 @@ def retention() -> dict:
         "login_attempts_hours": s.login_attempts_retention_hours,
         "verification_codes_hours": s.codes_retention_hours,
         "backups_days": s.backup_retention_days,
+        "usage_stats_days": s.usage_stats_retention_days,
     }
 
 
@@ -126,6 +128,8 @@ def privacy_policy() -> dict:
         "backups": s.privacy_backups,
         "backups_location": s.privacy_backups_location,
         "backups_days": str(r["backups_days"]),
+        "min_stores": str(s.platform_stats_min_stores),
+        "usage_months": str(max(1, round(r["usage_stats_days"] / 30))),
         "sms": s.privacy_sms,
         "email": s.privacy_email,
         "audit_months": str(max(1, round(r["audit_log_days"] / 30))),
@@ -260,6 +264,7 @@ PURGERS: dict[str, Callable[[Session], int]] = {
     "verification_codes": _purge_codes,
     "audit_logs": _purge_audit_logs,
     "deleted_organizations": _purge_deleted_organizations,
+    "usage_counts": platform_stats.purge_usage,
 }
 
 

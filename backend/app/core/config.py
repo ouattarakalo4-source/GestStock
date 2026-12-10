@@ -41,6 +41,14 @@ class Settings(BaseSettings):
     # À n'activer que si le serveur n'accepte QUE le trafic venant de Cloudflare (pare-feu).
     client_ip_header: str = ""
 
+    # Statistiques anonymes de la plateforme (ventes de toutes les boutiques, sans détail par boutique)
+    platform_stats_token: str = ""  # secret pour GET /platform/stats ; vide = route désactivée (404)
+    platform_stats_min_stores: int = 3  # en dessous de N boutiques actives, les montants ne sont pas affichés
+    platform_stats_exclude_org_ids: list[str] = []  # organisations de test ou de démonstration à ignorer
+    # Statistiques d'utilisation de l'app (compteurs anonymes d'écrans, d'actions et d'erreurs)
+    usage_stats_enabled: bool = True  # false : le serveur ignore les envois (204) et n'enregistre rien
+    usage_stats_retention_days: int = 730
+
     # Conservation des données (T28). Une seule source : la politique de confidentialité (T44)
     # et l'application lisent ces valeurs via GET /legal/retention.
     account_deletion_grace_days: int = 30  # délai avant l'effacement définitif d'une organisation
@@ -48,7 +56,7 @@ class Settings(BaseSettings):
     codes_retention_hours: int = 24  # codes de mot de passe oublié / de changement de contact, après expiration
     backup_retention_days: int = 30  # durée de conservation des sauvegardes : doit correspondre au réglage de Dokploy (phase 5)
     purge_interval_hours: int = 24  # tâche d'effacement automatique ; 0 = désactivée (lancer app.jobs.purge par cron)
-    privacy_policy_version: str = "2026-12-2"  # à changer à chaque nouvelle version de la politique (T44)
+    privacy_policy_version: str = "2026-12-3"  # à changer à chaque nouvelle version de la politique (T44)
     privacy_policy_date: str = "2026-12-11"  # date d'entrée en vigueur de cette version (AAAA-MM-JJ)
     # Informations affichées dans la politique (app/legal/politique-confidentialite.md)
     privacy_controller: str = "GestStock (responsable à compléter avant la mise en ligne)"

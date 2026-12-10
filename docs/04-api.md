@@ -36,6 +36,8 @@ Voir [07-donnees-personnelles.md](07-donnees-personnelles.md).
 | Méthode | Route | Rôle |
 |---|---|---|
 | GET | `/legal/retention` | Public : durées de conservation et version de la politique |
+| POST | `/usage` | Compteurs anonymes d'utilisation de l'app `{platform, app_version, days: {"AAAA-MM-JJ": {nom: n}}}` → 204. Connexion exigée, utilisateur non enregistré ; entrées invalides ignorées |
+| GET | `/platform/stats?period=day\|week\|month&date=&format=json\|text` | Exploitant : totaux anonymes de toutes les boutiques. En-tête `X-Platform-Token` ; 404 sans jeton valide ou si `PLATFORM_STATS_TOKEN` est vide |
 | PATCH | `/account` | Changer son nom |
 | POST | `/account/contact` | Code à 6 chiffres envoyé au nouveau téléphone / e-mail (202 ; 409 si déjà utilisé ; 429 si trop de demandes) |
 | POST | `/account/contact/confirm` | Applique le changement avec le code |

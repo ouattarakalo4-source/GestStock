@@ -11,12 +11,13 @@ Règles structurantes :
 
 import enum
 import uuid
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 
 from sqlalchemy import (
     JSON,
     BigInteger,
     Boolean,
+    Date,
     DateTime,
     Enum,
     ForeignKey,
@@ -371,6 +372,39 @@ class SyncOperation(Base):
     result: Mapped[dict] = mapped_column(JSON, default=dict)
     client_created_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     received_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class UsageCount(Base):
+    """Compteur anonyme d'utilisation de l'app : un total par jour, plateforme, version et nom.
+
+    Aucune colonne ne relie une ligne à une personne, une boutique ou un téléphone."""
+
+    __tablename__ = "usage_counts"
+    __table_args__ = (UniqueConstraint("day", "platform", "app_version", "name", name="uq_usage_count"),)
+
+    id: Mapped[int] = mapped_column(BigInteger().with_variant(Integer, "sqlite"), primary_key=True, autoincrement=True)
+    day: Mapped[date] = mapped_column(Date, index=True)
+    platform: Mapped[str] = mapped_column(String(10))
+    app_version: Mapped[str] = mapped_column(String(20))
+    name: Mapped[str] = mapped_column(String(80))
+    count: Mapped[int] = mapped_column(BigInteger, default=0)
+
+
+class PlatformMonthlyStats(Base):
+    """Totaux anonymes d'un mois écoulé, toutes boutiques confondues.
+
+    Enregistrés seulement si assez de boutiques étaient actives (anonymat) : ils restent après
+    l'effacement d'une organisation, pour suivre la croissance du service."""
+
+    __tablename__ = "platform_monthly_stats"
+
+    month: Mapped[date] = mapped_column(Date, primary_key=True)  # 1er jour du mois
+    sales_count: Mapped[int] = mapped_column(BigInteger)
+    revenue: Mapped[int] = mapped_column(BigInteger)  # FCFA, ventes validées
+    paid_amount: Mapped[int] = mapped_column(BigInteger)
+    cancelled_count: Mapped[int] = mapped_column(BigInteger)
+    active_stores: Mapped[int] = mapped_column(Integer)
+    computed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
 
 class AuditLog(Base):

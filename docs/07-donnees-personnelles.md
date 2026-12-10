@@ -83,3 +83,34 @@ D'après le texte de la loi n° 2013-450 consulté (à confirmer sur la version 
   **numéros de téléphone** — GestStock utilise le téléphone comme identifiant de connexion ;
 - tout **transfert vers un pays tiers** (serveur hébergé hors de Côte d'Ivoire) demande aussi une
   **autorisation préalable**, ce qui pèse sur le choix de l'hébergeur (T27).
+
+
+## Statistiques anonymes (exploitant)
+
+But : suivre la croissance (nombre de ventes, montant) et l'usage de l'app sans pouvoir
+identifier ni contacter personne. Annoncé dans la politique (version 2026-12-3).
+
+**Ventes, toutes boutiques confondues** — `backend/app/services/platform_stats.py`
+- Seuls des totaux sortent : ventes validées, montant, payé / impayé, panier moyen, annulations,
+  nombre de boutiques actives, évolution, détail par jour, total depuis le lancement, nombre
+  d'organisations et d'inscriptions. Aucun identifiant, nom de boutique ou de personne (testé).
+- **Anonymat** : un total (période ou jour) qui réunit moins de `PLATFORM_STATS_MIN_STORES`
+  boutiques (3 par défaut) est **masqué**. Au début, avec une ou deux boutiques, les montants
+  restent donc masqués : c'est voulu.
+- Organisations de test exclues avec `PLATFORM_STATS_EXCLUDE_ORG_IDS` (à régler avant le lancement).
+- Les mois terminés depuis 15 jours sont figés dans `platform_monthly_stats` (seulement s'ils
+  réunissent assez de boutiques) : l'historique ne baisse pas quand un compte est effacé.
+- Consultation :
+  - terminal du serveur : `docker compose exec api python -m app.jobs.platform_stats [--period week|day] [--date AAAA-MM-JJ] [--json]` ;
+  - ou `curl -H "X-Platform-Token: …" "https://api.<domaine>/api/v1/platform/stats?period=month&format=text"`.
+
+**Utilisation de l'app** — `mobile/src/lib/usage.ts`, table `usage_counts`
+- Compteurs par jour et par nom : `app:ouverture`, `ecran:<route>` (nom de route, jamais
+  d'identifiant), `action:vente_enregistree_payee|impayee`, `action:vente_reglee`,
+  `action:vente_annulee`, `action:scan_ajout_panier`, `action:scan_code_inconnu`,
+  `action:rapport_export_pdf|xlsx`, `erreur:<route>:<TypeErreur>` (jamais le message).
+- Envoi des jours terminés à l'ouverture et au retour dans l'app ; effacés du téléphone après
+  envoi, abandonnés après 30 jours sans envoi. Côté serveur : `day, platform, app_version, name,
+  count`, rien d'autre ; conservés `USAGE_STATS_RETENTION_DAYS` (730 j).
+- Désactivable par l'utilisateur (Plus → Confidentialité, effet immédiat, compteurs en attente
+  effacés, choix gardé après déconnexion) et côté serveur (`USAGE_STATS_ENABLED=false`).
