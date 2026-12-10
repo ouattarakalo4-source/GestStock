@@ -22,6 +22,13 @@ Authentification : en-tête `Authorization: Bearer <access_token>`.
 | POST | `/stores/{id}/members` | members.manage | Crée un compte Gérant ou Vendeur (402 si limite atteinte : seuls les comptes actifs comptent) |
 | PATCH | `/stores/{id}/members/{user_id}` | members.manage | `role` (MANAGER / CASHIER) et/ou `is_active`. Désactiver coupe toutes les sessions du compte et bloque la connexion (403 explicite si le mot de passe est bon) ; l'historique est conservé. Réactiver : 402 si la limite est atteinte. Propriétaire non modifiable, pas de modification de soi-même (403). Journalisé (`member.role_change`, `member.deactivate`, `member.reactivate`). |
 
+
+### Sécurité de la connexion
+
+- `POST /auth/login` : après 5 échecs pour un même identifiant (même inexistant) ou 20 échecs depuis une même adresse IP en 15 minutes, réponse **429** avec l'en-tête `Retry-After` (secondes). Pendant le blocage, même le bon mot de passe est refusé ; une connexion réussie remet le compteur de l'identifiant à zéro. Temps de réponse identique que le compte existe ou non.
+- Les tentatives sont stockées sans l'identifiant en clair (empreinte HMAC) et purgées après 24 h.
+- Chaque réponse porte `X-Request-ID` ; une erreur 500 renvoie `{"detail", "request_id"}` sans détail interne. Journaux : une ligne par requête (méthode, chemin, statut, durée), événements `auth.login.failed` / `auth.login.locked`, jamais de corps, mot de passe ni jeton.
+
 ## Lecture des données
 
 | Méthode | Route | Filtres |

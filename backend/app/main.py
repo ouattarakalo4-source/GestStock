@@ -4,6 +4,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api import auth, data, reports, stores, sync
+from app.core import logging as app_logging
 from app.core.config import get_settings
 from app.core.database import SessionLocal
 from app.services.common import ensure_default_plans
@@ -18,6 +19,7 @@ async def lifespan(_: FastAPI):
 
 def create_app() -> FastAPI:
     settings = get_settings()
+    app_logging.setup_logging(settings.log_level, settings.log_format)
     app = FastAPI(
         title=settings.app_name,
         version="0.1.0",
@@ -29,7 +31,9 @@ def create_app() -> FastAPI:
         allow_origins=settings.cors_origins,
         allow_methods=["*"],
         allow_headers=["*"],
+        expose_headers=["X-Request-ID", "Retry-After"],
     )
+    app_logging.install(app)
     for module in (auth, stores, data, sync, reports):
         app.include_router(module.router, prefix="/api/v1")
 

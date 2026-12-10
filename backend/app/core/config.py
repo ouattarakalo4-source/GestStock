@@ -30,6 +30,18 @@ class Settings(BaseSettings):
     reset_max_per_window: int = 3  # codes envoyés au plus par compte…
     reset_window_minutes: int = 15  # …sur cette fenêtre
 
+    # Limitation des tentatives de connexion
+    login_max_failures: int = 5  # échecs par identifiant…
+    login_ip_max_failures: int = 20  # …et par adresse IP (essais sur plusieurs comptes)…
+    login_window_minutes: int = 15  # …sur cette fenêtre ; blocage jusqu'à sa fin
+    login_attempts_retention_hours: int = 24  # purge des tentatives
+    # Derrière un proxy (Nginx, Caddy) : lire l'IP du client dans X-Forwarded-For
+    trust_proxy: bool = False
+
+    # Journaux applicatifs : « text » lisible en développement, « json » en production
+    log_level: str = "INFO"
+    log_format: str = "text"
+
     # Envoi des messages. « console » écrit le message dans les journaux du serveur (développement).
     sms_provider: str = "console"  # console | (fournisseur à brancher : voir app/services/notify.py)
     sms_sender: str = "GestStock"

@@ -1,4 +1,4 @@
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter, HTTPException, Request, status
 from sqlalchemy import or_, select
 
 from app.core.deps import PERMISSIONS, CurrentUser, DbSession
@@ -25,7 +25,7 @@ from app.schemas import (
     TokenOut,
     UserOut,
 )
-from app.services import password_reset
+from app.services import login_guard, password_reset
 from app.services.common import audit, get_default_plan
 
 router = APIRouter(prefix="/auth", tags=["Authentification"])
@@ -35,6 +35,19 @@ def _normalize_phone(phone: str | None) -> str | None:
     if not phone:
         return None
     return "".join(ch for ch in phone if ch.isdigit() or ch == "+")
+
+
+_dummy_hash: str | None = None
+
+
+def _password_ok(user: User | None, password: str) -> bool:
+    """Vérifie le mot de passe en temps constant, que le compte existe ou non."""
+    global _dummy_hash
+    if user is None:
+        _dummy_hash = _dummy_hash or hash_password("compte-inexistant")
+        verify_password(password, _dummy_hash)
+        return False
+    return verify_password(password, user.password_hash)
 
 
 def _tokens(user: User) -> TokenOut:
@@ -74,15 +87,29 @@ def register(data: RegisterIn, db: DbSession) -> TokenOut:
     return _tokens(user)
 
 
-@router.post("/login", response_model=TokenOut)
-def login(data: LoginIn, db: DbSession) -> TokenOut:
+@router.post(
+    "/login",
+    response_model=TokenOut,
+    responses={429: {"description": "Trop de tentatives : réessayer après Retry-After secondes"}},
+)
+def login(data: LoginIn, request: Request, db: DbSession) -> TokenOut:
     ident = data.identifier.strip()
+    key = ident.lower() if "@" in ident else (_normalize_phone(ident) or "")
+    ident_hash = login_guard.identifier_hash(key)
+    ip = login_guard.client_ip(request)
+    try:
+        login_guard.check(db, ident_hash, ip)
+    except login_guard.TooManyAttempts as e:
+        raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, str(e), headers={"Retry-After": str(e.retry_after)}) from e
+
     if "@" in ident:
-        user = db.scalar(select(User).where(User.email == ident.lower()))
+        user = db.scalar(select(User).where(User.email == key))
     else:
-        user = db.scalar(select(User).where(User.phone == _normalize_phone(ident)))
-    if user is None or not verify_password(data.password, user.password_hash):
+        user = db.scalar(select(User).where(User.phone == key))
+    if not _password_ok(user, data.password):
+        login_guard.record(db, ident_hash, ip, success=False)
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Identifiants incorrects")
+    login_guard.record(db, ident_hash, ip, success=True)
     if not user.is_active:
         # Révélé seulement avec le bon mot de passe : la personne sait à qui s'adresser.
         raise HTTPException(status.HTTP_403_FORBIDDEN, "Ce compte a été désactivé. Contactez le propriétaire de la boutique.")

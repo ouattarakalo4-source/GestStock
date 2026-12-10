@@ -130,6 +130,26 @@ class User(Base):
     memberships: Mapped[list["StoreMembership"]] = relationship(back_populates="user")
 
 
+class LoginAttempt(Base):
+    """Tentative de connexion, pour limiter les essais (par identifiant et par adresse IP).
+
+    L'identifiant n'est jamais stocké en clair (empreinte HMAC). Les lignes ont une durée
+    de vie courte : elles sont purgées après `login_attempts_retention_hours`.
+    """
+
+    __tablename__ = "login_attempts"
+    __table_args__ = (
+        Index("ix_login_attempts_ident_time", "identifier_hash", "created_at"),
+        Index("ix_login_attempts_ip_time", "ip", "created_at"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    identifier_hash: Mapped[str] = mapped_column(String(64))
+    ip: Mapped[str] = mapped_column(String(45))
+    success: Mapped[bool] = mapped_column(Boolean, default=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, index=True)
+
+
 class PasswordReset(Base):
     """Demande de réinitialisation : code à 6 chiffres envoyé par SMS ou e-mail.
 
