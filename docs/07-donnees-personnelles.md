@@ -63,8 +63,17 @@ L'identifiant d'appareil y est effacé quand le compte est supprimé.
 - Accord : case obligatoire à l'inscription (`accept_policy_version`). Pour les comptes existants
   ou après une nouvelle version, un écran demande l'accord (`POST /account/policy`) ; « Plus tard »
   ne bloque pas la boutique, la demande revient au prochain démarrage.
-- **Avant la mise en ligne** : remplir `PRIVACY_CONTROLLER`, `PRIVACY_CONTACT`, l'hébergeur et sa
-  localisation (T27), les fournisseurs SMS et e-mail (T57), et faire relire le texte par un juriste.
+- **Prestataires annoncés** (version 2026-12-2) : hébergeur (`PRIVACY_HOSTING`, `…_LOCATION`),
+  réseau devant le serveur (`PRIVACY_NETWORK`, Cloudflare), sauvegardes (`PRIVACY_BACKUPS`,
+  `…_LOCATION`) et leur durée (`BACKUP_RETENTION_DAYS`, égale au réglage Dokploy de la phase 5),
+  SMS et e-mail. Valeurs prévues pour la production dans `backend/.env.example`.
+- Le texte promet qu'après une restauration de sauvegarde, les effacements demandés entre-temps
+  sont refaits : la procédure de restauration (phase 5) doit relancer la purge et ré-anonymiser
+  les comptes supprimés depuis la date de la sauvegarde.
+- `PRIVACY_HOSTING_ABROAD=true` **seulement après** l'autorisation de transfert de l'ARTCI (T45) :
+  le texte affirme alors que l'autorisation a été obtenue.
+- **Avant la mise en ligne** : remplir `PRIVACY_CONTROLLER`, `PRIVACY_CONTACT`, les fournisseurs
+  SMS et e-mail (T57), et faire relire le texte par un juriste.
 
 ### Points à vérifier avec l'ARTCI (T45)
 

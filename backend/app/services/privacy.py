@@ -82,6 +82,7 @@ def retention() -> dict:
         "audit_log_days": s.audit_retention_days,
         "login_attempts_hours": s.login_attempts_retention_hours,
         "verification_codes_hours": s.codes_retention_hours,
+        "backups_days": s.backup_retention_days,
     }
 
 
@@ -102,8 +103,15 @@ def privacy_policy() -> dict:
     s = get_settings()
     r = retention()
     transfer = (
-        "Le serveur étant situé hors de Côte d'Ivoire, ce transfert a fait l'objet d'une autorisation de l'ARTCI."
+        "Le serveur et les sauvegardes étant situés hors de Côte d'Ivoire, ce transfert a fait l'objet "
+        "d'une autorisation de l'ARTCI."
         if s.privacy_hosting_abroad
+        else ""
+    )
+    network = (
+        f"- Pour protéger le serveur et accélérer l'application, les échanges passent par **{s.privacy_network}**, "
+        "qui les achemine sans les conserver ni les exploiter."
+        if s.privacy_network
         else ""
     )
     values = {
@@ -114,6 +122,10 @@ def privacy_policy() -> dict:
         "hosting": s.privacy_hosting,
         "hosting_location": s.privacy_hosting_location,
         "transfer_notice": transfer,
+        "network_notice": network,
+        "backups": s.privacy_backups,
+        "backups_location": s.privacy_backups_location,
+        "backups_days": str(r["backups_days"]),
         "sms": s.privacy_sms,
         "email": s.privacy_email,
         "audit_months": str(max(1, round(r["audit_log_days"] / 30))),

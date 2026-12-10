@@ -268,3 +268,18 @@ def test_policy_accepted_at_registration(client):
         "display_name": "Koné", "email": "kone@example.ci", "password": PWD, "organization_name": "Koné",
         "accept_policy_version": "1999-01"})
     assert Api(client, r.json()["access_token"]).me["privacy"]["accepted_policy_version"] is None
+
+
+def test_privacy_policy_names_backups_and_network(client, monkeypatch):
+    from app.core.config import get_settings
+
+    s = get_settings()
+    text = client.get("/api/v1/legal/privacy").json()["markdown"]
+    assert "Sauvegardes | 30 jours" in text and "Cloudflare" not in text  # pas de proxy configuré : rien d'annoncé
+    for k, v in {"privacy_network": "Cloudflare", "privacy_backups": "Backblaze B2",
+                 "privacy_backups_location": "dans l'Union européenne", "backup_retention_days": 14}.items():
+        monkeypatch.setattr(s, k, v)
+    text = client.get("/api/v1/legal/privacy").json()["markdown"]
+    assert "**Cloudflare**" in text and "(Backblaze B2)" in text and "conservées : dans l'Union européenne" in text
+    assert "Sauvegardes | 14 jours" in text and "au plus tard 14 jours" in text and "{{" not in text
+    assert client.get("/api/v1/legal/retention").json()["backups_days"] == 14

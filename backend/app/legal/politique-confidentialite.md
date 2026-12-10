@@ -31,12 +31,14 @@ Pour toute question ou demande : **{{contact}}**.
 ## Qui peut voir vos informations
 
 - **Dans votre boutique** : le propriétaire voit son équipe et toute l'activité ; un gérant ou un caissier voit ce que son rôle lui permet.
-- **Nos prestataires techniques**, uniquement pour faire fonctionner le service : l'hébergeur du serveur ({{hosting}}), le service d'envoi des SMS ({{sms}}) et celui des e-mails ({{email}}). Ils n'ont pas le droit d'utiliser vos informations pour autre chose.
+- **Nos prestataires techniques**, uniquement pour faire fonctionner le service : l'hébergeur du serveur ({{hosting}}), le stockage des sauvegardes ({{backups}}), le service d'envoi des SMS ({{sms}}) et celui des e-mails ({{email}}). Ils n'ont pas le droit d'utiliser vos informations pour autre chose.
 - **Personne d'autre**, sauf obligation légale (demande d'une autorité judiciaire).
 
 ## Où sont vos informations
 
 - Sur le **serveur de GestStock**, hébergé : {{hosting_location}}.
+- Dans les **sauvegardes** du serveur, conservées : {{backups_location}}. Elles servent uniquement à récupérer les données après une panne.
+{{network_notice}}
 - Sur **votre téléphone**, pour que l'application fonctionne sans Internet. Cette copie est effacée quand vous vous déconnectez.
 
 {{transfer_notice}}
@@ -51,8 +53,9 @@ Pour toute question ou demande : **{{contact}}**.
 | Codes de vérification (mot de passe oublié, changement de contact) | {{codes_hours}} heures après leur expiration |
 | Compte supprimé par un gérant ou un caissier | Nom, téléphone et e-mail effacés immédiatement ; ses ventes restent dans la boutique au nom « Ancien membre » |
 | Organisation supprimée par le propriétaire | Tout est effacé {{grace_days}} jours après la demande (annulable d'ici là) |
+| Sauvegardes | {{backups_days}} jours, puis remplacées par les plus récentes |
 
-L'effacement est automatique : le serveur le fait chaque jour.
+L'effacement est automatique : le serveur le fait chaque jour. Une information effacée disparaît des sauvegardes au plus tard {{backups_days}} jours après . Si une sauvegarde doit être restaurée après une panne, les effacements demandés entre-temps sont refaits.
 
 ## Vos droits
 
