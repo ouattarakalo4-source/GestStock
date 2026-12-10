@@ -1,0 +1,46 @@
+# Prochaines étapes (point du 10 décembre 2026, soir)
+
+Liste tenue à jour à chaque étape ; le suivi détaillé est dans Notion (« GestStock — Backlog MVP »).
+
+## Fait ce soir
+
+| Commit | Contenu |
+|---|---|
+| 8d13977 | Infrastructure phase 2 : Ansible (système, compte admin par clé, Docker, pare-feu limité à Cloudflare, SSH durci, fail2ban), script `infrastructure/scripts/preparer-vps.sh`, guide `infrastructure/documentation/02-preparation-vps.md` |
+| 65fcdb3 | Politique 2026-12-2 : sauvegardes (prestataire, durée), Cloudflare, transfert ARTCI conditionné |
+| 0cb8bb3 | Statistiques anonymes : ventes et montants toutes boutiques (masqués sous 3 boutiques), compteurs d'utilisation de l'app désactivables, politique 2026-12-3 |
+| 6ad9e97 | Classement anonyme des produits les plus vendus (vendus dans au moins 3 boutiques), politique 2026-12-4 |
+
+## Actions de Koffi (bloquantes)
+
+1. **Acheter le domaine .com** (Porkbun), créer le compte **Cloudflare** et y ajouter le domaine.
+2. **Clé SSH** sur le PC (`ssh-keygen -t ed25519`), puis **commander le VPS-2 OVHcloud** (Ubuntu 24.04, France) en collant la clé publique.
+3. Sur le VPS : `bash infrastructure/scripts/preparer-vps.sh --check`, puis sans `--check` ; tester `ssh koffi@IP` dans une 2e fenêtre ; envoyer l'IP et le résultat de la vérification (jamais de mot de passe).
+4. **Reconstruire l'APK** (`npx eas-cli@latest build -p android --profile preview` depuis `mobile`, compte kalo19s-team), puis `git stash drop`.
+5. **T44** : nom du responsable du traitement et adresse de contact.
+6. **T45** : demande ARTCI sur CERTINUM (transfert hors de Côte d'Ivoire, numéros de téléphone).
+7. **Compte Google Play** (25 $) et recrutement de 12 testeurs pour le test fermé de 14 jours.
+8. **T06** : inviter les collaborateurs et protéger `main` sur GitHub.
+
+## Décisions en attente
+
+- Export PDF / Excel dans l'offre gratuite (actuellement : non).
+- Seuil d'anonymat des statistiques (`PLATFORM_STATS_MIN_STORES`, 3 par défaut).
+
+## Réglages avant le lancement
+
+- `PLATFORM_STATS_TOKEN` (secret), `PLATFORM_STATS_EXCLUDE_ORG_IDS` (organisations de test).
+- Valeurs `PRIVACY_*` de production (modèle dans `backend/.env.example`), `TRUST_PROXY=true` et
+  `CLIENT_IP_HEADER=CF-Connecting-IP` derrière Cloudflare.
+
+## Suite technique
+
+| Étape | Contenu |
+|---|---|
+| Infra phase 3 | Dokploy, Traefik, certificats Cloudflare (Full strict), Cloudflare Access devant Dokploy |
+| Infra phase 4 | Déployer l'API GestStock et PostgreSQL, migrations, domaine `api.<domaine>` |
+| Infra phase 5 | Sauvegardes horaires vers Backblaze B2 (durée = `BACKUP_RETENTION_DAYS`), test de restauration, procédure qui **refait les effacements** après une restauration, supervision légère |
+| Infra phase 6 | OpenTofu (OVHcloud, Cloudflare) |
+| Infra phase 7 | Simulation de migration sur un VPS-1 loué un mois, chronométrée |
+| Tests | T38 à T43 sur l'APK et avec des commerçants ; test de charge avant le lancement |
+| Plus tard | T57 fournisseur SMS et SMTP, T54 composants Figma, T46 publication, T47 guide |

@@ -123,6 +123,7 @@ Sur iPhone, continuer avec Expo Go : un build iOS installable demande un compte 
 | [docs/08-publication-stores.md](docs/08-publication-stores.md) | Compte Google Play, test fermé, étapes de publication |
 | [infrastructure/](infrastructure/README.md) | Infrastructure : architecture, décisions, coûts, préparation du VPS (Ansible) |
 | [design/README.md](design/README.md) | Maquettes v3 retenues, système de design, export Figma |
+| [docs/09-prochaines-etapes.md](docs/09-prochaines-etapes.md) | Prochaines étapes, décisions en attente, actions de Koffi |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Conventions Git et de code de l'équipe |
 
 ## État du MVP
@@ -141,3 +142,5 @@ Sur iPhone, continuer avec Expo Go : un build iOS installable demande un compte 
 | Limitation des tentatives de connexion, journaux applicatifs | |
 | Mon compte : correction, export, suppression, effacement automatique | |
 | APK Android de test (EAS) | |
+| Statistiques anonymes : ventes, montants et classement des produits toutes boutiques, compteurs d'utilisation désactivables | |
+| Infrastructure : architecture validée, préparation du VPS prête (Ansible) | |
