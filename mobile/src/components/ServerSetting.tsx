@@ -26,7 +26,7 @@ async function ping(url: string): Promise<boolean> {
  * Adresse du serveur, modifiable dans l'APK de test et en développement seulement.
  * Évite de reconstruire l'app quand l'IP du PC change. Invisible dans la version publiée.
  */
-export function ServerSetting() {
+export function ServerSetting({ onChange }: { onChange?: () => void } = {}) {
   const [current, setCurrent] = useState(getApiUrl());
   const [open, setOpen] = useState(false);
   const [value, setValue] = useState(current);
@@ -58,6 +58,7 @@ export function ServerSetting() {
     await setApiUrl(url);
     setCurrent(getApiUrl());
     setOpen(false);
+    onChange?.();
   };
 
   return (

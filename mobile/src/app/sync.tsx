@@ -3,6 +3,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 
+import { ServerSetting } from '@/components/ServerSetting';
 import { SyncTrack } from '@/components/SyncTrack';
 import { Banner, Button, Card, Group, Pill, Row, Screen, SectionTitle, T } from '@/components/ui';
 import { dismissOp, pendingOps, problemOps, retryOp, type OutboxOp } from '@/db/repo';
@@ -185,6 +186,8 @@ export default function SyncScreen() {
         </View>
       </Card>
       <View style={{ height: spacing.sm }} />
+      {/* Version de test : changer l'adresse du serveur sans se déconnecter (IP du PC changée). */}
+      <ServerSetting onChange={() => SyncEngine.trigger('server-changed')} />
     </Screen>
   );
 }
