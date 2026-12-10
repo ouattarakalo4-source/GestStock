@@ -51,7 +51,11 @@
       "typedRoutes": false
     },
     "extra": {
-      "apiUrl": "http://10.0.2.2:8000"
-    }
+      "apiUrl": "http://10.0.2.2:8000",
+      "eas": {
+        "projectId": "deb4c30d-5011-42cf-af44-72b5e03cc334"
+      }
+    },
+    "owner": "kalo19s-team"
   }
 }
