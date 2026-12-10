@@ -79,6 +79,9 @@ def register(data: RegisterIn, db: DbSession) -> TokenOut:
         display_name=data.display_name,
         password_hash=hash_password(data.password),
     )
+    if data.accept_policy_version and data.accept_policy_version == privacy.retention()["policy_version"]:
+        user.accepted_policy_version = data.accept_policy_version
+        user.policy_accepted_at = privacy.now()
     store = Store(organization_id=org.id, name=data.store_name, activity_category=data.store_activity)
     db.add_all([user, store])
     db.flush()

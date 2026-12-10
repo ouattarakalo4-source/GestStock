@@ -84,6 +84,8 @@ export default function RootLayout() {
               <Stack.Screen name="scanner" options={{ title: 'Scanner', presentation: 'fullScreenModal', headerShown: false }} />
               <Stack.Screen name="scan-vente" options={{ title: 'Scan en continu', presentation: 'fullScreenModal', headerShown: false }} />
             </Stack.Protected>
+            {/* Accessible connecté ou non (lien depuis l'inscription). */}
+            <Stack.Screen name="confidentialite" options={{ title: 'Confidentialité' }} />
             <Stack.Protected guard={phase === 'signedOut'}>
               <Stack.Screen name="welcome" options={{ headerShown: false }} />
               <Stack.Screen name="login" options={{ headerShown: false }} />

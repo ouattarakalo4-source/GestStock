@@ -13,9 +13,11 @@ Pour les mises à jour :
 """
 
 import logging
+import re
 import secrets
 from collections.abc import Callable
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
+from pathlib import Path
 
 from sqlalchemy import delete, select, update
 from sqlalchemy.orm import Session
@@ -81,6 +83,48 @@ def retention() -> dict:
         "login_attempts_hours": s.login_attempts_retention_hours,
         "verification_codes_hours": s.codes_retention_hours,
     }
+
+
+POLICY_FILE = Path(__file__).resolve().parent.parent / "legal" / "politique-confidentialite.md"
+MONTHS_FR = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"]
+
+
+def _date_fr(iso: str) -> str:
+    d = date.fromisoformat(iso)
+    return f"{d.day}{'er' if d.day == 1 else ''} {MONTHS_FR[d.month - 1]} {d.year}"
+
+
+def privacy_policy() -> dict:
+    """Texte de la politique, complété avec la configuration en vigueur (durées, prestataires).
+
+    Une seule source pour l'app : changer une durée ou un prestataire met le texte à jour.
+    Les durées viennent de retention() : elles ne peuvent pas diverger du comportement réel."""
+    s = get_settings()
+    r = retention()
+    transfer = (
+        "Le serveur étant situé hors de Côte d'Ivoire, ce transfert a fait l'objet d'une autorisation de l'ARTCI."
+        if s.privacy_hosting_abroad
+        else ""
+    )
+    values = {
+        "version": r["policy_version"],
+        "effective_date": _date_fr(s.privacy_policy_date),
+        "controller": s.privacy_controller,
+        "contact": s.privacy_contact,
+        "hosting": s.privacy_hosting,
+        "hosting_location": s.privacy_hosting_location,
+        "transfer_notice": transfer,
+        "sms": s.privacy_sms,
+        "email": s.privacy_email,
+        "audit_months": str(max(1, round(r["audit_log_days"] / 30))),
+        "login_hours": str(r["login_attempts_hours"]),
+        "codes_hours": str(r["verification_codes_hours"]),
+        "grace_days": str(r["account_deletion_grace_days"]),
+    }
+    text = POLICY_FILE.read_text(encoding="utf-8")
+    text = re.sub(r"\{\{(\w+)\}\}", lambda m: values[m.group(1)], text)
+    text = re.sub(r"\n{3,}", "\n\n", text)
+    return {"version": r["policy_version"], "effective_date": s.privacy_policy_date, "markdown": text}
 
 
 def is_owner(db: Session, user: User) -> bool:

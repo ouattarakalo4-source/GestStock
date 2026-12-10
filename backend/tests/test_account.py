@@ -233,3 +233,38 @@ def test_purge_retention_durations(client):
         assert "old" not in actions and "recent" in actions
         assert privacy.purge(db) == {"login_attempts": 0, "verification_codes": 0, "audit_logs": 0, "deleted_organizations": 0}
     assert api.get("/api/v1/auth/me")
+
+
+# ------------------------------------------------------------------ politique de confidentialité (T44)
+
+
+def test_privacy_policy_uses_live_settings(client, monkeypatch):
+    from app.core.config import get_settings
+
+    r = client.get("/api/v1/legal/privacy").json()
+    assert r["version"] == get_settings().privacy_policy_version
+    text = r["markdown"]
+    assert "{{" not in text and "12 mois" in text and "30 jours" in text
+    assert "Aucune information sur les clients" in text and "ARTCI" in text
+    assert "autorisation de l'ARTCI" not in text
+    # Une durée changée dans la configuration change le texte : jamais de décalage
+    monkeypatch.setattr(get_settings(), "audit_retention_days", 180)
+    monkeypatch.setattr(get_settings(), "privacy_hosting_abroad", True)
+    text = client.get("/api/v1/legal/privacy").json()["markdown"]
+    assert "6 mois" in text and "autorisation de l'ARTCI" in text
+
+
+def test_policy_accepted_at_registration(client):
+    from app.core.config import get_settings
+
+    version = get_settings().privacy_policy_version
+    r = client.post("/api/v1/auth/register", json={
+        "display_name": "Awa", "email": "awa@example.ci", "password": PWD, "organization_name": "Boutique Awa",
+        "accept_policy_version": version})
+    api = Api(client, r.json()["access_token"])
+    assert api.me["privacy"]["accepted_policy_version"] == version
+    # Une version qui n'est pas celle en vigueur n'est pas enregistrée
+    r = client.post("/api/v1/auth/register", json={
+        "display_name": "Koné", "email": "kone@example.ci", "password": PWD, "organization_name": "Koné",
+        "accept_policy_version": "1999-01"})
+    assert Api(client, r.json()["access_token"]).me["privacy"]["accepted_policy_version"] is None

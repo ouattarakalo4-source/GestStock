@@ -45,6 +45,15 @@ class Settings(BaseSettings):
     codes_retention_hours: int = 24  # codes de mot de passe oublié / de changement de contact, après expiration
     purge_interval_hours: int = 24  # tâche d'effacement automatique ; 0 = désactivée (lancer app.jobs.purge par cron)
     privacy_policy_version: str = "2026-12"  # à changer à chaque nouvelle version de la politique (T44)
+    privacy_policy_date: str = "2026-12-11"  # date d'entrée en vigueur de cette version (AAAA-MM-JJ)
+    # Informations affichées dans la politique (app/legal/politique-confidentialite.md)
+    privacy_controller: str = "GestStock (responsable à compléter avant la mise en ligne)"
+    privacy_contact: str = "contact@geststock.example"
+    privacy_hosting: str = "hébergeur à préciser"
+    privacy_hosting_location: str = "à préciser avant la mise en ligne"
+    privacy_hosting_abroad: bool = False  # serveur hors de Côte d'Ivoire : transfert soumis à l'autorisation de l'ARTCI
+    privacy_sms: str = "fournisseur SMS à préciser"
+    privacy_email: str = "fournisseur e-mail à préciser"
 
     # Journaux applicatifs : « text » lisible en développement, « json » en production
     log_level: str = "INFO"

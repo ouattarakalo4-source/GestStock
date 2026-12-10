@@ -1,11 +1,12 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { NetworkError, register } from '@/api/client';
 import { AuthHeader } from '@/components/AuthHeader';
 import { Banner, Button, Field, IconButton, LinkText, Row, Screen, T } from '@/components/ui';
+import { usePrivacyPolicy } from '@/lib/policy';
 import { getApiUrl, IS_TEST_BUILD } from '@/lib/util';
 import { ServerSetting } from '@/components/ServerSetting';
 import { useSession } from '@/store/session';
@@ -23,6 +24,8 @@ export default function RegisterScreen() {
   const [show, setShow] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [accepted, setAccepted] = useState(false);
+  const policy = usePrivacyPolicy();
   const set = (k: keyof typeof form) => (v: string) => setForm((f) => ({ ...f, [k]: v }));
   const longEnough = form.password.length >= 8;
 
@@ -39,6 +42,7 @@ export default function RegisterScreen() {
         organization_name: form.organization_name.trim() || form.display_name.trim(),
         store_name: form.store_name.trim(),
         store_activity: form.store_activity.trim() || undefined,
+        accept_policy_version: policy.data?.version,
       });
       await useSession.getState().completeSignIn();
     } catch (e) {
@@ -86,12 +90,41 @@ export default function RegisterScreen() {
       <Field label="Nom de la boutique" icon="storefront-outline" value={form.store_name} onChangeText={set('store_name')} placeholder="Ex. Boutique Cocody" />
       <Field label="Nom de l’entreprise (facultatif)" icon="business-outline" value={form.organization_name} onChangeText={set('organization_name')} helper="Si vide, votre nom est utilisé." />
       <Field label="Activité (facultatif)" icon="pricetag-outline" value={form.store_activity} onChangeText={set('store_activity')} placeholder="Alimentation, cosmétiques, quincaillerie…" />
+      <Row style={{ gap: 12, alignItems: 'flex-start' }}>
+        <Pressable
+          accessibilityRole="checkbox"
+          accessibilityState={{ checked: accepted }}
+          accessibilityLabel="J’accepte la politique de confidentialité"
+          onPress={() => setAccepted(!accepted)}
+          hitSlop={10}
+          style={{
+            width: 26,
+            height: 26,
+            marginTop: 2,
+            borderRadius: 7,
+            borderWidth: 2,
+            borderColor: accepted ? colors.primaryText : colors.borderStrong,
+            backgroundColor: accepted ? colors.primary : 'transparent',
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
+          {accepted && <Ionicons name="checkmark" size={18} color={colors.onPrimary} />}
+        </Pressable>
+        <T variant="small" style={{ flex: 1 }} onPress={() => setAccepted(!accepted)}>
+          J’ai lu et j’accepte la{' '}
+          <T variant="small" color={colors.primaryText} onPress={() => router.push('/confidentialite')}>
+            politique de confidentialité
+          </T>
+          . GestStock ne garde aucune information sur vos clients.
+        </T>
+      </Row>
       {error && <Banner tone="danger" title="Compte non créé" message={error} />}
       <Button
         title="Créer mon compte"
         onPress={submit}
         loading={loading}
-        disabled={!form.display_name.trim() || !form.identifier.trim() || !form.password || !form.store_name.trim()}
+        disabled={!accepted || !form.display_name.trim() || !form.identifier.trim() || !form.password || !form.store_name.trim()}
       />
       <Row style={{ justifyContent: 'center', marginTop: spacing.sm }}>
         <T variant="small" muted>

@@ -180,7 +180,7 @@ export default function More() {
             ),
           },
           { icon: 'help-buoy-outline', label: 'Assistance', soon: true },
-          { icon: 'shield-checkmark-outline', label: 'Confidentialité', soon: true },
+          { icon: 'shield-checkmark-outline', label: 'Confidentialité', sub: 'Vos données et vos droits', onPress: () => router.push('/confidentialite') },
           { icon: 'information-circle-outline', label: 'À propos', sub: `Version ${Constants.expoConfig?.version ?? '—'}`, end: <View /> },
         ]}
       />

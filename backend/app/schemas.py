@@ -25,6 +25,8 @@ class RegisterIn(BaseModel):
     organization_name: str = Field(min_length=2, max_length=150)
     store_name: str = Field(default="Ma boutique principale", min_length=2, max_length=150)
     store_activity: str | None = Field(default=None, max_length=100)
+    # Version de la politique de confidentialité lue et acceptée à l'inscription (T44)
+    accept_policy_version: str | None = Field(default=None, max_length=20)
 
     @model_validator(mode="after")
     def need_identifier(self):
@@ -161,6 +163,12 @@ class AccountDeleteOut(BaseModel):
 
 class PolicyAcceptIn(BaseModel):
     version: str = Field(max_length=20)
+
+
+class PrivacyPolicyOut(BaseModel):
+    version: str
+    effective_date: str
+    markdown: str
 
 
 class RetentionOut(BaseModel):

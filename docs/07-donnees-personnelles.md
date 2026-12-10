@@ -52,3 +52,25 @@ L'identifiant d'appareil y est effacé quand le compte est supprimé.
   nouvelle acceptation quand ils diffèrent (`POST /account/policy`).
 - **Ajouter des champs à l'export** : ajouter seulement. Si un champ change de sens, augmenter
   `EXPORT_FORMAT_VERSION`.
+
+## Politique de confidentialité (T44)
+
+- Texte : `backend/app/legal/politique-confidentialite.md`, en langage simple. Les durées, le
+  responsable, le contact et les prestataires sont des champs `{{…}}` remplis depuis la
+  configuration : le texte ne peut pas annoncer une durée différente de celle appliquée.
+- Servie par `GET /legal/privacy` (sans connexion). L'app l'affiche dans Plus → Confidentialité
+  et depuis l'inscription ; une copie reste sur le téléphone pour la lecture hors ligne.
+- Accord : case obligatoire à l'inscription (`accept_policy_version`). Pour les comptes existants
+  ou après une nouvelle version, un écran demande l'accord (`POST /account/policy`) ; « Plus tard »
+  ne bloque pas la boutique, la demande revient au prochain démarrage.
+- **Avant la mise en ligne** : remplir `PRIVACY_CONTROLLER`, `PRIVACY_CONTACT`, l'hébergeur et sa
+  localisation (T27), les fournisseurs SMS et e-mail (T57), et faire relire le texte par un juriste.
+
+### Points à vérifier avec l'ARTCI (T45)
+
+D'après le texte de la loi n° 2013-450 consulté (à confirmer sur la version officielle) :
+- un traitement est en principe soumis à **déclaration préalable** à l'ARTCI ;
+- une **autorisation préalable** est demandée notamment pour les traitements portant sur des
+  **numéros de téléphone** — GestStock utilise le téléphone comme identifiant de connexion ;
+- tout **transfert vers un pays tiers** (serveur hébergé hors de Côte d'Ivoire) demande aussi une
+  **autorisation préalable**, ce qui pèse sur le choix de l'hébergeur (T27).

@@ -137,6 +137,8 @@ export interface RegisterInput {
   organization_name: string;
   store_name: string;
   store_activity?: string;
+  /** Version de la politique de confidentialité acceptée (case cochée à l'inscription). */
+  accept_policy_version?: string;
 }
 
 export async function register(input: RegisterInput): Promise<void> {
@@ -248,3 +250,19 @@ export const deleteAccount = (password: string, confirm_name?: string) =>
   });
 
 export const cancelAccountDeletion = () => api<void>('/account/delete/cancel', { method: 'POST' });
+
+/* ------------------------------------------------------------------ politique de confidentialité (T44) */
+
+export interface PrivacyPolicy {
+  version: string;
+  effective_date: string;
+  markdown: string;
+}
+
+/** Sans authentification : lisible avant l'inscription. */
+export async function getPrivacyPolicy(): Promise<PrivacyPolicy> {
+  return parse<PrivacyPolicy>(await rawFetch('/legal/privacy', { method: 'GET' }));
+}
+
+export const acceptPrivacyPolicy = (version: string) =>
+  api<void>('/account/policy', { method: 'POST', body: JSON.stringify({ version }) });

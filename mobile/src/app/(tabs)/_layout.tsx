@@ -2,7 +2,10 @@ import { Ionicons } from '@expo/vector-icons';
 import { Tabs } from 'expo-router/js-tabs';
 import { View } from 'react-native';
 
+import { useState } from 'react';
+
 import { DeletionPending } from '@/components/DeletionPending';
+import { PolicyGate } from '@/components/PolicyGate';
 import { useSession } from '@/store/session';
 import { colors, fonts } from '@/theme';
 
@@ -29,8 +32,12 @@ const tab = (title: string, icon: IconName, iconActive: IconName) => ({
 });
 
 export default function TabsLayout() {
-  const pendingDeletion = useSession((s) => s.me?.privacy?.deletion_scheduled_for);
-  if (pendingDeletion) return <DeletionPending date={pendingDeletion} />;
+  const privacy = useSession((s) => s.me?.privacy);
+  const [later, setLater] = useState(false);
+  if (privacy?.deletion_scheduled_for) return <DeletionPending date={privacy.deletion_scheduled_for} />;
+  if (privacy && !later && privacy.accepted_policy_version !== privacy.policy_version) {
+    return <PolicyGate version={privacy.policy_version} isUpdate={!!privacy.accepted_policy_version} onLater={() => setLater(true)} />;
+  }
   return (
     <Tabs
       screenOptions={{

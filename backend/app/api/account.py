@@ -12,6 +12,7 @@ from app.schemas import (
     ContactConfirmIn,
     PasswordChangeIn,
     PolicyAcceptIn,
+    PrivacyPolicyOut,
     ProfileUpdate,
     RetentionOut,
     TokenOut,
@@ -34,6 +35,12 @@ def _tokens(user) -> TokenOut:
 def retention() -> RetentionOut:
     """Durées de conservation en vigueur (lues par l'app et la politique de confidentialité)."""
     return RetentionOut(**privacy.retention())
+
+
+@legal.get("/privacy", response_model=PrivacyPolicyOut)
+def privacy_policy() -> PrivacyPolicyOut:
+    """Politique de confidentialité en vigueur (Markdown), complétée avec la configuration."""
+    return PrivacyPolicyOut(**privacy.privacy_policy())
 
 
 @router.patch("", response_model=UserOut)
