@@ -2,6 +2,11 @@
 
 Statut : **proposition, à valider** avant la phase 2 (préparation et sécurisation du VPS).
 
+**Hébergeur retenu (10/12/2026) : OVHcloud, gamme VPS**, datacenter en France.
+Conséquence ARTCI : le serveur est hors de Côte d'Ivoire → **autorisation préalable de transfert**
+à obtenir auprès de l'ARTCI (T45, plateforme CERTINUM) **avant d'y mettre les données de vrais
+commerçants**. Les tests avec nos propres données de démonstration peuvent commencer avant.
+
 Objectif : héberger GestStock puis d'autres applications sur une infrastructure portable,
 reconstructible sur un nouveau VPS avec peu d'interventions, sans perdre de données et sans
 dépendre des fonctions propres à un hébergeur.
@@ -77,7 +82,7 @@ flowchart LR
 
 | Couche | Rôle | Outil | Portable ? |
 |---|---|---|---|
-| **A. Fournisseur** | Créer le VPS, l'IP, le disque | OpenTofu quand l'hébergeur a une API ; sinon fiche manuelle | Isolée dans `providers/` : seule partie qui change d'un hébergeur à l'autre |
+| **A. Fournisseur** | Créer le VPS, l'IP, le disque | OpenTofu avec le provider officiel OVHcloud (`providers/ovh/`) ; fiche manuelle pour les hébergeurs sans API | Isolée dans `providers/` : seule partie qui change d'un hébergeur à l'autre |
 | **B. Serveur** | Ubuntu, utilisateurs, SSH, pare-feu, mises à jour, Docker | Ansible | Oui : n'importe quel Ubuntu 24.04 |
 | **C. Plateforme** | Déployer, router, HTTPS, bases, sauvegardes | Dokploy (Traefik + Docker Swarm) | Oui : s'installe partout, se restaure depuis S3 |
 | **D. Applications** | Une pile Docker Compose par app, variables d'environnement | Docker Compose dans Dokploy | Oui : fichiers dans Git, images dans un registre |
@@ -195,19 +200,22 @@ lors de la simulation de migration (phase 7).
 
 ---
 
-## 6. Où stocker les sauvegardes : point à décider (ARTCI)
+## 6. Où stocker les sauvegardes
 
-Une sauvegarde de la base contient des données personnelles (noms, téléphones, e-mails des
-commerçants et de leurs employés). La stocker hors de Côte d'Ivoire est un transfert, soumis à
-l'autorisation préalable de l'ARTCI, même chiffrée (à confirmer avec l'ARTCI lors de T45).
+La sauvegarde quotidienne incluse avec les VPS OVHcloud est utile (restaurer le disque entier
+après une erreur), mais elle est répliquée **dans le même datacenter** et liée au même compte :
+elle ne protège ni d'un incident du datacenter, ni d'un litige ou d'une suspension de compte, ni
+d'une migration vers un autre hébergeur. Les sauvegardes applicatives (base, configuration
+Dokploy) vont donc **chez un autre fournisseur**, dans un stockage compatible S3.
 
-| Option | Données en Côte d'Ivoire | Coût indicatif | Commentaire |
-|---|---|---|---|
-| **1. Second hébergeur ivoirien** (petit VPS + MinIO, compatible S3) | Oui | Un petit VPS local | Recommandé : indépendant du premier hébergeur, pas d'autorisation de transfert à ajouter |
-| **2. Stockage objet international** (Cloudflare R2, Backblaze B2…) | Non | Faible ou gratuit au début | À inclure dans la demande d'autorisation de transfert à l'ARTCI |
-| **3. Même hébergeur que le VPS** | Oui | Faible | À éviter : une panne ou un litige avec l'hébergeur touche le serveur et ses sauvegardes en même temps |
+Le serveur étant déjà hors de Côte d'Ivoire (transfert à autoriser), le stockage des sauvegardes
+est simplement **ajouté à la même demande d'autorisation ARTCI**.
 
----
+| Option | Commentaire |
+|---|---|
+| **1. Stockage objet européen d'un autre fournisseur** (Scaleway, Backblaze B2 région UE, Cloudflare R2…) | Recommandé : indépendant d'OVHcloud, dans un pays au niveau de protection comparable, coût faible |
+| 2. Second hébergeur ivoirien (petit VPS + MinIO) | Garde une copie en Côte d'Ivoire ; plus de maintenance |
+| 3. Object Storage OVHcloud | À éviter comme copie unique : même fournisseur que le serveur |
 
 ## 7. Sécurité (vue d'ensemble, détaillée en phase 2)
 
@@ -285,11 +293,12 @@ infrastructure/
 
 | Poste | Estimation | Remarque |
 |---|---|---|
-| VPS principal (2–4 vCPU, 4–8 Go, Côte d'Ivoire) | ≈ 15 000 à 40 000 FCFA | Selon devis des hébergeurs (voir comparaison T27) |
-| Stockage des sauvegardes (option 1 : petit VPS local) | ≈ 4 000 à 15 000 FCFA | Option 2 : gratuit au début, mais transfert à autoriser |
+| VPS principal OVHcloud **VPS-2** (4 vCores, 8 Go, 75 Go NVMe) | ≈ 4 730 FCFA HT (7,21 € HT) | Recommandé : marge pour Dokploy, l'API, PostgreSQL et la croissance |
+| *ou* OVHcloud **VPS-1** (2 vCores, 4 Go, 40 Go NVMe) | ≈ 2 500 FCFA HT (3,81 € HT) | Suffit au départ ; idéal comme **VPS de test** pour la phase 2 |
+| Stockage des sauvegardes (option 1) | 0 à ≈ 1 000 FCFA | Quelques Go la première année |
 | Nom de domaine | quelques milliers de FCFA par an | Selon l'extension (.ci, .com) |
 | DNS, Dokploy, GitHub Actions, GHCR, surveillance externe | 0 FCFA | Offres gratuites suffisantes au départ |
-| **Total** | **≈ 20 000 à 55 000 FCFA / mois** | À confirmer avec les devis |
+| **Total** | **≈ 5 000 à 7 500 FCFA HT / mois** (production + VPS de test) | Prix OVHcloud affichés en décembre 2026, 1 € = 655,957 FCFA |
 
 ---
 
@@ -312,5 +321,5 @@ infrastructure/
 3. **Stockage des sauvegardes** : option 1 (second hébergeur ivoirien), 2 (international + autorisation ARTCI) ou 3.
 4. **Supervision légère au départ**, Prometheus/Grafana/Loki avec un VPS de supervision plus tard.
 5. **RPO 1 h / RTO 4 h**.
-6. Pour avancer en phase 2 sans attendre le VPS de production : un **VPS de test** à bas prix
-   (ou une machine virtuelle locale Ubuntu 24.04) pour écrire et valider les rôles Ansible.
+6. ~~Hébergeur~~ : **OVHcloud** (décidé). Commander un **VPS-1 de test** (Ubuntu 24.04) pour la
+   phase 2 ; le VPS de production (VPS-2) se commande quand la phase 4 est prête.
