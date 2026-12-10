@@ -20,7 +20,7 @@ export default function Welcome() {
       <Card style={{ gap: 20, padding: 20, paddingTop: 24, borderRadius: 28, marginTop: spacing.lg }}>
         <Row style={{ gap: 12 }}>
           <View style={{ width: 48, height: 48, borderRadius: 14, backgroundColor: '#FFFFFF', overflow: 'hidden' }}>
-            <Image source={require('../../assets/logo.png')} style={{ width: 48, height: 48 }} accessibilityLabel="Logo GestStock" />
+            <Image source={require('../../assets/logo-tile.png')} style={{ width: 48, height: 48 }} accessibilityLabel="Logo GestStock" />
           </View>
           <Text style={{ fontFamily: fonts.displayBold, fontSize: 20, color: colors.text }}>GestStock</Text>
         </Row>

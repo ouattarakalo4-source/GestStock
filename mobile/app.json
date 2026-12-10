@@ -5,7 +5,7 @@
     "version": "0.1.0",
     "scheme": "geststock",
     "orientation": "portrait",
-    "icon": "./assets/logo.png",
+    "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
     "backgroundColor": "#101A30",
     "ios": {
@@ -18,8 +18,9 @@
     "android": {
       "package": "ci.geststock.app",
       "adaptiveIcon": {
-        "backgroundColor": "#FFFFFF",
-        "foregroundImage": "./assets/logo.png"
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "monochromeImage": "./assets/adaptive-icon-monochrome.png",
+        "backgroundColor": "#FFFFFF"
       },
       "permissions": [
         "android.permission.CAMERA",
@@ -41,9 +42,10 @@
       [
         "expo-splash-screen",
         {
-          "image": "./assets/logo.png",
-          "imageWidth": 220,
-          "backgroundColor": "#FFFFFF"
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 200,
+          "resizeMode": "contain",
+          "backgroundColor": "#101A30"
         }
       ]
     ],
@@ -56,6 +58,9 @@
         "projectId": "deb4c30d-5011-42cf-af44-72b5e03cc334"
       }
     },
-    "owner": "kalo19s-team"
+    "owner": "kalo19s-team",
+    "web": {
+      "favicon": "./assets/favicon.png"
+    }
   }
 }

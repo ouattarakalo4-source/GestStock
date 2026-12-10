@@ -16,7 +16,7 @@ export function AuthHeader({ title, subtitle }: { title: string; subtitle: strin
         </View>
       ) : (
         <View style={{ width: 56, height: 56, borderRadius: 16, backgroundColor: '#FFFFFF', overflow: 'hidden', alignItems: 'center', justifyContent: 'center' }}>
-          <Image source={require('../../assets/logo.png')} style={{ width: 56, height: 56 }} accessibilityLabel="Logo GestStock" />
+          <Image source={require('../../assets/logo-tile.png')} style={{ width: 56, height: 56 }} accessibilityLabel="Logo GestStock" />
         </View>
       )}
       <T variant="h1" style={{ fontSize: 28, lineHeight: 34 }} >
