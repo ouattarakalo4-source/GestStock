@@ -339,10 +339,10 @@ infrastructure/
 | VPS principal OVHcloud **VPS-2** (4 vCores, 8 Go, 75 Go NVMe) | ≈ 4 730 FCFA HT (7,21 € HT) | Recommandé : marge pour Dokploy, l'API, PostgreSQL et la croissance |
 | *ou* OVHcloud **VPS-1** (2 vCores, 4 Go, 40 Go NVMe) | ≈ 2 500 FCFA HT (3,81 € HT) | Suffit au départ ; idéal comme **VPS de test** pour la phase 2 |
 | Stockage des sauvegardes (option 1) | 0 à ≈ 1 000 FCFA | Quelques Go la première année |
-| Nom de domaine | quelques milliers de FCFA par an | Selon l'extension (.ci, .com) |
+| Nom de domaine **.com** (bureau d'enregistrement séparé, ex. Porkbun) | ≈ 11 $ par an (≈ 550 FCFA / mois) | DNS confié à Cloudflare ; le prix du .com augmente d'environ 7 % par an jusqu'en 2030 |
 | Cloudflare (DNS, proxy, WAF, Access) | 0 FCFA | Offre gratuite |
 | Dokploy, GitHub Actions, GHCR, surveillance externe | 0 FCFA | Offres gratuites suffisantes au départ |
-| **Total** | **≈ 5 000 à 7 500 FCFA HT / mois** (production + VPS de test) | Prix OVHcloud affichés en décembre 2026, 1 € = 655,957 FCFA |
+| **Total** | **≈ 5 300 FCFA HT / mois** en production (≈ 7 800 avec le VPS de test) | Prix affichés en décembre 2026, 1 € = 655,957 FCFA ; TVA selon le pays du compte OVHcloud |
 
 ---
 
@@ -363,8 +363,10 @@ infrastructure/
 Déjà prises :
 - **Hébergeur : OVHcloud** (VPS, France). Un **VPS-1 de test** (Ubuntu 24.04) pour la phase 2 ;
   le VPS de production (VPS-2) se commande quand la phase 4 est prête.
-- **Réseau : Cloudflare** pour le DNS, le proxy de l'API et l'accès à Dokploy. Il faut un **nom de
-  domaine** ajouté à Cloudflare.
+- **Réseau : Cloudflare** pour le DNS, le proxy de l'API et l'accès à Dokploy.
+- **Domaine : un .com**, acheté chez un bureau d'enregistrement **séparé** de Cloudflare et
+  d'OVHcloud (ex. Porkbun), avec ses serveurs de noms pointés vers Cloudflare : un problème sur un
+  compte ne fait pas perdre le domaine.
 
 À valider avant la phase 2 :
 1. **Dokploy** comme plateforme de déploiement (au lieu de Traefik et Compose configurés à la main) — avec Ansible pour le serveur et un test de restauration indépendant.
