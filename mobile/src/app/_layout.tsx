@@ -81,6 +81,8 @@ export default function RootLayout() {
               headerTintColor: colors.text,
               headerTitleStyle: { fontFamily: fonts.display, fontSize: 20 },
               headerShadowVisible: false,
+              // Bouton retour sans texte : évite « (tabs) » affiché à côté de la flèche sur iPhone.
+              headerBackButtonDisplayMode: 'minimal',
               contentStyle: { backgroundColor: colors.background },
             }}
           >
