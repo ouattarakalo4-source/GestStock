@@ -81,7 +81,7 @@ async function parse<T>(res: Response): Promise<T> {
   try {
     const body = await res.json();
     if (typeof body.detail === 'string') message = body.detail;
-    else if (Array.isArray(body.detail) && body.detail[0]?.msg) message = body.detail[0].msg;
+    else if (Array.isArray(body.detail) && body.detail[0]?.msg) message = String(body.detail[0].msg).replace(/^Value error, /, '');
   } catch {
     /* corps non JSON */
   }

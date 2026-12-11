@@ -57,7 +57,7 @@ pip install -r requirements-dev.txt
 cp .env.example .env          # adapter DATABASE_URL et JWT_SECRET
 alembic upgrade head
 uvicorn app.main:app --reload --host 0.0.0.0
-pytest                        # 64 tests
+pytest                        # 65 tests
 ```
 
 ### Mot de passe oublié (code par SMS ou e-mail)

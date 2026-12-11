@@ -146,3 +146,16 @@ def test_cloudflare_client_ip_header(client, monkeypatch):
     other = client.post("/api/v1/auth/login", json={"identifier": EMAIL, "password": GOOD},
                         headers={"CF-Connecting-IP": "102.64.1.2"})
     assert other.status_code == 200
+
+
+def test_password_longer_than_bcrypt_limit_is_refused_cleanly(client):
+    """bcrypt ne prend que 72 octets : au-delà, refus clair (422) et non erreur 500."""
+    base = {"display_name": "Awa", "organization_name": "Boutique Awa", "accept_policy_version": None}
+    r = client.post("/api/v1/auth/register", json={**base, "email": "long@example.ci", "password": "a" * 73})
+    assert r.status_code == 422 and r.json()["detail"][0]["msg"].endswith("72 caractères maximum (moins avec des lettres accentuées)")
+    # 40 lettres accentuées = 80 octets : refusé aussi, avec un message lisible
+    r = client.post("/api/v1/auth/register", json={**base, "email": "accent@example.ci", "password": "é" * 40})
+    assert r.status_code == 422 and "72 caractères maximum" in r.text
+    r = client.post("/api/v1/auth/register", json={**base, "email": "ok@example.ci", "password": "é" * 36})
+    assert r.status_code in (200, 201)
+    assert client.post("/api/v1/auth/login", json={"identifier": "ok@example.ci", "password": "é" * 36}).status_code == 200

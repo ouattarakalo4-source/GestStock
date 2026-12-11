@@ -1,11 +1,25 @@
 import re
 import uuid
 from datetime import datetime
-from typing import Any, Literal
+from typing import Annotated, Any, Literal
 
-from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator, model_validator
+from pydantic import AfterValidator, BaseModel, ConfigDict, EmailStr, Field, field_validator, model_validator
 
 from app.models import MovementType, PaymentMethod, PaymentStatus, Role, SaleStatus
+
+
+# bcrypt n'utilise que les 72 premiers octets d'un mot de passe (et la bibliothèque refuse au-delà) :
+# la limite est vérifiée en octets UTF-8, car une lettre accentuée en occupe deux.
+PASSWORD_MAX_BYTES = 72
+
+
+def _password_fits_bcrypt(value: str) -> str:
+    if len(value.encode("utf-8")) > PASSWORD_MAX_BYTES:
+        raise ValueError("Mot de passe trop long : 72 caractères maximum (moins avec des lettres accentuées)")
+    return value
+
+
+NewPassword = Annotated[str, Field(min_length=8), AfterValidator(_password_fits_bcrypt)]
 
 
 class ORM(BaseModel):
@@ -21,7 +35,7 @@ class RegisterIn(BaseModel):
     display_name: str = Field(min_length=2, max_length=100)
     email: EmailStr | None = None
     phone: str | None = Field(default=None, min_length=8, max_length=30)
-    password: str = Field(min_length=8, max_length=128)
+    password: NewPassword
     organization_name: str = Field(min_length=2, max_length=150)
     store_name: str = Field(default="Ma boutique principale", min_length=2, max_length=150)
     store_activity: str | None = Field(default=None, max_length=100)
@@ -60,7 +74,7 @@ class VerifyCodeOut(BaseModel):
 
 class ResetPasswordIn(BaseModel):
     reset_token: str = Field(min_length=20, max_length=200)
-    new_password: str = Field(min_length=8, max_length=128)
+    new_password: NewPassword
 
 
 class RefreshIn(BaseModel):
@@ -147,7 +161,7 @@ class ContactConfirmIn(BaseModel):
 
 class PasswordChangeIn(BaseModel):
     current_password: str
-    new_password: str = Field(min_length=8, max_length=128)
+    new_password: NewPassword
 
 
 class AccountDeleteIn(BaseModel):
@@ -202,7 +216,7 @@ class MemberCreate(BaseModel):
     display_name: str = Field(min_length=2, max_length=100)
     email: EmailStr | None = None
     phone: str | None = Field(default=None, min_length=8, max_length=30)
-    password: str = Field(min_length=8, max_length=128)
+    password: NewPassword
     role: Literal[Role.MANAGER, Role.CASHIER]
 
     @model_validator(mode="after")
