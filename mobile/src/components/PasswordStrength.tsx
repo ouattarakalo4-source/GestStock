@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import * as Crypto from 'expo-crypto';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { AccessibilityInfo, Animated, Pressable, Text, View } from 'react-native';
+import { AccessibilityInfo, Animated, Easing, Pressable, Text, View } from 'react-native';
 
 import { Field, IconButton, Row, T } from '@/components/ui';
 import {
@@ -24,7 +24,10 @@ const LEVEL_HINTS = [
   'Long, unique et très imprévisible.',
 ];
 
-/** Jauge animée : barre de progression, niveau écrit en couleur, phrase d'explication. */
+/**
+ * Jauge : barre de progression et niveau sur une ligne (point de couleur + mot, jamais la couleur
+ * seule), puis une phrase d'explication. Animation courte, coupée si « Réduire les animations ».
+ */
 export function StrengthMeter({ evaluation }: { evaluation: PasswordEvaluation }) {
   const { score, level } = evaluation;
   const progress = useRef(new Animated.Value(0)).current;
@@ -35,57 +38,54 @@ export function StrengthMeter({ evaluation }: { evaluation: PasswordEvaluation }
   const target = score < 0 ? 0 : (score + 1) / 5;
   useEffect(() => {
     if (reduceMotion) progress.setValue(target);
-    else Animated.timing(progress, { toValue: target, duration: 220, useNativeDriver: false }).start();
+    else Animated.timing(progress, { toValue: target, duration: 260, easing: Easing.out(Easing.exp), useNativeDriver: false }).start();
   }, [target, reduceMotion, progress]);
 
   const color = score < 0 ? colors.borderStrong : LEVEL_COLORS[score];
   return (
     <View style={{ gap: 6 }}>
-      <Row style={{ justifyContent: 'space-between' }}>
-        <T variant="small" muted>
-          Sécurité du mot de passe
-        </T>
-        {score >= 0 && (
-          <Row style={{ gap: 4 }}>
-            {score === 4 && <Ionicons name="shield-checkmark" size={14} color={color} />}
-            <Text accessibilityLiveRegion="polite" style={[font.label, { color, fontSize: 13 }]}>
-              {level}
-            </Text>
-          </Row>
-        )}
+      <Row style={{ gap: spacing.md }}>
+        <View
+          accessibilityRole="progressbar"
+          accessibilityLabel="Sécurité du mot de passe"
+          accessibilityValue={{ min: 0, max: 5, now: score < 0 ? 0 : score + 1, text: level || 'Aucun mot de passe saisi' }}
+          style={{ flex: 1, height: 6, borderRadius: radius.pill, backgroundColor: colors.sunk, overflow: 'hidden' }}
+        >
+          <Animated.View
+            style={{
+              height: '100%',
+              borderRadius: radius.pill,
+              backgroundColor: color,
+              width: progress.interpolate({ inputRange: [0, 1], outputRange: ['0%', '100%'] }),
+            }}
+          />
+        </View>
+        <Row style={{ gap: 6, minWidth: 84, justifyContent: 'flex-end' }}>
+          {score === 4 ? (
+            <Ionicons name="shield-checkmark" size={14} color={color} />
+          ) : score >= 0 ? (
+            <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: color }} />
+          ) : null}
+          <Text accessibilityLiveRegion="polite" style={[font.label, { color }]}>
+            {level}
+          </Text>
+        </Row>
       </Row>
-      <View
-        accessibilityRole="progressbar"
-        accessibilityLabel="Sécurité du mot de passe"
-        accessibilityValue={{ min: 0, max: 5, now: score < 0 ? 0 : score + 1, text: level || 'Aucun mot de passe' }}
-        style={{ height: 8, borderRadius: radius.pill, backgroundColor: colors.sunk, overflow: 'hidden' }}
-      >
-        <Animated.View
-          style={{
-            height: '100%',
-            borderRadius: radius.pill,
-            backgroundColor: color,
-            width: progress.interpolate({ inputRange: [0, 1], outputRange: ['0%', '100%'] }),
-          }}
-        />
-      </View>
-      {score >= 0 && (
-        <T variant="small" muted>
-          {LEVEL_HINTS[score]}
-        </T>
-      )}
+      <T variant="small" muted>
+        {score < 0 ? `${MIN_LENGTH} caractères minimum. Une phrase de plusieurs mots fonctionne très bien.` : LEVEL_HINTS[score]}
+      </T>
     </View>
   );
 }
 
 const CRITERIA: { key: keyof PasswordChecks; label: string; spoken: string; optionalWhenLong?: boolean }[] = [
-  { key: 'length', label: `${MIN_LENGTH} caractères minimum`, spoken: `Au moins ${MIN_LENGTH} caractères` },
-  { key: 'upper', label: 'Une majuscule', spoken: 'Une lettre majuscule', optionalWhenLong: true },
-  { key: 'lower', label: 'Une minuscule', spoken: 'Une lettre minuscule', optionalWhenLong: true },
-  { key: 'digit', label: 'Un chiffre', spoken: 'Un chiffre', optionalWhenLong: true },
-  { key: 'special', label: 'Un caractère spécial', spoken: 'Un caractère spécial', optionalWhenLong: true },
+  { key: 'length', label: `${MIN_LENGTH} caractères min.`, spoken: `Au moins ${MIN_LENGTH} caractères` },
+  { key: 'upper', label: 'Majuscule', spoken: 'Une lettre majuscule', optionalWhenLong: true },
+  { key: 'lower', label: 'Minuscule', spoken: 'Une lettre minuscule', optionalWhenLong: true },
+  { key: 'digit', label: 'Chiffre', spoken: 'Un chiffre', optionalWhenLong: true },
+  { key: 'special', label: 'Caractère spécial', spoken: 'Un caractère spécial', optionalWhenLong: true },
   { key: 'notCommon', label: 'Pas un mot courant', spoken: 'Aucun mot de passe courant détecté' },
-  { key: 'notPersonal', label: 'Aucune info personnelle', spoken: 'Aucune information personnelle' },
+  { key: 'notPersonal', label: 'Rien de personnel', spoken: 'Aucune information personnelle' },
 ];
 
 /** Liste des critères, mise à jour à chaque frappe : coche verte si respecté, cercle neutre sinon. */
@@ -118,9 +118,11 @@ export function PasswordChecklist({ evaluation }: { evaluation: PasswordEvaluati
           );
         })}
       </View>
-      <T variant="small" muted>
-        À partir de {PASSPHRASE_LENGTH} caractères, une phrase de plusieurs mots suffit : majuscules, chiffres et symboles deviennent facultatifs.
-      </T>
+      {!empty && !(evaluation.checks.upper && evaluation.checks.lower && evaluation.checks.digit && evaluation.checks.special) && (
+        <T variant="small" muted>
+          À partir de {PASSPHRASE_LENGTH} caractères, une phrase de plusieurs mots suffit : majuscules, chiffres et symboles deviennent facultatifs.
+        </T>
+      )}
     </View>
   );
 }
@@ -211,10 +213,10 @@ export function NewPasswordFields({
           accessibilityLabel="Générer un mot de passe sûr"
           onPress={generate}
           hitSlop={8}
-          style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', minHeight: 36, opacity: pressed ? 0.6 : 1 })}
+          style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', minHeight: 44, opacity: pressed ? 0.6 : 1 })}
         >
           <Ionicons name="sparkles-outline" size={16} color={colors.primaryText} />
-          <Text style={[font.label, { color: colors.primaryText, fontSize: 14 }]}>Générer un mot de passe sûr</Text>
+          <Text style={[font.label, { color: colors.primaryText }]}>Générer un mot de passe sûr</Text>
         </Pressable>
         {generated && (
           <Row style={{ gap: 8, alignItems: 'flex-start' }}>
@@ -226,8 +228,10 @@ export function NewPasswordFields({
         )}
       </View>
 
-      <View style={{ gap: spacing.sm, padding: spacing.md, borderRadius: radius.md, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border }}>
+      {/* Jauge, critères puis conseils : groupés sous le champ, sans carte (la feuille du bas en est déjà une). */}
+      <View style={{ gap: spacing.md }}>
         <StrengthMeter evaluation={evaluation} />
+        <PasswordChecklist evaluation={evaluation} />
         {suggestions.length > 0 && (
           <View style={{ gap: 4 }}>
             {suggestions.map((s) => (
@@ -240,8 +244,6 @@ export function NewPasswordFields({
             ))}
           </View>
         )}
-        <View style={{ height: 1, backgroundColor: colors.border, marginVertical: 2 }} />
-        <PasswordChecklist evaluation={evaluation} />
       </View>
 
       {withConfirm && (
