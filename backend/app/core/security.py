@@ -1,21 +1,63 @@
 import uuid
 from datetime import datetime, timedelta, timezone
 
+from functools import lru_cache
+
 import bcrypt
 import jwt
+from argon2 import PasswordHasher, Type
+from argon2.exceptions import InvalidHashError, VerificationError, VerifyMismatchError
 
 from app.core.config import get_settings
 
+# --------------------------------------------------------------------------- #
+# Mots de passe : Argon2id (recommandation OWASP), bcrypt lu pour les anciens comptes
+# --------------------------------------------------------------------------- #
+# Les empreintes Argon2id portent leurs propres paramètres ($argon2id$v=19$m=…,t=…,p=…) :
+# augmenter les réglages plus tard ne casse rien, les comptes sont recalculés à la connexion.
+# Les empreintes bcrypt ($2b$…) des comptes créés avant le 11/12/2026 restent vérifiables et
+# sont remplacées par une empreinte Argon2id à la première connexion réussie.
+
+
+@lru_cache
+def _hasher() -> PasswordHasher:
+    s = get_settings()
+    return PasswordHasher(
+        time_cost=s.argon2_time_cost,
+        memory_cost=s.argon2_memory_kib,
+        parallelism=s.argon2_parallelism,
+        hash_len=32,
+        salt_len=16,
+        type=Type.ID,
+    )
+
 
 def hash_password(password: str) -> str:
-    return bcrypt.hashpw(password.encode("utf-8"), bcrypt.gensalt()).decode("utf-8")
+    return _hasher().hash(password)
 
 
 def verify_password(password: str, password_hash: str) -> bool:
+    if password_hash.startswith("$argon2"):
+        try:
+            return _hasher().verify(password_hash, password)
+        except (VerifyMismatchError, VerificationError, InvalidHashError):
+            return False
+    if password_hash.startswith("$2"):  # ancien compte (bcrypt)
+        try:
+            return bcrypt.checkpw(password.encode("utf-8"), password_hash.encode("utf-8"))
+        except ValueError:  # plus de 72 octets : impossible pour un mot de passe bcrypt
+            return False
+    return False
+
+
+def password_needs_rehash(password_hash: str) -> bool:
+    """Vrai pour une empreinte bcrypt ou Argon2id aux réglages plus faibles qu'aujourd'hui."""
+    if not password_hash.startswith("$argon2id$"):
+        return True
     try:
-        return bcrypt.checkpw(password.encode("utf-8"), password_hash.encode("utf-8"))
-    except ValueError:
-        return False
+        return _hasher().check_needs_rehash(password_hash)
+    except InvalidHashError:
+        return True
 
 
 def _create_token(user_id: uuid.UUID, token_type: str, expires: timedelta, version: int = 0) -> str:

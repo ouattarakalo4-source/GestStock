@@ -7,6 +7,7 @@ pydantic-settings==2.16.4
 email-validator>=2.2
 psycopg2-binary>=2.9.10
 PyJWT==2.15.0
-bcrypt==5.1.0
+argon2-cffi==25.1.0
+bcrypt==5.1.0  # lecture des anciennes empreintes uniquement (migration vers Argon2id à la connexion)
 fpdf2==2.9.0
 openpyxl==3.1.5

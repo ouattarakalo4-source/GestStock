@@ -7,6 +7,7 @@ from app.core.security import (
     create_refresh_token,
     decode_token_version,
     hash_password,
+    password_needs_rehash,
     verify_password,
 )
 from app.models import Organization, Role, Store, StoreMembership, User
@@ -114,6 +115,10 @@ def login(data: LoginIn, request: Request, db: DbSession) -> TokenOut:
         login_guard.record(db, ident_hash, ip, success=False)
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Identifiants incorrects")
     login_guard.record(db, ident_hash, ip, success=True)
+    if password_needs_rehash(user.password_hash):
+        # Ancien compte bcrypt (ou réglages Argon2id relevés) : nouvelle empreinte, même mot de passe.
+        user.password_hash = hash_password(data.password)
+        db.commit()
     if not user.is_active:
         # Révélé seulement avec le bon mot de passe : la personne sait à qui s'adresser.
         raise HTTPException(status.HTTP_403_FORBIDDEN, "Ce compte a été désactivé. Contactez le propriétaire de la boutique.")

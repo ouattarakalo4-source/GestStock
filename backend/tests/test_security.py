@@ -148,14 +148,63 @@ def test_cloudflare_client_ip_header(client, monkeypatch):
     assert other.status_code == 200
 
 
-def test_password_longer_than_bcrypt_limit_is_refused_cleanly(client):
-    """bcrypt ne prend que 72 octets : au-delà, refus clair (422) et non erreur 500."""
-    base = {"display_name": "Awa", "organization_name": "Boutique Awa", "accept_policy_version": None}
-    r = client.post("/api/v1/auth/register", json={**base, "email": "long@example.ci", "password": "a" * 73})
-    assert r.status_code == 422 and r.json()["detail"][0]["msg"].endswith("72 caractères maximum (moins avec des lettres accentuées)")
-    # 40 lettres accentuées = 80 octets : refusé aussi, avec un message lisible
-    r = client.post("/api/v1/auth/register", json={**base, "email": "accent@example.ci", "password": "é" * 40})
-    assert r.status_code == 422 and "72 caractères maximum" in r.text
-    r = client.post("/api/v1/auth/register", json={**base, "email": "ok@example.ci", "password": "é" * 36})
+
+def test_new_passwords_use_argon2id_and_accept_long_accented_passwords(client):
+    from app.core.database import SessionLocal
+    from app.models import User
+
+    base = {"display_name": "Awa", "organization_name": "Boutique Awa"}
+    long_pw = "é" * 120  # 240 octets : impossible avec bcrypt, accepté avec Argon2id
+    r = client.post("/api/v1/auth/register", json={**base, "email": "argon@example.ci", "password": long_pw})
     assert r.status_code in (200, 201)
-    assert client.post("/api/v1/auth/login", json={"identifier": "ok@example.ci", "password": "é" * 36}).status_code == 200
+    with SessionLocal() as db:
+        assert db.scalar(select(User).where(User.email == "argon@example.ci")).password_hash.startswith("$argon2id$v=19$m=19456,t=2,p=1$")
+    assert client.post("/api/v1/auth/login", json={"identifier": "argon@example.ci", "password": long_pw}).status_code == 200
+    assert client.post("/api/v1/auth/login", json={"identifier": "argon@example.ci", "password": long_pw[:-1]}).status_code == 401
+    r = client.post("/api/v1/auth/register", json={**base, "email": "trop@example.ci", "password": "a" * 129})
+    assert r.status_code == 422 and r.json()["detail"][0]["msg"].endswith("128 caractères maximum")
+    r = client.post("/api/v1/auth/register", json={**base, "email": "court@example.ci", "password": "a" * 7})
+    assert r.status_code == 422 and r.json()["detail"][0]["msg"].endswith("8 caractères minimum")
+
+
+def test_legacy_bcrypt_account_is_upgraded_to_argon2id_at_login(client):
+    import bcrypt as _bcrypt
+
+    from app.core.database import SessionLocal
+    from app.models import User
+
+    client.post("/api/v1/auth/register", json={"display_name": "Ancien", "organization_name": "Boutique Ancienne",
+                                               "email": "ancien@example.ci", "password": "ancien-mot-de-passe"})
+    legacy = _bcrypt.hashpw(b"ancien-mot-de-passe", _bcrypt.gensalt(rounds=4)).decode()
+    with SessionLocal() as db:
+        db.scalar(select(User).where(User.email == "ancien@example.ci")).password_hash = legacy
+        db.commit()
+    # Mauvais mot de passe : refusé, empreinte bcrypt inchangée
+    assert client.post("/api/v1/auth/login", json={"identifier": "ancien@example.ci", "password": "faux-mot-de-passe"}).status_code == 401
+    with SessionLocal() as db:
+        assert db.scalar(select(User).where(User.email == "ancien@example.ci")).password_hash == legacy
+    # Bon mot de passe : connecté, et l'empreinte devient Argon2id
+    assert client.post("/api/v1/auth/login", json={"identifier": "ancien@example.ci", "password": "ancien-mot-de-passe"}).status_code == 200
+    with SessionLocal() as db:
+        upgraded = db.scalar(select(User).where(User.email == "ancien@example.ci")).password_hash
+    assert upgraded.startswith("$argon2id$")
+    assert client.post("/api/v1/auth/login", json={"identifier": "ancien@example.ci", "password": "ancien-mot-de-passe"}).status_code == 200
+
+
+def test_raising_argon2_settings_rehashes_at_next_login(client, monkeypatch):
+    from app.core import security
+    from app.core.config import get_settings
+    from app.core.database import SessionLocal
+    from app.models import User
+
+    client.post("/api/v1/auth/register", json={"display_name": "Awa", "organization_name": "Boutique Awa",
+                                               "email": "reglage@example.ci", "password": "mot-de-passe-1"})
+    monkeypatch.setattr(get_settings(), "argon2_time_cost", 3)
+    security._hasher.cache_clear()
+    try:
+        assert client.post("/api/v1/auth/login", json={"identifier": "reglage@example.ci", "password": "mot-de-passe-1"}).status_code == 200
+        with SessionLocal() as db:
+            assert ",t=3," in db.scalar(select(User).where(User.email == "reglage@example.ci")).password_hash
+    finally:
+        monkeypatch.undo()
+        security._hasher.cache_clear()

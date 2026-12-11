@@ -8,18 +8,20 @@ from pydantic import AfterValidator, BaseModel, ConfigDict, EmailStr, Field, fie
 from app.models import MovementType, PaymentMethod, PaymentStatus, Role, SaleStatus
 
 
-# bcrypt n'utilise que les 72 premiers octets d'un mot de passe (et la bibliothèque refuse au-delà) :
-# la limite est vérifiée en octets UTF-8, car une lettre accentuée en occupe deux.
-PASSWORD_MAX_BYTES = 72
+# Argon2id n'a pas la limite de 72 octets de bcrypt : 128 caractères, contre les envois abusifs.
+PASSWORD_MIN_LENGTH = 8
+PASSWORD_MAX_LENGTH = 128
 
 
-def _password_fits_bcrypt(value: str) -> str:
-    if len(value.encode("utf-8")) > PASSWORD_MAX_BYTES:
-        raise ValueError("Mot de passe trop long : 72 caractères maximum (moins avec des lettres accentuées)")
+def _password_length(value: str) -> str:
+    if len(value) < PASSWORD_MIN_LENGTH:
+        raise ValueError(f"Mot de passe trop court : {PASSWORD_MIN_LENGTH} caractères minimum")
+    if len(value) > PASSWORD_MAX_LENGTH:
+        raise ValueError(f"Mot de passe trop long : {PASSWORD_MAX_LENGTH} caractères maximum")
     return value
 
 
-NewPassword = Annotated[str, Field(min_length=8), AfterValidator(_password_fits_bcrypt)]
+NewPassword = Annotated[str, AfterValidator(_password_length)]
 
 
 class ORM(BaseModel):

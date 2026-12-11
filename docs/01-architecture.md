@@ -38,7 +38,7 @@ flowchart LR
 | API | FastAPI, Pydantic | Validation, permissions, logique métier |
 | ORM / migrations | SQLAlchemy 2, Alembic | Modèle de données, évolutions de schéma |
 | Base serveur | PostgreSQL 16 | Données centralisées et historiques |
-| Authentification | JWT (accès 30 min, rafraîchissement 30 j), bcrypt | Sessions mobiles |
+| Authentification | JWT (accès 30 min, rafraîchissement 30 j), Argon2id | Sessions mobiles |
 | Déploiement | Docker Compose, Expo EAS | Serveur et builds mobiles |
 
 ## 1.2 Principe offline-first
@@ -89,7 +89,11 @@ Source unique : `backend/app/core/deps.py` (`PERMISSIONS`), renvoyée au mobile 
 
 ## 1.6 Sécurité et conformité
 
-- Mots de passe hachés (bcrypt), jetons signés (HS256, secret dans `JWT_SECRET`).
+- Mots de passe hachés avec **Argon2id** (recommandation OWASP : 19 Mio, 2 passes, 1 fil ; réglable par
+  `ARGON2_MEMORY_KIB`, `ARGON2_TIME_COST`, `ARGON2_PARALLELISM`), 8 à 128 caractères. Les empreintes
+  bcrypt des comptes créés avant le 11/12/2026 restent vérifiées et sont remplacées par une empreinte
+  Argon2id à la première connexion réussie ; relever les réglages recalcule de même chaque compte à sa
+  connexion suivante. Jetons signés (HS256, secret dans `JWT_SECRET`).
 - Jetons stockés dans SecureStore, jamais dans SQLite.
 - HTTPS obligatoire en production (terminaison TLS au reverse proxy).
 - Isolation stricte par boutique, validation Pydantic de toutes les entrées.

@@ -41,6 +41,13 @@ class Settings(BaseSettings):
     # À n'activer que si le serveur n'accepte QUE le trafic venant de Cloudflare (pare-feu).
     client_ip_header: str = ""
 
+    # Hachage des mots de passe : Argon2id, minimum OWASP (19 Mio, 2 passes, 1 fil).
+    # À augmenter si le serveur le permet (viser 250 à 500 ms par connexion) ; les comptes existants
+    # sont recalculés automatiquement à leur connexion suivante.
+    argon2_memory_kib: int = 19456
+    argon2_time_cost: int = 2
+    argon2_parallelism: int = 1
+
     # Statistiques anonymes de la plateforme (ventes de toutes les boutiques, sans détail par boutique)
     platform_stats_token: str = ""  # secret pour GET /platform/stats ; vide = route désactivée (404)
     platform_stats_min_stores: int = 3  # en dessous de N boutiques actives, les montants ne sont pas affichés

@@ -11,7 +11,7 @@ personnelles sont celles des **propriétaires et de leurs employés**.
 | Donnée | Où | Personnelle | Conservation |
 |---|---|---|---|
 | Nom, téléphone, e-mail | `users` | Oui | Tant que le compte existe |
-| Mot de passe | `users.password_hash` (bcrypt) | Secret | Tant que le compte existe |
+| Mot de passe | `users.password_hash` (Argon2id ; anciens comptes bcrypt convertis à la connexion) | Secret | Tant que le compte existe |
 | Nom et adresse de la boutique | `organizations`, `stores` | Parfois (commerçant individuel) | Tant que l'organisation existe |
 | Journal des actions (annulations, rôles, connexions…) | `audit_logs` | Lié à un compte | `AUDIT_RETENTION_DAYS` (365 j) |
 | Tentatives de connexion | `login_attempts` (identifiant en empreinte HMAC, IP) | Oui (IP) | `LOGIN_ATTEMPTS_RETENTION_HOURS` (24 h) |
