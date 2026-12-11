@@ -83,7 +83,7 @@ class Api:
 
 def register(client: TestClient, email="awa@example.ci", org="Boutique Awa") -> Api:
     r = client.post("/api/v1/auth/register", json={
-        "display_name": "Awa", "email": email, "password": "motdepasse123", "organization_name": org,
+        "display_name": "Awa", "email": email, "password": "Tq8!Lune-Bissap-47", "organization_name": org,
     })
     assert r.status_code == 201, r.text
     return Api(client, r.json()["access_token"])

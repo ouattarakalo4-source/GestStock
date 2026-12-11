@@ -94,8 +94,8 @@ def test_month_report_and_permissions(client):
     assert r["previous_sales_count"] == 1 and r["evolution_count_pct"] == 0.0
     # Caissier : pas de rapports ni de journal
     client.post(f"/api/v1/stores/{api.store_id}/members", headers=api.headers, json={
-        "display_name": "Yao", "phone": "+2250700000031", "password": "caisse12345", "role": "CASHIER"})
-    token = client.post("/api/v1/auth/login", json={"identifier": "+2250700000031", "password": "caisse12345"}).json()["access_token"]
+        "display_name": "Yao", "phone": "+2250700000031", "password": "Rv7#Hc2!pL9$wN4k", "role": "CASHIER"})
+    token = client.post("/api/v1/auth/login", json={"identifier": "+2250700000031", "password": "Rv7#Hc2!pL9$wN4k"}).json()["access_token"]
     h = {"Authorization": f"Bearer {token}"}
     assert client.get(f"/api/v1/stores/{api.store_id}/reports/period", headers=h).status_code == 403
     assert client.get(f"/api/v1/stores/{api.store_id}/audit", headers=h).status_code == 403

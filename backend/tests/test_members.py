@@ -3,14 +3,14 @@
 from conftest import Api, register
 
 
-def _add(client, api: Api, phone="+2250700000011", role="CASHIER", password="caisse12345"):
+def _add(client, api: Api, phone="+2250700000011", role="CASHIER", password="Rv7#Hc2!pL9$wN4k"):
     r = client.post(f"/api/v1/stores/{api.store_id}/members", headers=api.headers, json={
         "display_name": "Awa", "phone": phone, "password": password, "role": role})
     assert r.status_code == 201, r.text
     return r.json()
 
 
-def _login(client, phone, password="caisse12345"):
+def _login(client, phone, password="Rv7#Hc2!pL9$wN4k"):
     return client.post("/api/v1/auth/login", json={"identifier": phone, "password": password})
 
 
@@ -61,7 +61,7 @@ def test_deactivated_member_frees_a_seat(client, api: Api):
     # Offre par défaut : 2 utilisateurs par boutique (propriétaire + 1)
     m = _add(client, api)
     r = client.post(f"/api/v1/stores/{api.store_id}/members", headers=api.headers, json={
-        "display_name": "Koné", "phone": "+2250700000012", "password": "caisse12345", "role": "CASHIER"})
+        "display_name": "Koné", "phone": "+2250700000012", "password": "Rv7#Hc2!pL9$wN4k", "role": "CASHIER"})
     assert r.status_code == 402
     client.patch(f"/api/v1/stores/{api.store_id}/members/{m['user_id']}", headers=api.headers, json={"is_active": False})
     m2 = _add(client, api, phone="+2250700000012")

@@ -1,6 +1,6 @@
 import * as SecureStore from 'expo-secure-store';
 
-import { getApiUrl } from '@/lib/util';
+import { getApiUrl, IS_TEST_BUILD } from '@/lib/util';
 
 // Les jetons ne sont jamais stockés en clair dans SQLite : uniquement dans SecureStore.
 const ACCESS = 'geststock.access_token';
@@ -60,6 +60,11 @@ export function setSessionExpiredHandler(fn: () => void) {
 }
 
 async function rawFetch(path: string, init: RequestInit, timeoutMs = 15000): Promise<Response> {
+  // Version publiée : jamais d'échange en clair (mots de passe, jetons). Le HTTP n'est permis que
+  // dans les versions de test, pour joindre le serveur du PC sur le Wi-Fi.
+  if (!IS_TEST_BUILD && !getApiUrl().startsWith('https://')) {
+    throw new Error('Connexion non sécurisée refusée : l’adresse du serveur doit commencer par https://');
+  }
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {

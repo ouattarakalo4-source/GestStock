@@ -7,11 +7,11 @@ def test_register_login_me(client):
     api = register(client)
     assert api.me["plan"]["code"] == "free"
     assert api.me["stores"][0]["role"] == "OWNER"
-    r = client.post("/api/v1/auth/login", json={"identifier": "AWA@example.ci", "password": "motdepasse123"})
+    r = client.post("/api/v1/auth/login", json={"identifier": "AWA@example.ci", "password": "Tq8!Lune-Bissap-47"})
     assert r.status_code == 200
     r = client.post("/api/v1/auth/login", json={"identifier": "awa@example.ci", "password": "mauvais"})
     assert r.status_code == 401
-    refresh = r = client.post("/api/v1/auth/login", json={"identifier": "awa@example.ci", "password": "motdepasse123"}).json()["refresh_token"]
+    refresh = r = client.post("/api/v1/auth/login", json={"identifier": "awa@example.ci", "password": "Tq8!Lune-Bissap-47"}).json()["refresh_token"]
     assert client.post("/api/v1/auth/refresh", json={"refresh_token": refresh}).status_code == 200
 
 
@@ -137,9 +137,9 @@ def test_duplicate_barcode_rejected(api: Api):
 def test_cashier_permissions(client, api: Api):
     pid = api.create_product()
     r = client.post(f"/api/v1/stores/{api.store_id}/members", headers=api.headers, json={
-        "display_name": "Caissier", "phone": "+2250700000001", "password": "caisse12345", "role": "CASHIER"})
+        "display_name": "Caissier", "phone": "+2250700000001", "password": "Rv7#Hc2!pL9$wN4k", "role": "CASHIER"})
     assert r.status_code == 201
-    tok = client.post("/api/v1/auth/login", json={"identifier": "+225 07 00 00 00 01", "password": "caisse12345"}).json()
+    tok = client.post("/api/v1/auth/login", json={"identifier": "+225 07 00 00 00 01", "password": "Rv7#Hc2!pL9$wN4k"}).json()
     cashier = Api(client, tok["access_token"])
     sale = cashier.sale_op(pid, 1)
     assert cashier.push(sale)[0]["status"] == "APPLIED"

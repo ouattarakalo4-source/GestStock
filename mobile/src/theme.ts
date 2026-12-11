@@ -20,6 +20,7 @@ export const colors = {
   accent: '#203451', // compatibilité : bouton secondaire
   success: '#22C58B',
   warning: '#E5A84B',
+  caution: '#F0884E', // orange : niveau « Faible » de la jauge de mot de passe (7:1 sur le fond)
   danger: '#EF6262',
   dangerText: '#F47C7C', // texte rouge sur fond teinté
   info: '#6CA8FF',

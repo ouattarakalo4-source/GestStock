@@ -1,24 +1,19 @@
 import * as Crypto from 'expo-crypto';
 import { useQueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Share, View } from 'react-native';
 
 import { addMember, ApiError, NetworkError, type Member } from '@/api/client';
+import { NewPasswordFields } from '@/components/PasswordStrength';
 import { RoleChoice } from '@/components/RoleChoice';
-import { Banner, Button, Card, Field, IconButton, Row, Screen, SectionTitle, T, Thumb } from '@/components/ui';
+import { Banner, Button, Card, Field, Row, Screen, SectionTitle, T, Thumb } from '@/components/ui';
+import { evaluatePassword, generatePassword, personalTokens } from '@/lib/passwordStrength';
 import { ROLE_LABEL, type StaffRole } from '@/lib/roles';
 import { useCurrentStore } from '@/store/session';
-import { colors } from '@/theme';
 
-/** Mot de passe provisoire facile à dicter : 4 lettres sans ambiguïté + 4 chiffres. */
-function generatePassword(): string {
-  const letters = 'abcdefghjkmnpqrstuvwxyz';
-  const bytes = Crypto.getRandomBytes(8);
-  const l = Array.from(bytes.slice(0, 4), (b) => letters[b % letters.length]).join('');
-  const d = Array.from(bytes.slice(4), (b) => String(b % 10)).join('');
-  return `${l}${d}`;
-}
+/** Mot de passe provisoire sûr (16 caractères, générateur du système), à transmettre au membre. */
+const newTemporaryPassword = () => generatePassword((n) => Crypto.getRandomBytes(n));
 
 /** Ajout d'un Gérant ou d'un Caissier : en ligne (le serveur vérifie l'offre et l'unicité de l'identifiant). */
 export default function AjoutMembre() {
@@ -26,8 +21,7 @@ export default function AjoutMembre() {
   const qc = useQueryClient();
   const [name, setName] = useState('');
   const [identifier, setIdentifier] = useState('');
-  const [password, setPassword] = useState(generatePassword);
-  const [show, setShow] = useState(true);
+  const [password, setPassword] = useState(newTemporaryPassword);
   const [role, setRole] = useState<StaffRole>('CASHIER');
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -36,7 +30,9 @@ export default function AjoutMembre() {
   const ident = identifier.trim();
   const isEmail = ident.includes('@');
   const identOk = isEmail ? /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(ident) : ident.replace(/\D/g, '').length >= 8;
-  const valid = name.trim().length >= 2 && identOk && password.length >= 8;
+  const personal = useMemo(() => personalTokens(name, identifier, store?.name), [name, identifier, store?.name]);
+  const passwordOk = useMemo(() => evaluatePassword(password, personal).meetsMinimum, [password, personal]);
+  const valid = name.trim().length >= 2 && identOk && passwordOk;
 
   const submit = async () => {
     if (!store) return;
@@ -112,23 +108,10 @@ export default function AjoutMembre() {
         helper="Il servira à se connecter."
         error={ident && !identOk ? (isEmail ? 'E-mail invalide' : 'Numéro trop court') : null}
       />
-      <Field
-        label="Mot de passe provisoire"
-        icon="key-outline"
-        value={password}
-        onChangeText={setPassword}
-        secureTextEntry={!show}
-        autoCapitalize="none"
-        autoCorrect={false}
-        helper="8 caractères minimum. À lui transmettre après la création."
-        error={password && password.length < 8 ? '8 caractères minimum' : null}
-        right={
-          <Row style={{ gap: 0 }}>
-            <IconButton icon="refresh" label="Générer un autre mot de passe" color={colors.textMuted} onPress={() => setPassword(generatePassword())} />
-            <IconButton icon={show ? 'eye-off-outline' : 'eye-outline'} label={show ? 'Masquer' : 'Afficher'} color={colors.textMuted} onPress={() => setShow(!show)} />
-          </Row>
-        }
-      />
+      <NewPasswordFields label="Mot de passe provisoire" password={password} onChangePassword={setPassword} personal={personal} initiallyVisible />
+      <T variant="small" muted>
+        Généré automatiquement. À lui transmettre après la création ; il pourra le changer dans Mon compte.
+      </T>
       <View style={{ gap: 10 }}>
         <SectionTitle>Rôle</SectionTitle>
         <RoleChoice value="CASHIER" current={role} onPress={() => setRole('CASHIER')} />

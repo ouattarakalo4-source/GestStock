@@ -18,6 +18,7 @@ from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
 from app.core.security import hash_password
+from app.services.password_policy import check_new_password_for_user
 from app.models import PasswordReset, User
 from app.services import notify
 from app.services.common import audit
@@ -131,6 +132,9 @@ def reset_password(db: Session, token: str, new_password: str) -> User:
     user = db.get(User, reset.user_id)
     if user is None or not user.is_active:
         raise ResetError("Compte indisponible")
+    problem = check_new_password_for_user(db, user, new_password)
+    if problem:  # le code reste valable : la personne peut choisir un autre mot de passe
+        raise ResetError(problem)
     user.password_hash = hash_password(new_password)
     user.token_version = (user.token_version or 0) + 1
     reset.used_at = _now()

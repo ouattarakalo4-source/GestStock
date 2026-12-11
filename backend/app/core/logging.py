@@ -16,6 +16,7 @@ from contextvars import ContextVar
 from datetime import datetime, timezone
 
 from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
 request_id_var: ContextVar[str] = ContextVar("request_id", default="-")
@@ -60,6 +61,12 @@ def setup_logging(level: str = "INFO", fmt: str = "text") -> None:
 
 
 def install(app: FastAPI) -> None:
+    @app.exception_handler(RequestValidationError)
+    async def validation_error(request: Request, exc: RequestValidationError):
+        # Réponse 422 sans la valeur envoyée (« input ») : un mot de passe refusé n'est jamais renvoyé.
+        details = [{"loc": list(e.get("loc", ())), "msg": e.get("msg", ""), "type": e.get("type", "")} for e in exc.errors()]
+        return JSONResponse({"detail": details}, status_code=422)
+
     @app.middleware("http")
     async def request_log(request: Request, call_next):
         incoming = request.headers.get("x-request-id", "")

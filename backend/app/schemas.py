@@ -6,22 +6,20 @@ from typing import Annotated, Any, Literal
 from pydantic import AfterValidator, BaseModel, ConfigDict, EmailStr, Field, field_validator, model_validator
 
 from app.models import MovementType, PaymentMethod, PaymentStatus, Role, SaleStatus
+from app.services.password_policy import evaluate as evaluate_password
 
 
-# Argon2id n'a pas la limite de 72 octets de bcrypt : 128 caractères, contre les envois abusifs.
-PASSWORD_MIN_LENGTH = 8
-PASSWORD_MAX_LENGTH = 128
-
-
-def _password_length(value: str) -> str:
-    if len(value) < PASSWORD_MIN_LENGTH:
-        raise ValueError(f"Mot de passe trop court : {PASSWORD_MIN_LENGTH} caractères minimum")
-    if len(value) > PASSWORD_MAX_LENGTH:
-        raise ValueError(f"Mot de passe trop long : {PASSWORD_MAX_LENGTH} caractères maximum")
+def _password_policy(value: str) -> str:
+    """Exigences minimales d'un nouveau mot de passe (app.services.password_policy) : longueur,
+    mots de passe courants, imprévisibilité. Les informations personnelles sont vérifiées dans la
+    route, qui connaît le nom, le téléphone et la boutique."""
+    problem = evaluate_password(value).problem
+    if problem:
+        raise ValueError(problem)
     return value
 
 
-NewPassword = Annotated[str, AfterValidator(_password_length)]
+NewPassword = Annotated[str, AfterValidator(_password_policy)]
 
 
 class ORM(BaseModel):

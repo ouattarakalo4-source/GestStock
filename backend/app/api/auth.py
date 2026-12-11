@@ -27,6 +27,7 @@ from app.schemas import (
     TokenOut,
     UserOut,
 )
+from app.services.password_policy import check_new_password
 from app.services import login_guard, password_reset, privacy
 from app.services.common import audit, get_default_plan
 
@@ -68,6 +69,9 @@ def register(data: RegisterIn, db: DbSession) -> TokenOut:
         conditions.append(User.phone == phone)
     if db.scalar(select(User.id).where(or_(*conditions))):
         raise HTTPException(status.HTTP_409_CONFLICT, "Un compte existe déjà avec cet identifiant")
+    problem = check_new_password(data.password, data.display_name, email, phone, data.organization_name, data.store_name)
+    if problem:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, problem)
 
     plan = get_default_plan(db)
     org = Organization(name=data.organization_name, plan_id=plan.id)

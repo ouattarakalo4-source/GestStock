@@ -91,3 +91,13 @@ Pendant une suppression programmée, toutes les autres routes répondent **423**
 | 422 | Données invalides |
 | 423 | Organisation en cours de suppression (seuls `/auth/me` et `/account/*` restent ouverts) |
 | 429 | Trop de tentatives (connexion, codes) : voir `Retry-After` |
+
+
+## Règles des nouveaux mots de passe
+
+`/auth/register`, `/auth/password/reset`, `/account/password` et `/stores/{id}/members` refusent un mot de
+passe qui ne respecte pas les exigences minimales (voir docs/01-architecture.md, Sécurité) :
+- **422** (`detail` : liste pydantic) pour la longueur, un mot de passe courant ou trop prévisible ;
+- **422** (`detail` : texte) quand il contient une information personnelle, ou qu'il est identique à l'actuel ;
+- **400** sur `/auth/password/reset` pour une information personnelle (le code reste valable).
+Les messages sont en français et ne reprennent jamais le mot de passe.

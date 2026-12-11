@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { File, Paths } from 'expo-file-system';
 import { router } from 'expo-router';
 import * as Sharing from 'expo-sharing';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Pressable, TextInput, View } from 'react-native';
 
 import {
@@ -16,8 +16,10 @@ import {
   updateProfile,
   type ContactChannel,
 } from '@/api/client';
+import { NewPasswordFields, newPasswordReady } from '@/components/PasswordStrength';
 import { Sheet } from '@/components/Sheet';
 import { Banner, Button, Field, IconButton, Row, Screen, SectionTitle, T, type IconName } from '@/components/ui';
+import { evaluatePassword, personalTokens } from '@/lib/passwordStrength';
 import { ROLE_LABEL } from '@/lib/roles';
 import { useCurrentStore, useSession } from '@/store/session';
 import { colors, fonts, radius } from '@/theme';
@@ -70,7 +72,18 @@ export default function Compte() {
   const [pwdOpen, setPwdOpen] = useState(false);
   const [current, setCurrent] = useState('');
   const [next, setNext] = useState('');
-  const [show, setShow] = useState(false);
+  const [confirmNext, setConfirmNext] = useState('');
+  const [showCurrent, setShowCurrent] = useState(false);
+  // Nom, téléphone, e-mail, entreprise et boutiques : comparés sur le téléphone seulement.
+  const personal = useMemo(
+    () =>
+      me
+        ? personalTokens(me.user.display_name, me.user.email, me.user.phone, me.organization_name, ...me.stores.map((st) => st.name))
+        : [],
+    [me],
+  );
+  const nextEval = useMemo(() => evaluatePassword(next, personal), [next, personal]);
+  const sameAsCurrent = next.length > 0 && next === current;
 
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -172,6 +185,7 @@ export default function Compte() {
             onPress={() => {
               setCurrent('');
               setNext('');
+              setConfirmNext('');
               setError(null);
               setPwdOpen(true);
             }}
@@ -300,23 +314,38 @@ export default function Compte() {
         <T variant="small" muted>
           Vos autres téléphones seront déconnectés. Celui-ci reste connecté.
         </T>
-        <Field label="Mot de passe actuel" icon="lock-closed-outline" value={current} onChangeText={setCurrent} secureTextEntry autoCapitalize="none" />
         <Field
-          label="Nouveau mot de passe"
-          icon="key-outline"
-          value={next}
-          onChangeText={setNext}
-          secureTextEntry={!show}
+          label="Mot de passe actuel"
+          icon="lock-closed-outline"
+          value={current}
+          onChangeText={setCurrent}
+          secureTextEntry={!showCurrent}
           autoCapitalize="none"
-          helper="8 caractères minimum"
-          error={next && next.length < 8 ? '8 caractères minimum' : null}
-          right={<IconButton icon={show ? 'eye-off-outline' : 'eye-outline'} label={show ? 'Masquer' : 'Afficher'} color={colors.textMuted} onPress={() => setShow(!show)} />}
+          autoComplete="current-password"
+          textContentType="password"
+          right={
+            <IconButton
+              icon={showCurrent ? 'eye-off-outline' : 'eye-outline'}
+              label={showCurrent ? 'Masquer le mot de passe actuel' : 'Afficher le mot de passe actuel'}
+              color={colors.textMuted}
+              onPress={() => setShowCurrent(!showCurrent)}
+            />
+          }
         />
+        <NewPasswordFields
+          label="Nouveau mot de passe"
+          password={next}
+          onChangePassword={setNext}
+          confirm={confirmNext}
+          onChangeConfirm={setConfirmNext}
+          personal={personal}
+        />
+        {sameAsCurrent && <Banner tone="warning" title="Mot de passe identique" message="Le nouveau mot de passe doit être différent de l’actuel." />}
         {error && <Banner tone="danger" title="Non modifié" message={error} />}
         <Button
           title="Changer le mot de passe"
           loading={busy}
-          disabled={!current || next.length < 8}
+          disabled={!current || sameAsCurrent || !newPasswordReady(nextEval, next, confirmNext)}
           onPress={async () => {
             const ok = await run(() => changePassword(current, next), 'Mot de passe changé');
             if (ok) setPwdOpen(false);

@@ -11,6 +11,13 @@ Liste tenue à jour à chaque étape ; le suivi détaillé est dans Notion (« G
 | 0cb8bb3 | Statistiques anonymes : ventes et montants toutes boutiques (masqués sous 3 boutiques), compteurs d'utilisation de l'app désactivables, politique 2026-12-3 |
 | 6ad9e97 | Classement anonyme des produits les plus vendus (vendus dans au moins 3 boutiques), politique 2026-12-4 |
 
+## Fait le 11 décembre
+
+- Feuilles du bas au-dessus du clavier, bouton retour sans « (tabs) ».
+- Mots de passe hachés avec Argon2id (anciens comptes bcrypt convertis à la connexion).
+- Création de mot de passe guidée : jauge 5 niveaux, critères en direct, générateur, confirmation,
+  mêmes règles vérifiées par le serveur, refus du HTTP dans la version publiée.
+
 ## Actions de Koffi (bloquantes)
 
 1. **Acheter le domaine .com** (Porkbun), créer le compte **Cloudflare** et y ajouter le domaine.

@@ -12,7 +12,7 @@ from app.models import AuditLog, ContactChange, LoginAttempt, Organization, Pass
 from app.services import privacy
 from conftest import Api, register
 
-PWD = "motdepasse123"
+PWD = "Tq8!Lune-Bissap-47"
 NOTIFY = "geststock.notify"
 
 
@@ -28,9 +28,9 @@ def _login(client, ident, password=PWD):
 
 def _add_cashier(client, api: Api, phone="+2250700000021"):
     r = client.post(f"/api/v1/stores/{api.store_id}/members", headers=api.headers, json={
-        "display_name": "Yao Kouassi", "phone": phone, "password": "caisse12345", "role": "CASHIER"})
+        "display_name": "Yao Kouassi", "phone": phone, "password": "Rv7#Hc2!pL9$wN4k", "role": "CASHIER"})
     assert r.status_code == 201
-    return Api(client, _login(client, phone, "caisse12345").json()["access_token"]), r.json()["user_id"]
+    return Api(client, _login(client, phone, "Rv7#Hc2!pL9$wN4k").json()["access_token"]), r.json()["user_id"]
 
 
 @pytest.fixture(autouse=True)
@@ -81,14 +81,14 @@ def test_change_phone_taken_or_invalid(client):
 def test_change_password_logs_out_other_devices(client):
     api = register(client)
     other = _login(client, "awa@example.ci").json()
-    r = client.post("/api/v1/account/password", headers=api.headers, json={"current_password": "faux", "new_password": "nouveau12345"})
+    r = client.post("/api/v1/account/password", headers=api.headers, json={"current_password": "faux", "new_password": "Xm4$Pirogue-Vert-91"})
     assert r.status_code == 400
-    r = client.post("/api/v1/account/password", headers=api.headers, json={"current_password": PWD, "new_password": "nouveau12345"})
+    r = client.post("/api/v1/account/password", headers=api.headers, json={"current_password": PWD, "new_password": "Xm4$Pirogue-Vert-91"})
     assert r.status_code == 200
     fresh = {"Authorization": f"Bearer {r.json()['access_token']}"}
     assert client.get("/api/v1/auth/me", headers=fresh).status_code == 200
     assert client.get("/api/v1/auth/me", headers={"Authorization": f"Bearer {other['access_token']}"}).status_code == 401
-    assert _login(client, "awa@example.ci", "nouveau12345").status_code == 200
+    assert _login(client, "awa@example.ci", "Xm4$Pirogue-Vert-91").status_code == 200
 
 
 # ------------------------------------------------------------------ accès / export
@@ -140,7 +140,7 @@ def test_staff_deletion_anonymizes_and_keeps_sales(client):
     assert cashier.push(sale)[0]["status"] == "APPLIED"
 
     assert client.post("/api/v1/account/delete", headers=cashier.headers, json={"password": "faux"}).status_code == 400
-    r = client.post("/api/v1/account/delete", headers=cashier.headers, json={"password": "caisse12345"})
+    r = client.post("/api/v1/account/delete", headers=cashier.headers, json={"password": "Rv7#Hc2!pL9$wN4k"})
     assert r.status_code == 200 and r.json()["status"] == "deleted"
 
     with SessionLocal() as db:
@@ -150,7 +150,7 @@ def test_staff_deletion_anonymizes_and_keeps_sales(client):
                 assert getattr(u, field) in (None, privacy.DELETED_NAME), field
         assert u.deleted_at is not None and not u.is_active
         assert db.scalar(select(Sale.user_id)) == u.id  # vente conservée
-    assert _login(client, "+2250700000021", "caisse12345").status_code == 401
+    assert _login(client, "+2250700000021", "Rv7#Hc2!pL9$wN4k").status_code == 401
     team = api.get(f"/api/v1/stores/{api.store_id}/members")
     assert [m["role"] for m in team] == ["OWNER"]  # libère sa place
 
@@ -179,7 +179,7 @@ def test_owner_deletion_grace_period_lock_and_cancel(client):
     assert client.get("/api/v1/auth/me", headers=api.headers).status_code == 401
     assert client.get("/api/v1/auth/me", headers=cashier.headers).status_code == 401
     # L'employé ne peut plus se connecter ; le propriétaire oui, mais seulement pour annuler / exporter
-    assert _login(client, "+2250700000021", "caisse12345").status_code == 403
+    assert _login(client, "+2250700000021", "Rv7#Hc2!pL9$wN4k").status_code == 403
     owner = Api(client, _login(client, "awa@example.ci").json()["access_token"])
     assert owner.me["privacy"]["deletion_scheduled_for"]
     assert client.get(f"/api/v1/stores/{owner.store_id}/sync/pull", headers=owner.headers).status_code == 423
@@ -189,7 +189,7 @@ def test_owner_deletion_grace_period_lock_and_cancel(client):
     assert client.post("/api/v1/account/delete/cancel", headers=owner.headers).status_code == 204
     assert owner.get("/api/v1/auth/me")["privacy"]["deletion_scheduled_for"] is None
     assert client.get(f"/api/v1/stores/{owner.store_id}/members", headers=owner.headers).status_code == 200
-    assert _login(client, "+2250700000021", "caisse12345").status_code == 200
+    assert _login(client, "+2250700000021", "Rv7#Hc2!pL9$wN4k").status_code == 200
 
 
 def test_purge_erases_organization_after_grace_only(client):

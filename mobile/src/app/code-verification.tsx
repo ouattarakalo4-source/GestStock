@@ -29,7 +29,7 @@ export default function CodeVerification() {
     setLoading(true);
     try {
       const token = await verifyResetCode(identifier, value);
-      router.replace({ pathname: '/nouveau-mot-de-passe', params: { token } });
+      router.replace({ pathname: '/nouveau-mot-de-passe', params: { token, identifier } });
     } catch (e) {
       setError(e instanceof NetworkError ? 'Serveur injoignable. Vérifiez votre connexion.' : (e as Error).message);
       setCode('');

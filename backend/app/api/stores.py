@@ -5,7 +5,8 @@ from sqlalchemy import func, or_, select
 
 from app.core.deps import CurrentUser, DbSession, StoreCtx
 from app.core.security import hash_password
-from app.models import Role, Store, StoreMembership, User
+from app.services.password_policy import check_new_password
+from app.models import Organization, Role, Store, StoreMembership, User
 from app.schemas import MemberCreate, MemberOut, MemberUpdate, StoreCreate, StoreOut, StoreUpdate, StoreWithRole
 from app.services.common import audit
 
@@ -111,6 +112,10 @@ def add_member(data: MemberCreate, access: StoreCtx, db: DbSession) -> MemberOut
     conds = [c for c in (User.email == email if email else None, User.phone == phone if phone else None) if c is not None]
     if db.scalar(select(User.id).where(or_(*conds))):
         raise HTTPException(status.HTTP_409_CONFLICT, "Un compte existe déjà avec cet identifiant")
+    org = db.get(Organization, access.store.organization_id)
+    problem = check_new_password(data.password, data.display_name, email, phone, org.name if org else None, access.store.name)
+    if problem:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, problem)
     member = User(
         organization_id=access.store.organization_id,
         email=email,

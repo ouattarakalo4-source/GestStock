@@ -1,11 +1,13 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { useMemo, useState } from 'react';
+import { Pressable } from 'react-native';
 
 import { NetworkError, register } from '@/api/client';
 import { AuthHeader } from '@/components/AuthHeader';
-import { Banner, Button, Field, IconButton, LinkText, Row, Screen, T } from '@/components/ui';
+import { NewPasswordFields, newPasswordReady } from '@/components/PasswordStrength';
+import { Banner, Button, Field, LinkText, Row, Screen, T } from '@/components/ui';
+import { evaluatePassword, personalTokens } from '@/lib/passwordStrength';
 import { usePrivacyPolicy } from '@/lib/policy';
 import { getApiUrl, IS_TEST_BUILD } from '@/lib/util';
 import { ServerSetting } from '@/components/ServerSetting';
@@ -21,17 +23,24 @@ export default function RegisterScreen() {
     store_name: '',
     store_activity: '',
   });
-  const [show, setShow] = useState(false);
+  const [confirm, setConfirm] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [accepted, setAccepted] = useState(false);
   const policy = usePrivacyPolicy();
   const set = (k: keyof typeof form) => (v: string) => setForm((f) => ({ ...f, [k]: v }));
-  const longEnough = form.password.length >= 8;
+  // Nom, identifiant et boutique : comparés au mot de passe sur le téléphone, jamais envoyés ailleurs.
+  const personal = useMemo(
+    () => personalTokens(form.display_name, form.identifier, form.store_name, form.organization_name),
+    [form.display_name, form.identifier, form.store_name, form.organization_name],
+  );
+  const evaluation = useMemo(() => evaluatePassword(form.password, personal), [form.password, personal]);
+  const passwordOk = newPasswordReady(evaluation, form.password, confirm);
 
   const submit = async () => {
     setError(null);
-    if (!longEnough) return setError('Le mot de passe doit contenir au moins 8 caractères.');
+    if (!evaluation.meetsMinimum) return setError(evaluation.problem ?? 'Mot de passe insuffisant.');
+    if (confirm !== form.password) return setError('Les deux mots de passe sont différents.');
     setLoading(true);
     try {
       const id = form.identifier.trim();
@@ -70,23 +79,13 @@ export default function RegisterScreen() {
         placeholder="07 00 00 00 00"
         helper="Il servira à vous connecter."
       />
-      <View style={{ gap: 8 }}>
-        <Field
-          label="Mot de passe"
-          icon="lock-closed-outline"
-          value={form.password}
-          onChangeText={set('password')}
-          secureTextEntry={!show}
-          autoComplete="new-password"
-          right={<IconButton icon={show ? 'eye-off-outline' : 'eye-outline'} label={show ? 'Masquer le mot de passe' : 'Afficher le mot de passe'} color={colors.textMuted} onPress={() => setShow(!show)} />}
-        />
-        <Row style={{ gap: 8 }}>
-          <Ionicons name={longEnough ? 'checkmark' : 'close'} size={16} color={longEnough ? colors.success : colors.textMuted} />
-          <T variant="small" color={longEnough ? colors.text : colors.textMuted}>
-            8 caractères minimum
-          </T>
-        </Row>
-      </View>
+      <NewPasswordFields
+        password={form.password}
+        onChangePassword={set('password')}
+        confirm={confirm}
+        onChangeConfirm={setConfirm}
+        personal={personal}
+      />
       <Field label="Nom de la boutique" icon="storefront-outline" value={form.store_name} onChangeText={set('store_name')} placeholder="Ex. Boutique Cocody" />
       <Field label="Nom de l’entreprise (facultatif)" icon="business-outline" value={form.organization_name} onChangeText={set('organization_name')} helper="Si vide, votre nom est utilisé." />
       <Field label="Activité (facultatif)" icon="pricetag-outline" value={form.store_activity} onChangeText={set('store_activity')} placeholder="Alimentation, cosmétiques, quincaillerie…" />
@@ -124,7 +123,7 @@ export default function RegisterScreen() {
         title="Créer mon compte"
         onPress={submit}
         loading={loading}
-        disabled={!accepted || !form.display_name.trim() || !form.identifier.trim() || !form.password || !form.store_name.trim()}
+        disabled={!accepted || !form.display_name.trim() || !form.identifier.trim() || !passwordOk || !form.store_name.trim()}
       />
       <Row style={{ justifyContent: 'center', marginTop: spacing.sm }}>
         <T variant="small" muted>

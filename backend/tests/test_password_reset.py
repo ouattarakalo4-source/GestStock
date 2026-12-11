@@ -17,13 +17,13 @@ def _code(caplog) -> str:
 
 @pytest.fixture
 def account(client):
-    register(client)  # awa@example.ci / motdepasse123
+    register(client)  # awa@example.ci / Tq8!Lune-Bissap-47
     return "awa@example.ci"
 
 
 def test_full_reset_by_email(client, account, caplog):
     caplog.set_level("WARNING", logger=LOGGER)
-    old = client.post("/api/v1/auth/login", json={"identifier": account, "password": "motdepasse123"}).json()
+    old = client.post("/api/v1/auth/login", json={"identifier": account, "password": "Tq8!Lune-Bissap-47"}).json()
     r = client.post("/api/v1/auth/password/forgot", json={"identifier": account, "channel": "email"})
     assert r.status_code == 202
     code = _code(caplog)
@@ -32,17 +32,17 @@ def test_full_reset_by_email(client, account, caplog):
     assert r.status_code == 200
     token = r.json()["reset_token"]
 
-    r = client.post("/api/v1/auth/password/reset", json={"reset_token": token, "new_password": "nouveaumdp456"})
+    r = client.post("/api/v1/auth/password/reset", json={"reset_token": token, "new_password": "Zb6@Mangue_Ciel_38"})
     assert r.status_code == 200 and r.json()["access_token"]
 
     # Nouveau mot de passe valable, ancien refusé
-    assert client.post("/api/v1/auth/login", json={"identifier": account, "password": "nouveaumdp456"}).status_code == 200
-    assert client.post("/api/v1/auth/login", json={"identifier": account, "password": "motdepasse123"}).status_code == 401
+    assert client.post("/api/v1/auth/login", json={"identifier": account, "password": "Zb6@Mangue_Ciel_38"}).status_code == 200
+    assert client.post("/api/v1/auth/login", json={"identifier": account, "password": "Tq8!Lune-Bissap-47"}).status_code == 401
     # Les anciennes sessions sont fermées
     assert client.post("/api/v1/auth/refresh", json={"refresh_token": old["refresh_token"]}).status_code == 401
     assert client.get("/api/v1/auth/me", headers={"Authorization": f"Bearer {old['access_token']}"}).status_code == 401
     # Le jeton de réinitialisation ne sert qu'une fois
-    assert client.post("/api/v1/auth/password/reset", json={"reset_token": token, "new_password": "encoreautre789"}).status_code == 400
+    assert client.post("/api/v1/auth/password/reset", json={"reset_token": token, "new_password": "Hn3%Baobab-Gris-25"}).status_code == 400
 
 
 def test_unknown_account_same_answer(client, account, caplog):

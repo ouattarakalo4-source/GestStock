@@ -5,6 +5,7 @@ from fastapi.responses import JSONResponse
 
 from app.core.deps import CurrentUser, DbSession
 from app.core.security import hash_password, verify_password
+from app.services.password_policy import check_new_password_for_user
 from app.schemas import (
     AccountDeleteIn,
     AccountDeleteOut,
@@ -74,6 +75,11 @@ def change_password(data: PasswordChangeIn, user: CurrentUser, db: DbSession) ->
     """Les autres téléphones sont déconnectés ; celui-ci reçoit de nouveaux jetons."""
     if not verify_password(data.current_password, user.password_hash):
         raise HTTPException(status.HTTP_400_BAD_REQUEST, "Mot de passe actuel incorrect")
+    if data.new_password == data.current_password:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "Le nouveau mot de passe doit être différent de l’actuel.")
+    problem = check_new_password_for_user(db, user, data.new_password)
+    if problem:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, problem)
     user.password_hash = hash_password(data.new_password)
     user.token_version = (user.token_version or 0) + 1
     audit(db, organization_id=user.organization_id, user_id=user.id, action="account.password_change", entity="user", entity_id=str(user.id))

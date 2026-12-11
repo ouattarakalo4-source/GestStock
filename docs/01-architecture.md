@@ -94,6 +94,18 @@ Source unique : `backend/app/core/deps.py` (`PERMISSIONS`), renvoyée au mobile 
   bcrypt des comptes créés avant le 11/12/2026 restent vérifiées et sont remplacées par une empreinte
   Argon2id à la première connexion réussie ; relever les réglages recalcule de même chaque compte à sa
   connexion suivante. Jetons signés (HS256, secret dans `JWT_SECRET`).
+- **Création de mot de passe** (inscription, Mon compte, mot de passe oublié, membre de l'équipe) : jauge
+  de sécurité en 5 niveaux calculée sur le téléphone, critères en direct, générateur sûr, confirmation.
+  Même règle côté serveur (`app/services/password_policy.py` ↔ `mobile/src/lib/passwordStrength.ts`),
+  qui refuse un mot de passe insuffisant : 12 à 128 caractères, pas un mot de passe courant (≈ 12 900
+  bases : SecLists MIT, Richelieu CC BY 4.0, mots ivoiriens et de GestStock), aucune information
+  personnelle (nom, e-mail, téléphone, entreprise, boutiques), 3 types de caractères **ou** 16 caractères
+  et plus, niveau « Moyen » au moins. Aucun service extérieur n'est interrogé. Les mots de passe des
+  comptes existants restent valables ; la règle s'applique au prochain changement.
+  Parité vérifiée par `shared/password-vectors.json` (`pytest` côté serveur, `npm run test:password`
+  côté app). Liste régénérée par `scripts/build-common-passwords.py`.
+- Les réponses 422 ne renvoient jamais la valeur reçue ; aucun mot de passe dans les journaux (testé).
+  La version publiée de l'app refuse toute adresse de serveur qui n'est pas en `https://`.
 - Jetons stockés dans SecureStore, jamais dans SQLite.
 - HTTPS obligatoire en production (terminaison TLS au reverse proxy).
 - Isolation stricte par boutique, validation Pydantic de toutes les entrées.
