@@ -106,6 +106,10 @@ Source unique : `backend/app/core/deps.py` (`PERMISSIONS`), renvoyée au mobile 
   côté app). Liste régénérée par `scripts/build-common-passwords.py`.
 - Les réponses 422 ne renvoient jamais la valeur reçue ; aucun mot de passe dans les journaux (testé).
   La version publiée de l'app refuse toute adresse de serveur qui n'est pas en `https://`.
+- En-têtes de sécurité sur chaque réponse : `X-Content-Type-Options: nosniff`, `Referrer-Policy:
+  no-referrer`, `X-Frame-Options: DENY` + `Content-Security-Policy: default-src 'none'; frame-ancestors
+  'none'` (sauf pages d'aide /docs), `Cache-Control: no-store` sur l'authentification et le compte, HSTS
+  réglable (`HSTS_MAX_AGE`, envoyé seulement en HTTPS ; 300 s au lancement puis 1 an).
 - Jetons stockés dans SecureStore, jamais dans SQLite.
 - HTTPS obligatoire en production (terminaison TLS au reverse proxy).
 - Isolation stricte par boutique, validation Pydantic de toutes les entrées.

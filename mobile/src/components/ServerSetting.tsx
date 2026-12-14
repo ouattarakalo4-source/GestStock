@@ -10,15 +10,11 @@ import { colors } from '@/theme';
 type Check = { tone: 'success' | 'danger'; title: string; message: string } | null;
 
 async function ping(url: string): Promise<boolean> {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 5000);
   try {
-    const res = await fetch(`${url}/health`, { signal: controller.signal });
+    const res = await fetch(`${url}/health`, { signal: AbortSignal.timeout(5000) });
     return res.ok;
   } catch {
     return false;
-  } finally {
-    clearTimeout(timer);
   }
 }
 

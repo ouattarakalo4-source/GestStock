@@ -65,18 +65,16 @@ async function rawFetch(path: string, init: RequestInit, timeoutMs = 15000): Pro
   if (!IS_TEST_BUILD && !getApiUrl().startsWith('https://')) {
     throw new Error('Connexion non sécurisée refusée : l’adresse du serveur doit commencer par https://');
   }
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
     return await fetch(`${getApiUrl()}/api/v1${path}`, {
       ...init,
-      signal: controller.signal,
+      // Délai maximal sans minuterie à gérer : rejette avec TimeoutError (pas AbortError).
+      signal: AbortSignal.timeout(timeoutMs),
       headers: { 'Content-Type': 'application/json', ...(init.headers ?? {}) },
     });
-  } catch {
-    throw new NetworkError('Serveur injoignable');
-  } finally {
-    clearTimeout(timer);
+  } catch (err) {
+    // Message simple pour l'écran ; la cause d'origine (délai, réseau coupé…) reste attachée pour le diagnostic.
+    throw new NetworkError('Serveur injoignable', { cause: err });
   }
 }
 

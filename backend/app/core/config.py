@@ -37,6 +37,9 @@ class Settings(BaseSettings):
     login_attempts_retention_hours: int = 24  # purge des tentatives
     # Derrière un proxy (Nginx, Caddy) : lire l'IP du client dans X-Forwarded-For
     trust_proxy: bool = False
+    # HTTPS obligatoire côté navigateur (Strict-Transport-Security), seulement quand la requête arrive
+    # en HTTPS (directement ou via le proxy). 0 = désactivé. Monter progressivement : 300, puis 31536000.
+    hsts_max_age: int = 0
     # Derrière Cloudflare : en-tête contenant l'IP réelle du client (ex. « CF-Connecting-IP »).
     # À n'activer que si le serveur n'accepte QUE le trafic venant de Cloudflare (pare-feu).
     client_ip_header: str = ""

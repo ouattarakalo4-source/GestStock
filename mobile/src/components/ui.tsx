@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
-import type { ComponentProps, ReactNode, Ref } from 'react';
+import { useEffect, type ComponentProps, type ReactNode, type Ref } from 'react';
 import {
+  AccessibilityInfo,
   ActivityIndicator,
   Pressable,
   ScrollView,
@@ -365,6 +366,11 @@ export function Field({
   /** Pour passer au champ suivant (touche « Suivant » du clavier). */
   ref?: Ref<TextInputInstance>;
 }) {
+  // Erreur annoncée une fois quand elle apparaît ou change (équivalent d'une région « polite »),
+  // avec le nom du champ ; rien n'est annoncé quand elle disparaît.
+  useEffect(() => {
+    if (error) AccessibilityInfo.announceForAccessibilityWithOptions(`${label} : ${error}`, { queue: true });
+  }, [error, label]);
   return (
     <View style={{ gap: 6 }}>
       <Text style={[font.label, { color: error ? colors.danger : colors.textMuted }]}>{label}</Text>
@@ -376,6 +382,7 @@ export function Field({
           selectionColor={colors.primaryText}
           style={styles.input}
           accessibilityLabel={label}
+          accessibilityHint={error ?? undefined}
           onFocus={onFocus}
           onBlur={onBlur}
           {...props}

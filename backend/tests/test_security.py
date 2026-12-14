@@ -208,3 +208,22 @@ def test_raising_argon2_settings_rehashes_at_next_login(client, monkeypatch):
     finally:
         monkeypatch.undo()
         security._hasher.cache_clear()
+
+
+def test_security_headers_on_every_response(client, monkeypatch):
+    from app.core.config import get_settings
+
+    r = client.post("/api/v1/auth/login", json={"identifier": "personne@example.ci", "password": "x"})
+    h = r.headers
+    assert h["x-content-type-options"] == "nosniff" and h["referrer-policy"] == "no-referrer"
+    assert h["x-frame-options"] == "DENY" and "frame-ancestors 'none'" in h["content-security-policy"]
+    assert h["cache-control"] == "no-store"  # réponses d'authentification jamais en cache
+    assert "strict-transport-security" not in h  # désactivé par défaut, et requête en HTTP
+    assert "content-security-policy" not in client.get("/docs").headers  # page d'aide de l'API
+
+    s = get_settings()
+    monkeypatch.setattr(s, "hsts_max_age", 300)
+    monkeypatch.setattr(s, "trust_proxy", True)
+    assert "strict-transport-security" not in client.get("/health").headers  # toujours en HTTP
+    r = client.get("/health", headers={"X-Forwarded-Proto": "https"})
+    assert r.headers["strict-transport-security"] == "max-age=300; includeSubDomains"
