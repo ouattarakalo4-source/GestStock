@@ -18,6 +18,17 @@ Liste tenue à jour à chaque étape ; le suivi détaillé est dans Notion (« G
 - Création de mot de passe guidée : jauge 5 niveaux, critères en direct, générateur, confirmation,
   mêmes règles vérifiées par le serveur, refus du HTTP dans la version publiée.
 
+## Vérification du 14 décembre
+
+- Serveur : 118 tests passent ; base de données à jour (aucune migration manquante) ; aucune faille
+  connue dans les dépendances Python (pip-audit).
+- App : types vérifiés, règle des mots de passe identique au serveur (38 cas), expo-doctor 18/20
+  (les 2 autres demandent les serveurs d'Expo, injoignables depuis l'environnement de test).
+  npm audit : 3 alertes « modérées » dans un outil de construction d'Expo (minimatch), sans effet
+  sur l'app installée ; seule « correction » proposée : revenir à Expo 52, à ne pas faire.
+- Ansible (phase 2) : ansible-lint sans erreur.
+- Corrigé : un test de rapport dépendait de la date du jour (annulation datée « maintenant »).
+
 ## Actions de Koffi (bloquantes)
 
 1. **Acheter le domaine .com** (Porkbun), créer le compte **Cloudflare** et y ajouter le domaine.

@@ -35,8 +35,10 @@ def _sale(api: Api, pid: str, qty: int, when: str, paid: bool = False, method: s
 
 
 def _cancel(api: Api, sale: dict, reason: str):
+    # Annulée une heure après la vente : le test ne dépend pas du jour où il est lancé.
+    at = datetime.fromisoformat(sale["occurred_at"]) + timedelta(hours=1)
     res = api.push(api.op("sale.cancel", {
-        "sale_id": sale["id"], "reason": reason, "cancelled_at": datetime.now(timezone.utc).isoformat(),
+        "sale_id": sale["id"], "reason": reason, "cancelled_at": at.isoformat(),
         "return_movements": {i["id"]: uid() for i in sale["items"]}}))
     assert res[0]["status"] == "APPLIED", res
 
