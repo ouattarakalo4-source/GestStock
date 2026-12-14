@@ -1,0 +1,60 @@
+---
+# Contrôles après la phase 3. N'effectue aucune modification.
+- name: Vérifier Dokploy et son isolement
+  hosts: geststock
+  become: true
+  gather_facts: false
+  tasks:
+    - name: Services Swarm
+      ansible.builtin.command: docker service ls --format '{{ "{{" }}.Name{{ "}}" }} {{ "{{" }}.Replicas{{ "}}" }}'
+      register: services
+      changed_when: false
+
+    - name: Dokploy, sa base et son cache tournent
+      ansible.builtin.assert:
+        that:
+          - services.stdout is search('^dokploy 1/1', multiline=True)
+          - services.stdout is search('^dokploy-postgres 1/1', multiline=True)
+          - services.stdout is search('^dokploy-redis 1/1', multiline=True)
+        fail_msg: "Service manquant ou arrêté :\n{{ services.stdout }}"
+        success_msg: Dokploy, dokploy-postgres et dokploy-redis en marche
+
+    - name: État de Traefik
+      ansible.builtin.command: docker inspect -f '{{ "{{" }}.State.Status{{ "}}" }}' dokploy-traefik
+      register: traefik
+      changed_when: false
+
+    - name: Traefik en marche
+      ansible.builtin.assert:
+        that: traefik.stdout == 'running'
+        success_msg: dokploy-traefik en marche
+
+    - name: Interface Dokploy joignable en local
+      ansible.builtin.uri:
+        url: http://127.0.0.1:3000
+        status_code: [200, 301, 302, 307, 308]
+
+    - name: Règles du pare-feu
+      ansible.builtin.command: "{{ item }}"
+      loop:
+        - iptables -S FORWARD
+        - iptables -S DOCKER-USER
+      register: rules
+      changed_when: false
+
+    - name: DOCKER-USER passe en premier et bloque tout sauf Cloudflare sur 80/443
+      ansible.builtin.assert:
+        that:
+          - (rules.results[0].stdout_lines | select('search', '^-A FORWARD') | first) == '-A FORWARD -j DOCKER-USER'
+          - "'--ctstate INVALID,NEW -j DROP' in rules.results[1].stdout"
+          - rules.results[1].stdout is not search('ctorigdstport 3000')
+        success_msg: Port 3000 et autres ports des conteneurs fermés depuis Internet
+
+    - name: Paquets Docker bloqués
+      ansible.builtin.command: apt-mark showhold
+      register: held
+      changed_when: false
+
+    - name: Docker ne se met pas à jour seul
+      ansible.builtin.assert:
+        that: "'docker-ce' in held.stdout_lines"

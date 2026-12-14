@@ -33,3 +33,4 @@ Thumbs.db
 .vscode/
 .idea/
 infrastructure/environments/*/admin.yml
+infrastructure/environments/*/*.env

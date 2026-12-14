@@ -29,11 +29,27 @@ Liste tenue à jour à chaque étape ; le suivi détaillé est dans Notion (« G
 - Ansible (phase 2) : ansible-lint sans erreur.
 - Corrigé : un test de rapport dépendait de la date du jour (annulation datée « maintenant »).
 
+## Fait le 14 décembre (soir)
+
+- T41 : 72 tests de sécurité automatiques (isolement des boutiques, sessions volées ou expirées,
+  données piégées) et 6 corrections côté serveur.
+- T47 : guide d'utilisation pour les commerçants (Claude Doc « Guide d'utilisation GestStock »).
+- Infrastructure phases 3 et 4 prêtes à lancer :
+  - `installer-dokploy.sh` (Dokploy v0.31.12 vérifié par SHA-256, port 3000 fermé, vérifications) ;
+  - `configurer-cloudflare.sh` (DNS proxifié, Full strict, TLS 1.2+, HTTPS forcé, limitation sur
+    `/api/v1/auth/`), simulation par défaut ;
+  - `generer-env-production.sh` (secrets neufs, fichiers hors Git) et modèle `api.env.example` ;
+  - `verifier-production.sh` (contrôle complet vu d'Internet, dont l'accès direct refusé) ;
+  - image Docker de l'API durcie (compte sans droits, contrôle de santé), `/docs` et
+    `/openapi.json` fermés en production ; guides 03 et 04 dans `infrastructure/documentation/`.
+
 ## Actions de Koffi (bloquantes)
 
 1. **Acheter le domaine .com** (Porkbun), créer le compte **Cloudflare** et y ajouter le domaine.
 2. **Clé SSH** sur le PC (`ssh-keygen -t ed25519`), puis **commander le VPS-2 OVHcloud** (Ubuntu 24.04, France) en collant la clé publique.
 3. Sur le VPS : `bash infrastructure/scripts/preparer-vps.sh --check`, puis sans `--check` ; tester `ssh koffi@IP` dans une 2e fenêtre ; envoyer l'IP et le résultat de la vérification (jamais de mot de passe).
+   Ensuite, dans l'ordre : `installer-dokploy.sh` (guide 03), Cloudflare (guide 03), déploiement (guide 04).
+   Comptes à créer avant : **Backblaze B2** (sauvegardes, région EU), Cloudflare Zero Trust (gratuit).
 4. **Reconstruire l'APK** (`npx eas-cli@latest build -p android --profile preview` depuis `mobile`, compte kalo19s-team), puis `git stash drop`.
 5. **T44** : nom du responsable du traitement et adresse de contact.
 6. **T45** : demande ARTCI sur CERTINUM (transfert hors de Côte d'Ivoire, numéros de téléphone).
@@ -55,10 +71,9 @@ Liste tenue à jour à chaque étape ; le suivi détaillé est dans Notion (« G
 
 | Étape | Contenu |
 |---|---|
-| Infra phase 3 | Dokploy, Traefik, certificats Cloudflare (Full strict), Cloudflare Access devant Dokploy |
-| Infra phase 4 | Déployer l'API GestStock et PostgreSQL, migrations, domaine `api.<domaine>` |
-| Infra phase 5 | Sauvegardes horaires vers Backblaze B2 (durée = `BACKUP_RETENTION_DAYS`), test de restauration, procédure qui **refait les effacements** après une restauration, supervision légère |
+| Infra phases 3 et 4 | Prêtes : à lancer dès que le VPS existe (guides 03 et 04) |
+| Infra phase 5 | Sauvegardes horaires configurées en phase 4 ; reste : test de restauration chronométré, sauvegarde de Dokploy lui-même, Authenticated Origin Pulls, procédure qui **refait les effacements** après une restauration, supervision légère |
 | Infra phase 6 | OpenTofu (OVHcloud, Cloudflare) |
 | Infra phase 7 | Simulation de migration sur un VPS-1 loué un mois, chronométrée |
 | Tests | T38 à T43 sur l'APK et avec des commerçants ; test de charge avant le lancement |
-| Plus tard | T57 fournisseur SMS et SMTP, T54 composants Figma, T46 publication, T47 guide |
+| Plus tard | T57 fournisseur SMS et SMTP, T54 composants Figma, T46 publication |

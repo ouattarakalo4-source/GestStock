@@ -391,3 +391,22 @@ def test_oversized_requests_are_refused(world):
     huge = b'{"device_id":"d","operations":[],"x":"' + b"A" * (3 * 1024 * 1024) + b'"}'
     r = c.post("/api/v1/sync/push", headers={**a.headers, "Content-Type": "application/json"}, content=huge)
     assert r.status_code == 413
+
+
+def test_production_hides_the_interactive_documentation(monkeypatch):
+    """En production, /docs, /redoc et /openapi.json n'existent pas (404) ; ailleurs, oui."""
+    from fastapi.testclient import TestClient
+
+    import app.main as main
+    from app.core.config import Settings
+
+    prod = Settings(environment="production", jwt_secret="x" * 16 + "7Kd9#pQ2vL8@wR4nZ6tY")
+    monkeypatch.setattr(main, "get_settings", lambda: prod)
+    client = TestClient(main.create_app())
+    for path in ("/docs", "/redoc", "/openapi.json"):
+        assert client.get(path).status_code == 404, path
+    assert client.get("/health").json() == {"status": "ok"}
+
+    monkeypatch.setattr(main, "get_settings", lambda: Settings(environment="development"))
+    dev = TestClient(main.create_app())
+    assert dev.get("/openapi.json").status_code == 200

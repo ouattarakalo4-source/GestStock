@@ -116,9 +116,12 @@ Source unique : `backend/app/core/deps.py` (`PERMISSIONS`), renvoyée au mobile 
   sans signature, volés puis révoqués, compte désactivé ; entrées malformées sur toutes les routes (JSON
   cassé ou très imbriqué, chaînes piégées, injections SQL, caractère NUL, nombres géants, corps trop
   gros) : jamais d'erreur 500, jamais de fuite. Le serveur refuse de démarrer en production avec une
-  clé `JWT_SECRET` d'exemple ou de moins de 32 caractères.
+  clé `JWT_SECRET` d'exemple ou de moins de 32 caractères, et n'y publie pas sa documentation
+  interactive (`/docs`, `/redoc`, `/openapi.json` en 404).
+- Image Docker de production : compte sans droits (le code ne peut pas se modifier), contrôle de
+  santé sur `/health` avant de recevoir du trafic. Déploiement : `infrastructure/documentation/04-deploiement-geststock.md`.
 - Jetons stockés dans SecureStore, jamais dans SQLite.
-- HTTPS obligatoire en production (terminaison TLS au reverse proxy).
+- HTTPS obligatoire en production : Cloudflare (Full strict, TLS 1.2 minimum) puis Traefik avec un certificat d'origine ; le serveur n'accepte que les connexions venant de Cloudflare.
 - Isolation stricte par boutique, validation Pydantic de toutes les entrées.
 - `audit_logs` trace création/modification de produit, mouvements, ventes, règlements, annulations, ajout de membres.
 - **Aucune donnée acheteur** : pas de table `customers` (vérifié par un test automatique).

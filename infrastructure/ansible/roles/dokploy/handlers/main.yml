@@ -1,0 +1,7 @@
+---
+# Swarm et Traefik ajoutent leurs propres règles : on reconstruit la chaîne DOCKER-USER
+# pour être certain qu'elle filtre bien les nouveaux ports (3000 refusé depuis Internet).
+- name: Réappliquer le pare-feu des conteneurs
+  ansible.builtin.systemd_service:
+    name: geststock-firewall
+    state: restarted

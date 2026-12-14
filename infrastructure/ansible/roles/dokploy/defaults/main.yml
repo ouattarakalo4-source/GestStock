@@ -1,0 +1,15 @@
+---
+# Version de Dokploy installée. Pour monter de version : changer les deux valeurs ensemble
+# (somme SHA-256 du install.sh publié avec cette version sur GitHub), puis relancer.
+#   curl -sL https://github.com/Dokploy/dokploy/releases/download/<version>/install.sh | sha256sum
+dokploy_version: v0.31.12
+dokploy_install_sha256: eb81fb237e6e2b720ae37bf3f02f7e617947e6eb44e64b078f27c915c6450174
+dokploy_install_dir: /opt/geststock/dokploy
+# Adresse annoncée par Docker Swarm (un seul nœud) : l'IPv4 publique du VPS.
+dokploy_advertise_addr: "{{ ansible_default_ipv4.address | default('') }}"
+# Paquets Docker bloqués à leur version actuelle : Dokploy et Swarm sont mis à jour
+# volontairement (voir documentation/03-dokploy-cloudflare.md), jamais par surprise.
+dokploy_hold_packages:
+  - docker-ce
+  - docker-ce-cli
+  - containerd.io

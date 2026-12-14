@@ -1,0 +1,8 @@
+---
+# Phase 3 — installation de Dokploy (après la phase 2).
+#   Sur le VPS : bash infrastructure/scripts/installer-dokploy.sh
+- name: Installer Dokploy
+  hosts: geststock
+  become: true
+  roles:
+    - { role: dokploy, tags: [dokploy] }

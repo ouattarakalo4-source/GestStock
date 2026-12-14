@@ -1,0 +1,84 @@
+---
+# Phase 3 — installe Dokploy (Docker Swarm, Traefik, base interne) sur un serveur préparé en phase 2.
+# Le script officiel est téléchargé à une version précise et vérifié par sa somme SHA-256
+# avant d'être exécuté : jamais de « curl | sh » sur une version inconnue.
+
+- name: Phase 2 faite (Docker et pare-feu des conteneurs en place)
+  ansible.builtin.stat:
+    path: "{{ item }}"
+  loop:
+    - /usr/bin/docker
+    - /usr/local/sbin/geststock-firewall
+    - /etc/geststock/firewall.env
+  register: dokploy_phase2
+
+- name: Refuser d'installer sans la phase 2
+  ansible.builtin.assert:
+    that: dokploy_phase2.results | map(attribute='stat.exists') | min
+    fail_msg: Lancez d'abord la phase 2 (scripts/preparer-vps.sh) ; Dokploy s'installe sur un serveur déjà sécurisé.
+    quiet: true
+
+- name: Adresse publique détectée
+  ansible.builtin.assert:
+    that: dokploy_advertise_addr | length > 0
+    fail_msg: Adresse IPv4 introuvable ; passez-la avec -e dokploy_advertise_addr=<IP du VPS>.
+    quiet: true
+
+- name: Dokploy est-il déjà installé ?
+  ansible.builtin.command: docker service inspect dokploy --format '{{ "{{" }}.Spec.Name{{ "}}" }}'
+  register: dokploy_service
+  changed_when: false
+  failed_when: false
+  check_mode: false
+
+- name: Dossier du script d'installation
+  check_mode: false  # inoffensif, et nécessaire pour simuler le téléchargement
+  ansible.builtin.file:
+    path: "{{ dokploy_install_dir }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0750"
+
+- name: Télécharger le script d'installation vérifié {{ dokploy_version }}
+  ansible.builtin.get_url:
+    url: "https://github.com/Dokploy/dokploy/releases/download/{{ dokploy_version }}/install.sh"
+    dest: "{{ dokploy_install_dir }}/install-{{ dokploy_version }}.sh"
+    checksum: "sha256:{{ dokploy_install_sha256 }}"
+    owner: root
+    group: root
+    mode: "0700"
+
+- name: Installer Dokploy {{ dokploy_version }}
+  ansible.builtin.command:
+    cmd: bash {{ dokploy_install_dir }}/install-{{ dokploy_version }}.sh
+  environment:
+    DOKPLOY_VERSION: "{{ dokploy_version }}"
+    ADVERTISE_ADDR: "{{ dokploy_advertise_addr }}"
+    NO_COLOR: "1"
+  changed_when: true
+  when: dokploy_service.rc != 0
+  notify: Réappliquer le pare-feu des conteneurs
+
+- name: Bloquer la version des paquets Docker
+  ansible.builtin.dpkg_selections:
+    name: "{{ item }}"
+    selection: hold
+  loop: "{{ dokploy_hold_packages }}"
+
+- name: Appliquer tout de suite le pare-feu si Dokploy vient d'être installé
+  ansible.builtin.meta: flush_handlers
+
+- name: Attendre l'interface Dokploy (port 3000, local)
+  ansible.builtin.wait_for:
+    host: 127.0.0.1
+    port: 3000
+    timeout: 300
+  when: not ansible_check_mode
+
+- name: Attendre Traefik (port 443)
+  ansible.builtin.wait_for:
+    host: 127.0.0.1
+    port: 443
+    timeout: 120
+  when: not ansible_check_mode

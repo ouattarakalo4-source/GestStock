@@ -1,5 +1,10 @@
 __pycache__
 *.pyc
 .env
-test.db
+.env.*
+*.db
+*.db-journal
 .pytest_cache
+tests
+requirements-dev.txt
+pytest.ini

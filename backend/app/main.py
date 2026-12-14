@@ -27,11 +27,17 @@ async def lifespan(_: FastAPI):
 def create_app() -> FastAPI:
     settings = get_settings()
     app_logging.setup_logging(settings.log_level, settings.log_format)
+    # En production, pas de documentation interactive publique (/docs, /redoc, /openapi.json) :
+    # elle décrit toutes les routes à n'importe qui. La documentation reste dans docs/04-api.md.
+    public_docs = settings.environment != "production"
     app = FastAPI(
         title=settings.app_name,
         version="0.1.0",
         description="API de GestStock : gestion de stock, caisse et synchronisation hors ligne.",
         lifespan=lifespan,
+        docs_url="/docs" if public_docs else None,
+        redoc_url="/redoc" if public_docs else None,
+        openapi_url="/openapi.json" if public_docs else None,
     )
     app.add_middleware(
         CORSMiddleware,
