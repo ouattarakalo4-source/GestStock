@@ -59,7 +59,10 @@ export default function LoginScreen() {
         value={identifier}
         onChangeText={setIdentifier}
         autoCapitalize="none"
+        autoCorrect={false}
+        spellCheck={false}
         autoComplete="username"
+        textContentType="username"
         keyboardType="email-address"
         placeholder="07 00 00 00 00"
       />

@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import * as Crypto from 'expo-crypto';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { AccessibilityInfo, Animated, Easing, Pressable, Text, View } from 'react-native';
+import { AccessibilityInfo, Animated, Easing, Pressable, Text, View, type TextInputInstance } from 'react-native';
 
 import { Field, IconButton, Row, T } from '@/components/ui';
 import {
@@ -127,6 +127,9 @@ export function PasswordChecklist({ evaluation }: { evaluation: PasswordEvaluati
   );
 }
 
+/** Règles transmises au générateur de mots de passe d'iOS (trousseau) : 16 caractères et plus, 3 types. */
+const IOS_PASSWORD_RULES = `minlength: ${PASSPHRASE_LENGTH}; maxlength: 128; required: lower; required: upper; required: digit;`;
+
 /** Vrai quand le mot de passe respecte les exigences minimales et que la confirmation correspond. */
 export function newPasswordReady(evaluation: PasswordEvaluation, password: string, confirm?: string): boolean {
   return evaluation.meetsMinimum && (confirm === undefined || confirm === password);
@@ -160,12 +163,17 @@ export function NewPasswordFields({
 }) {
   const [show, setShow] = useState(initiallyVisible);
   const [generated, setGenerated] = useState(false);
+  // Erreurs affichées seulement après la saisie (champ quitté), jamais pendant la frappe :
+  // la jauge et les critères suffisent à guider en direct.
+  const [passwordLeft, setPasswordLeft] = useState(false);
+  const [confirmLeft, setConfirmLeft] = useState(false);
+  const confirmRef = useRef<TextInputInstance>(null);
   const evaluation = useMemo(() => evaluatePassword(password, personal), [password, personal]);
   const withConfirm = !!onChangeConfirm;
-  const mismatch = withConfirm && !!confirm && confirm !== password;
+  const mismatch = withConfirm && !!confirm && confirm !== password && (confirmLeft || confirm.length >= password.length);
   const matches = withConfirm && !!confirm && confirm === password;
 
-  const fieldError = password.length > 0 && evaluation.length >= MIN_LENGTH && !evaluation.meetsMinimum ? evaluation.problem : null;
+  const fieldError = passwordLeft && password.length > 0 && !evaluation.meetsMinimum ? evaluation.problem : null;
   // Conseils : rien à ajouter pour un mot de passe « Très fort » ; pas de doublon avec le message d'erreur du champ.
   const suggestions =
     evaluation.score === 4
@@ -176,6 +184,8 @@ export function NewPasswordFields({
     const pw = generatePassword((n) => Crypto.getRandomBytes(n));
     onChangePassword(pw);
     onChangeConfirm?.(pw);
+    setPasswordLeft(false);
+    setConfirmLeft(false);
     setShow(true);
     setGenerated(true);
   };
@@ -191,13 +201,20 @@ export function NewPasswordFields({
             setGenerated(false);
             onChangePassword(v);
           }}
+          onBlur={() => setPasswordLeft(true)}
           secureTextEntry={!show}
           autoCapitalize="none"
           autoCorrect={false}
+          spellCheck={false}
           autoComplete="new-password"
           textContentType="newPassword"
+          // iOS : le mot de passe fort proposé par le trousseau respecte nos exigences.
+          passwordRules={IOS_PASSWORD_RULES}
           autoFocus={autoFocus}
           maxLength={128}
+          returnKeyType={withConfirm ? 'next' : 'done'}
+          submitBehavior={withConfirm ? 'submit' : 'blurAndSubmit'}
+          onSubmitEditing={() => confirmRef.current?.focus()}
           error={fieldError}
           right={
             <IconButton
@@ -249,16 +266,21 @@ export function NewPasswordFields({
       {withConfirm && (
         <View style={{ gap: 6 }}>
           <Field
+            ref={confirmRef}
             label="Confirmer le mot de passe"
             icon="lock-closed-outline"
             value={confirm ?? ''}
             onChangeText={onChangeConfirm}
+            onBlur={() => setConfirmLeft(true)}
             secureTextEntry={!show}
             autoCapitalize="none"
             autoCorrect={false}
+            spellCheck={false}
             autoComplete="new-password"
             textContentType="newPassword"
+            passwordRules={IOS_PASSWORD_RULES}
             maxLength={128}
+            returnKeyType="done"
             error={mismatch ? 'Les deux mots de passe sont différents.' : null}
           />
           {matches && (

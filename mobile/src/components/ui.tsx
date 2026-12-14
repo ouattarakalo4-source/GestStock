@@ -1,5 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
-import type { ComponentProps, ReactNode } from 'react';
+import type { ComponentProps, ReactNode, Ref } from 'react';
 import {
   ActivityIndicator,
   Pressable,
@@ -9,6 +9,7 @@ import {
   TextInput,
   View,
   type StyleProp,
+  type TextInputInstance,
   type TextInputProps,
   type ViewStyle,
 } from 'react-native';
@@ -353,14 +354,24 @@ export function Field({
   right,
   onFocus,
   onBlur,
+  ref,
   ...props
-}: TextInputProps & { label: string; error?: string | null; helper?: string; icon?: IconName; right?: ReactNode }) {
+}: TextInputProps & {
+  label: string;
+  error?: string | null;
+  helper?: string;
+  icon?: IconName;
+  right?: ReactNode;
+  /** Pour passer au champ suivant (touche « Suivant » du clavier). */
+  ref?: Ref<TextInputInstance>;
+}) {
   return (
     <View style={{ gap: 6 }}>
       <Text style={[font.label, { color: error ? colors.danger : colors.textMuted }]}>{label}</Text>
       <View style={[styles.inputWrap, error ? { borderColor: colors.danger, borderWidth: 2 } : null]}>
         {icon && <Ionicons name={icon} size={20} color={colors.textMuted} />}
         <TextInput
+          ref={ref}
           placeholderTextColor={colors.textMuted}
           selectionColor={colors.primaryText}
           style={styles.input}

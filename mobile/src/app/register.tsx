@@ -75,6 +75,10 @@ export default function RegisterScreen() {
         value={form.identifier}
         onChangeText={set('identifier')}
         autoCapitalize="none"
+        autoCorrect={false}
+        spellCheck={false}
+        autoComplete="username"
+        textContentType="username"
         keyboardType="email-address"
         placeholder="07 00 00 00 00"
         helper="Il servira à vous connecter."

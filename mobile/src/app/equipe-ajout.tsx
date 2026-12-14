@@ -104,6 +104,9 @@ export default function AjoutMembre() {
         onChangeText={setIdentifier}
         placeholder="07 00 00 00 00"
         autoCapitalize="none"
+        autoCorrect={false}
+        spellCheck={false}
+        autoComplete="off"
         keyboardType="email-address"
         helper="Il servira à se connecter."
         error={ident && !identOk ? (isEmail ? 'E-mail invalide' : 'Numéro trop court') : null}

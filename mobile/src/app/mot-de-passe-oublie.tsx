@@ -48,6 +48,10 @@ export default function MotDePasseOublie() {
         value={identifier}
         onChangeText={setIdentifier}
         autoCapitalize="none"
+        autoCorrect={false}
+        spellCheck={false}
+        autoComplete="username"
+        textContentType="username"
         keyboardType={channel === 'sms' ? 'phone-pad' : 'email-address'}
         placeholder={channel === 'sms' ? '07 00 00 00 00' : 'vous@exemple.ci'}
         helper={channel === 'sms' ? 'Le code part par SMS au numéro enregistré sur le compte.' : 'Le code part à l’adresse e-mail enregistrée sur le compte.'}

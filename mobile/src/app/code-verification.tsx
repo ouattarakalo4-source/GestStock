@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { Pressable, Text, TextInput, View, type TextInputInstance } from 'react-native';
+import { Platform, Pressable, Text, TextInput, View, type TextInputInstance } from 'react-native';
 
 import { NetworkError, requestResetCode, verifyResetCode, type ResetChannel } from '@/api/client';
 import { AuthHeader } from '@/components/AuthHeader';
@@ -88,7 +88,7 @@ export default function CodeVerification() {
         }}
         keyboardType="number-pad"
         textContentType="oneTimeCode"
-        autoComplete="sms-otp"
+        autoComplete={Platform.OS === 'android' ? 'sms-otp' : 'one-time-code'}
         autoFocus
         maxLength={6}
         style={{ position: 'absolute', opacity: 0, height: 1, width: 1 }}

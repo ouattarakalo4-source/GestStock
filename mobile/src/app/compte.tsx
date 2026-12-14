@@ -4,7 +4,7 @@ import { File, Paths } from 'expo-file-system';
 import { router } from 'expo-router';
 import * as Sharing from 'expo-sharing';
 import { useMemo, useState } from 'react';
-import { Pressable, TextInput, View } from 'react-native';
+import { Platform, Pressable, TextInput, View } from 'react-native';
 
 import {
   changePassword,
@@ -256,6 +256,9 @@ export default function Compte() {
               placeholder={contact === 'sms' ? '07 00 00 00 00' : 'nom@exemple.ci'}
               keyboardType={contact === 'sms' ? 'phone-pad' : 'email-address'}
               autoCapitalize="none"
+              autoCorrect={false}
+              spellCheck={false}
+              autoComplete={contact === 'sms' ? 'tel' : 'email'}
               autoFocus
             />
             {error && <Banner tone="danger" title="Code non envoyé" message={error} />}
@@ -271,7 +274,7 @@ export default function Compte() {
               onChangeText={(t) => setCode(t.replace(/\D/g, '').slice(0, 6))}
               keyboardType="number-pad"
               textContentType="oneTimeCode"
-              autoComplete="one-time-code"
+              autoComplete={Platform.OS === 'android' ? 'sms-otp' : 'one-time-code'}
               autoFocus
               maxLength={6}
               placeholder="000000"
