@@ -60,6 +60,10 @@ def password_needs_rehash(password_hash: str) -> bool:
         return True
 
 
+# Un jeton sans date d'expiration, sans titulaire ou sans type est refusé, même bien signé.
+JWT_OPTIONS = {"require": ["exp", "iat", "sub", "type"]}
+
+
 def _create_token(user_id: uuid.UUID, token_type: str, expires: timedelta, version: int = 0) -> str:
     s = get_settings()
     now = datetime.now(timezone.utc)
@@ -86,7 +90,7 @@ def decode_token_version(token: str, expected_type: str) -> tuple[uuid.UUID, int
     """Comme decode_token, avec la version de session (« tv ») portée par le jeton."""
     s = get_settings()
     try:
-        payload = jwt.decode(token, s.jwt_secret, algorithms=[s.jwt_algorithm])
+        payload = jwt.decode(token, s.jwt_secret, algorithms=[s.jwt_algorithm], options=JWT_OPTIONS)
     except jwt.PyJWTError:
         return None
     if payload.get("type") != expected_type:
@@ -100,7 +104,7 @@ def decode_token_version(token: str, expected_type: str) -> tuple[uuid.UUID, int
 def decode_token(token: str, expected_type: str) -> uuid.UUID | None:
     s = get_settings()
     try:
-        payload = jwt.decode(token, s.jwt_secret, algorithms=[s.jwt_algorithm])
+        payload = jwt.decode(token, s.jwt_secret, algorithms=[s.jwt_algorithm], options=JWT_OPTIONS)
     except jwt.PyJWTError:
         return None
     if payload.get("type") != expected_type:

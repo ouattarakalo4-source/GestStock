@@ -110,6 +110,13 @@ Source unique : `backend/app/core/deps.py` (`PERMISSIONS`), renvoyée au mobile 
   no-referrer`, `X-Frame-Options: DENY` + `Content-Security-Policy: default-src 'none'; frame-ancestors
   'none'` (sauf pages d'aide /docs), `Cache-Control: no-store` sur l'authentification et le compte, HSTS
   réglable (`HSTS_MAX_AGE`, envoyé seulement en HTTPS ; 300 s au lancement puis 1 an).
+- **Tests de sécurité automatiques (T41, `tests/test_t41_security.py`)** : chaque route d'une boutique
+  appelée par une autre entreprise (liste lue dans le schéma OpenAPI : toute nouvelle route est testée),
+  identifiants croisés, attaques par la synchronisation, droits du caissier ; jetons falsifiés, expirés,
+  sans signature, volés puis révoqués, compte désactivé ; entrées malformées sur toutes les routes (JSON
+  cassé ou très imbriqué, chaînes piégées, injections SQL, caractère NUL, nombres géants, corps trop
+  gros) : jamais d'erreur 500, jamais de fuite. Le serveur refuse de démarrer en production avec une
+  clé `JWT_SECRET` d'exemple ou de moins de 32 caractères.
 - Jetons stockés dans SecureStore, jamais dans SQLite.
 - HTTPS obligatoire en production (terminaison TLS au reverse proxy).
 - Isolation stricte par boutique, validation Pydantic de toutes les entrées.

@@ -63,6 +63,7 @@ export default function StockMovementScreen() {
         value={qty}
         onChangeText={setQty}
         keyboardType="number-pad"
+        maxLength={6} // le serveur refuse plus d'un million d'unités par mouvement
         autoFocus
       />
       <Field label="Motif (facultatif)" value={reason} onChangeText={setReason} placeholder="Ex. livraison du fournisseur" />

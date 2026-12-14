@@ -101,3 +101,15 @@ passe qui ne respecte pas les exigences minimales (voir docs/01-architecture.md,
 - **422** (`detail` : texte) quand il contient une information personnelle, ou qu'il est identique à l'actuel ;
 - **400** sur `/auth/password/reset` pour une information personnelle (le code reste valable).
 Les messages sont en français et ne reprennent jamais le mot de passe.
+
+
+## Limites et refus (T41)
+
+| Cas | Réponse |
+|---|---|
+| Corps de requête de plus de 2 Mo | **413** |
+| Caractère NUL (`\u0000`) dans le corps, le chemin ou les paramètres | **400** |
+| Plus de 500 opérations par envoi de synchronisation, ou plus de 500 lignes par vente | **422** |
+| Quantité hors de ±1 000 000, montant hors de 0 à 10 milliards FCFA | opération **REJECTED** (422 hors synchro) |
+| Boutique d'une autre entreprise, ou identifiant (vente, produit, membre) d'une autre boutique | **404** (l'existence n'est pas révélée) ; en synchro : **REJECTED** |
+| Jeton sans `exp`, `iat`, `sub` ou `type`, expiré, mal signé, d'un autre type ou d'une ancienne session | **401** |

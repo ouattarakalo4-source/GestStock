@@ -6,6 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.api import account, auth, data, platform, reports, stores, sync
 from app.core import logging as app_logging
+from app.core.request_guard import RequestGuardMiddleware
 from app.core.config import get_settings
 from app.core.database import SessionLocal
 from app.jobs import purge
@@ -40,6 +41,8 @@ def create_app() -> FastAPI:
         expose_headers=["X-Request-ID", "Retry-After"],
     )
     app_logging.install(app)
+    # Ajouté en dernier : s'exécute en premier, avant même le journal et les routes.
+    app.add_middleware(RequestGuardMiddleware)
     for module in (auth, account, stores, data, sync, reports):
         app.include_router(module.router, prefix="/api/v1")
     app.include_router(account.legal, prefix="/api/v1")

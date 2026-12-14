@@ -1,5 +1,6 @@
 from functools import lru_cache
 
+from pydantic import model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -18,6 +19,19 @@ class Settings(BaseSettings):
     refresh_token_days: int = 30
 
     cors_origins: list[str] = ["*"]
+
+    @model_validator(mode="after")
+    def _production_secret(self):
+        """En production, refus de démarrer avec la clé d'exemple ou une clé trop courte :
+        n'importe qui pourrait fabriquer des jetons de connexion valides."""
+        if self.environment == "production":
+            weak = len(self.jwt_secret) < 32 or "change-me" in self.jwt_secret.lower()
+            if weak:
+                raise ValueError(
+                    "JWT_SECRET doit être une clé unique d'au moins 32 caractères en production "
+                    "(générer : python -c \"import secrets; print(secrets.token_urlsafe(48))\")"
+                )
+        return self
     # Nombre maximum d'opérations acceptées par requête de synchronisation
     sync_max_batch: int = 200
     # Nombre maximum d'enregistrements renvoyés par type lors d'un pull

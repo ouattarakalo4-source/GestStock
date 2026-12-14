@@ -321,6 +321,7 @@ export default function ProductScreen() {
             value={form.barcode}
             onChangeText={set('barcode')}
             keyboardType="number-pad"
+            maxLength={14}
             right={
               <Pressable accessibilityRole="button" accessibilityLabel="Scanner le code-barres" onPress={scanBarcode} style={{ width: 40, height: 40, borderRadius: 10, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' }}>
                 <Ionicons name="scan" size={20} color={colors.primaryText} />
@@ -352,10 +353,10 @@ export default function ProductScreen() {
         <>
           <Row style={{ gap: spacing.md, alignItems: 'flex-start' }}>
             <View style={{ flex: 1 }}>
-              <Field label="Prix d’achat" value={form.purchase_price} onChangeText={set('purchase_price')} keyboardType="number-pad" right={<T variant="label" muted>FCFA</T>} />
+              <Field label="Prix d’achat" value={form.purchase_price} onChangeText={set('purchase_price')} keyboardType="number-pad" maxLength={10} right={<T variant="label" muted>FCFA</T>} />
             </View>
             <View style={{ flex: 1 }}>
-              <Field label="Prix de vente *" value={form.sale_price} onChangeText={set('sale_price')} keyboardType="number-pad" right={<T variant="label" muted>FCFA</T>} />
+              <Field label="Prix de vente *" value={form.sale_price} onChangeText={set('sale_price')} keyboardType="number-pad" maxLength={10} right={<T variant="label" muted>FCFA</T>} />
             </View>
           </Row>
           {form.sale_price !== '' && (
@@ -372,11 +373,11 @@ export default function ProductScreen() {
           <Row style={{ gap: spacing.md, alignItems: 'flex-start' }}>
             {isNew && (
               <View style={{ flex: 1 }}>
-                <Field label="Quantité initiale" value={form.initial_quantity} onChangeText={set('initial_quantity')} keyboardType="number-pad" />
+                <Field label="Quantité initiale" value={form.initial_quantity} onChangeText={set('initial_quantity')} keyboardType="number-pad" maxLength={6} />
               </View>
             )}
             <View style={{ flex: 1 }}>
-              <Field label="Seuil d’alerte" value={form.alert_threshold} onChangeText={set('alert_threshold')} keyboardType="number-pad" />
+              <Field label="Seuil d’alerte" value={form.alert_threshold} onChangeText={set('alert_threshold')} keyboardType="number-pad" maxLength={6} />
             </View>
           </Row>
           <T variant="small" muted>

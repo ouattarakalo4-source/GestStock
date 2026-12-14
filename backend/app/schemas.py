@@ -9,6 +9,12 @@ from app.models import MovementType, PaymentMethod, PaymentStatus, Role, SaleSta
 from app.services.password_policy import evaluate as evaluate_password
 
 
+# Bornes raisonnables pour une boutique, bien en dessous des limites des colonnes
+# (quantités : entier 32 bits ; montants : entier 64 bits, en FCFA).
+MAX_QUANTITY = 1_000_000
+MAX_AMOUNT = 10_000_000_000  # 10 milliards FCFA
+
+
 def _password_policy(value: str) -> str:
     """Exigences minimales d'un nouveau mot de passe (app.services.password_policy) : longueur,
     mots de passe courants, imprévisibilité. Les informations personnelles sont vérifiées dans la
@@ -349,14 +355,14 @@ class ProductUpsertPayload(BaseModel):
     barcode: str | None = Field(default=None, max_length=64)
     category_id: uuid.UUID | None = None
     description: str | None = None
-    purchase_price: int = Field(ge=0)
-    sale_price: int = Field(ge=0)
-    alert_threshold: int = Field(default=0, ge=0)
+    purchase_price: int = Field(ge=0, le=MAX_AMOUNT)
+    sale_price: int = Field(ge=0, le=MAX_AMOUNT)
+    alert_threshold: int = Field(default=0, ge=0, le=MAX_QUANTITY)
     is_archived: bool = False
     # Version connue par l'appareil (None = création)
     base_version: int | None = None
     # Mouvement INITIAL créé avec le produit
-    initial_quantity: int = Field(default=0, ge=0)
+    initial_quantity: int = Field(default=0, ge=0, le=MAX_QUANTITY)
     initial_movement_id: uuid.UUID | None = None
 
     @field_validator("barcode")
@@ -369,7 +375,7 @@ class StockMovementPayload(BaseModel):
     id: uuid.UUID
     product_id: uuid.UUID
     type: Literal[MovementType.IN, MovementType.OUT, MovementType.ADJUSTMENT]
-    quantity: int  # delta signé
+    quantity: int = Field(ge=-MAX_QUANTITY, le=MAX_QUANTITY)  # delta signé
     reason: str | None = Field(default=None, max_length=255)
     occurred_at: datetime
 
@@ -387,8 +393,8 @@ class StockMovementPayload(BaseModel):
 class SaleItemPayload(BaseModel):
     id: uuid.UUID
     product_id: uuid.UUID
-    quantity: int = Field(gt=0)
-    unit_price: int = Field(ge=0)
+    quantity: int = Field(gt=0, le=MAX_QUANTITY)
+    unit_price: int = Field(ge=0, le=MAX_AMOUNT)
     movement_id: uuid.UUID
 
 
@@ -396,7 +402,7 @@ class SaleCreatePayload(BaseModel):
     id: uuid.UUID
     reference: str = Field(min_length=1, max_length=40)
     occurred_at: datetime
-    items: list[SaleItemPayload] = Field(min_length=1)
+    items: list[SaleItemPayload] = Field(min_length=1, max_length=500)
     payment_status: PaymentStatus = PaymentStatus.UNPAID
     payment_method: PaymentMethod | None = None
 
@@ -435,7 +441,7 @@ class SyncOperationIn(BaseModel):
 
 class SyncPushIn(BaseModel):
     device_id: str = Field(min_length=1, max_length=64)
-    operations: list[SyncOperationIn]
+    operations: list[SyncOperationIn] = Field(max_length=500)  # l'app en envoie 50 à la fois
 
 
 class SyncOpResult(BaseModel):

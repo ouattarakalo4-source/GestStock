@@ -254,8 +254,11 @@ def op_sale_create(ctx: Ctx, raw: dict) -> None:
     ctx.access.require("sale.create")
     p = SaleCreatePayload.model_validate(raw)
     db = ctx.db
-    if db.get(Sale, p.id) is not None:
-        return  # vente déjà présente : jamais de doublon
+    existing = db.get(Sale, p.id)
+    if existing is not None:
+        if existing.store_id != ctx.store_id:
+            raise OpError("Identifiant de vente invalide")
+        return  # vente déjà présente dans cette boutique : jamais de doublon
 
     products = {item.product_id: _get_product(ctx, item.product_id) for item in p.items}
 
