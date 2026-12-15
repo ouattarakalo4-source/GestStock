@@ -118,4 +118,4 @@ de passe) dans `admin_ssh_keys`.
   un espace réseau isolé (règles identiques, pas de doublons). **Reste à valider sur le vrai VPS** :
   premier passage complet et `verification.yml`.
 
-Phase suivante : [03-dokploy.md](03-dokploy.md) (installation de Dokploy, Traefik, Cloudflare).
+Phase suivante : [03-dokploy-cloudflare.md](03-dokploy-cloudflare.md) (installation de Dokploy, Traefik, Cloudflare).
