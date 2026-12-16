@@ -30,8 +30,10 @@ services:
     environment:
       DATABASE_URL: postgresql+psycopg2://geststock:geststock@db:5432/geststock
       JWT_SECRET: ${JWT_SECRET:-dev-secret-change-me-dev-secret-change-me}
+    # Port exposé sur le PC : 8000 par défaut. Si un autre projet l'occupe déjà,
+    # mettre API_PORT=8001 dans le fichier .env à la racine (ignoré par Git).
     ports:
-      - "8000:8000"
+      - "${API_PORT:-8000}:8000"
     depends_on:
       db:
         condition: service_healthy

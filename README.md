@@ -46,7 +46,7 @@ docker compose up --build
 # API : http://localhost:8000  ·  Documentation : http://localhost:8000/docs
 ```
 
-La base Docker est exposée sur le port **5433** du PC (pour ne pas gêner un PostgreSQL déjà installé sur 5432). Pour un autre port : `DB_PORT=5434 docker compose up`.
+La base Docker est exposée sur le port **5433** du PC (pour ne pas gêner un PostgreSQL déjà installé sur 5432). Si un autre projet occupe déjà ces ports, les changer dans un fichier `.env` à la racine (ignoré par Git), par exemple `DB_PORT=5434` et `API_PORT=8001` ; l'appli mobile pointe alors sur `http://<IP du PC>:8001`.
 
 Sans Docker (PostgreSQL installé localement) :
 
