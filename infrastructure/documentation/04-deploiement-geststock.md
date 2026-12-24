@@ -110,7 +110,8 @@ Le test de restauration complet (RTO 4 h) fait partie de la phase 5.
 | HTTPS | activé |
 | Certificate Provider | **None** (certificat d'origine importé en phase 3) |
 
-6. **Advanced → Resources** (conseillé) : mémoire limitée à 1 Go.
+6. **Advanced → Resources** (conseillé) : mémoire limitée à 1 Go (3 processus de l'API,
+   `WEB_CONCURRENCY=3` dans `api.env`).
 7. **Deploy**. Dans **Logs**, on doit voir les migrations Alembic puis `Uvicorn running`.
 
 ## Étape 5 — Contrôler depuis Internet
@@ -147,6 +148,20 @@ existants sont re-hachés automatiquement à la connexion suivante.
 3. Installer, créer le compte propriétaire de démonstration, puis noter l'identifiant de son
    organisation dans `PLATFORM_STATS_EXCLUDE_ORG_IDS` (Environment → Deploy), pour que la
    démonstration ne compte pas dans les statistiques.
+
+## Test de charge avant l'ouverture
+
+Base encore vide de vraies boutiques, depuis le PC :
+
+```bash
+locust -f tests/charge/locustfile.py --host https://api.geststock.com
+```
+
+Monter jusqu'à 100 boutiques simulées (http://localhost:8089). Sans échec et avec 95 % des
+réponses sous 1 s, c'est bon. Ensuite, **remettre la base à zéro** (elle contient les comptes de
+test) : supprimer et recréer `geststock-postgres` dans Dokploy, puis **Deploy** de l'API. La
+limitation Cloudflare sur `/api/v1/auth/` freinera les inscriptions simulées : la désactiver
+le temps du test, puis la remettre (`configurer-cloudflare.sh --appliquer`).
 
 ## Mettre à jour l'API
 

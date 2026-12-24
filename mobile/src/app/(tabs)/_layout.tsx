@@ -15,6 +15,8 @@ type IconName = React.ComponentProps<typeof Ionicons>['name'];
 const tab = (title: string, icon: IconName, iconActive: IconName) => ({
   title,
   tabBarAccessibilityLabel: title,
+  // Repère des tests automatiques (mobile/.maestro) : onglet-accueil, onglet-vente…
+  tabBarButtonTestID: `onglet-${title.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')}`,
   tabBarIcon: ({ focused }: { focused: boolean }) => (
     <View
       style={{

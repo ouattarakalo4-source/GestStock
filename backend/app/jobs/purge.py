@@ -7,15 +7,34 @@ ou par une tâche planifiée (cron) :  python -m app.jobs.purge
 import asyncio
 import logging
 
+from sqlalchemy import text
+
 from app.core.config import get_settings
-from app.core.database import SessionLocal
+from app.core.database import SessionLocal, engine
 from app.services import platform_stats, privacy
 
 log = logging.getLogger("geststock.privacy")
 FIRST_RUN_DELAY_SECONDS = 60
+# Verrou PostgreSQL partagé par tous les processus de l'API (WEB_CONCURRENCY > 1) :
+# un seul lance l'effacement, les autres passent leur tour.
+LOCK_KEY = 4_720_261_224
 
 
 def run_once() -> dict[str, int]:
+    if engine.dialect.name != "postgresql":
+        return _run()
+    with engine.connect() as lock:
+        if not lock.execute(text("SELECT pg_try_advisory_lock(:k)"), {"k": LOCK_KEY}).scalar():
+            log.info("privacy.purge_skipped (déjà lancé par un autre processus)")
+            return {"skipped": 1}
+        try:
+            return _run()
+        finally:
+            lock.execute(text("SELECT pg_advisory_unlock(:k)"), {"k": LOCK_KEY})
+            lock.commit()
+
+
+def _run() -> dict[str, int]:
     with SessionLocal() as db:
         # Les totaux anonymes des mois écoulés sont figés AVANT les effacements du jour.
         try:

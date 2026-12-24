@@ -54,6 +54,7 @@ export default function LoginScreen() {
         />
       )}
       <Field
+        testID="connexion-identifiant"
         label="Téléphone ou e-mail"
         icon="person-outline"
         value={identifier}
@@ -68,6 +69,7 @@ export default function LoginScreen() {
       />
       <View style={{ gap: 0 }}>
         <Field
+          testID="connexion-mot-de-passe"
           label="Mot de passe"
           icon="lock-closed-outline"
           value={password}

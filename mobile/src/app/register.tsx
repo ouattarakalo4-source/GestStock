@@ -68,8 +68,9 @@ export default function RegisterScreen() {
   return (
     <Screen edges={['top', 'bottom']}>
       <AuthHeader title="Créer votre compte" subtitle="Seules les informations nécessaires à votre activité sont demandées." />
-      <Field label="Votre nom" icon="person-outline" value={form.display_name} onChangeText={set('display_name')} placeholder="Ex. Awa Koné" autoComplete="name" />
+      <Field testID="inscription-nom" label="Votre nom" icon="person-outline" value={form.display_name} onChangeText={set('display_name')} placeholder="Ex. Awa Koné" autoComplete="name" />
       <Field
+        testID="inscription-identifiant"
         label="Téléphone ou e-mail"
         icon="call-outline"
         value={form.identifier}
@@ -90,11 +91,12 @@ export default function RegisterScreen() {
         onChangeConfirm={setConfirm}
         personal={personal}
       />
-      <Field label="Nom de la boutique" icon="storefront-outline" value={form.store_name} onChangeText={set('store_name')} placeholder="Ex. Boutique Cocody" />
+      <Field testID="inscription-boutique" label="Nom de la boutique" icon="storefront-outline" value={form.store_name} onChangeText={set('store_name')} placeholder="Ex. Boutique Cocody" />
       <Field label="Nom de l’entreprise (facultatif)" icon="business-outline" value={form.organization_name} onChangeText={set('organization_name')} helper="Si vide, votre nom est utilisé." />
       <Field label="Activité (facultatif)" icon="pricetag-outline" value={form.store_activity} onChangeText={set('store_activity')} placeholder="Alimentation, cosmétiques, quincaillerie…" />
       <Row style={{ gap: 12, alignItems: 'flex-start' }}>
         <Pressable
+          testID="inscription-politique"
           accessibilityRole="checkbox"
           accessibilityState={{ checked: accepted }}
           accessibilityLabel="J’accepte la politique de confidentialité"

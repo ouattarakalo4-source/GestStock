@@ -194,6 +194,7 @@ export function NewPasswordFields({
     <View style={{ gap: spacing.md }}>
       <View style={{ gap: 6 }}>
         <Field
+          testID="mot-de-passe"
           label={label}
           icon="lock-closed-outline"
           value={password}
@@ -266,6 +267,7 @@ export function NewPasswordFields({
       {withConfirm && (
         <View style={{ gap: 6 }}>
           <Field
+            testID="mot-de-passe-confirmation"
             ref={confirmRef}
             label="Confirmer le mot de passe"
             icon="lock-closed-outline"

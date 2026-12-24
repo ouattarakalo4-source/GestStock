@@ -12,6 +12,13 @@ class Settings(BaseSettings):
     app_name: str = "GestStock API"
     environment: str = "development"
     database_url: str = "postgresql+psycopg2://geststock:geststock@localhost:5432/geststock"
+    # Connexions PostgreSQL par processus. Les routes synchrones tournent dans un groupe de
+    # 40 fils : au-delà de pool + débordement, une requête attend une connexion (db_pool_timeout s)
+    # puis échoue. Avec WEB_CONCURRENCY processus : WEB_CONCURRENCY x (pool + débordement)
+    # connexions au plus, à garder sous max_connections de PostgreSQL (100 par défaut).
+    db_pool_size: int = 10
+    db_max_overflow: int = 10
+    db_pool_timeout: int = 10
 
     jwt_secret: str = "change-me-in-production-please-32chars-min"
     jwt_algorithm: str = "HS256"

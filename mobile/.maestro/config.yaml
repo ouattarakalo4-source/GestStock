@@ -1,0 +1,11 @@
+# Scénarios de bout en bout de GestStock (Maestro), joués dans cet ordre sur un vrai téléphone
+# ou un émulateur Android, avec l'APK de test (ci.geststock.app.preview). Mode d'emploi : README.md
+flows:
+  - "*.yaml"
+executionOrder:
+  continueOnFailure: false
+  flowsOrder:
+    - 01-inscription
+    - 02-produit
+    - 03-vente
+    - 04-hors-ligne

@@ -1,0 +1,47 @@
+appId: ci.geststock.app.preview
+name: 01-inscription
+env:
+  SERVEUR: 192.168.1.42:8001   # IP du PC et port de l'API (remplacé par -e SERVEUR=...)
+---
+# Repart d'une appli vide, règle l'adresse du serveur, crée un compte et une boutique.
+- launchApp:
+    clearState: true
+- tapOn: "Serveur de test.*"
+- tapOn:
+    id: "serveur-adresse"
+- eraseText: 50
+- inputText: ${SERVEUR}
+- tapOn: "Enregistrer"
+- tapOn: "Créer mon compte"
+- tapOn:
+    id: "inscription-nom"
+- inputText: "Awa Kone"
+- tapOn:
+    id: "inscription-identifiant"
+- inputRandomEmail
+- tapOn:
+    id: "mot-de-passe"
+- inputText: "Tq8!Lune-Bissap-47"
+- tapOn:
+    id: "mot-de-passe-confirmation"
+- inputText: "Tq8!Lune-Bissap-47"
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: "inscription-boutique"
+- tapOn:
+    id: "inscription-boutique"
+- inputText: "Boutique Maestro"
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: "inscription-politique"
+- tapOn:
+    id: "inscription-politique"
+- scrollUntilVisible:
+    element: "Créer mon compte"
+- tapOn: "Créer mon compte"
+# L'accueil d'une boutique neuve propose d'ajouter un premier produit.
+- extendedWaitUntil:
+    visible: "Ajouter un produit"
+    timeout: 20000

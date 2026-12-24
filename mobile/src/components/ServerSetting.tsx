@@ -87,6 +87,7 @@ export function ServerSetting({ onChange }: { onChange?: () => void } = {}) {
           Visible uniquement dans la version de test. Saisissez l'adresse IPv4 du PC (commande ipconfig), par exemple 192.168.1.76.
         </T>
         <Field
+          testID="serveur-adresse"
           label="Adresse"
           icon="server-outline"
           value={value}

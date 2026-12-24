@@ -1,0 +1,22 @@
+appId: ci.geststock.app.preview
+name: 03-vente
+---
+# Vend 2 articles payés en espèces, avec du réseau : la vente doit être validée par le serveur.
+- launchApp
+- tapOn:
+    id: "onglet-vente"
+- tapOn: "Ajouter Riz parfume 5 kg au panier"
+- tapOn: "Ajouter Riz parfume 5 kg au panier"
+- tapOn: "Voir le panier.*"
+- tapOn: "Espèces"
+- tapOn: "Marquer comme payé"
+- extendedWaitUntil:
+    visible: "(Reçue et validée par le serveur|Enregistrée sur ce téléphone).*"
+    timeout: 15000
+- tapOn: "Nouvelle vente"
+# Plus d'opérations en attente une fois la vente envoyée.
+- tapOn:
+    id: "onglet-plus"
+- extendedWaitUntil:
+    visible: "À jour"
+    timeout: 30000

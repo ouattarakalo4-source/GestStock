@@ -1,0 +1,21 @@
+appId: ci.geststock.app.preview
+name: 04-hors-ligne
+---
+# Vente sans réseau (mode avion), puis retour du réseau : elle doit partir seule au serveur.
+- launchApp
+- setAirplaneMode: enabled
+- tapOn:
+    id: "onglet-vente"
+- tapOn: "Ajouter Riz parfume 5 kg au panier"
+- tapOn: "Voir le panier.*"
+- tapOn: "Marquer comme impayé"
+- extendedWaitUntil:
+    visible: "Enregistrée sur ce téléphone. Elle partira au serveur dès que le réseau revient."
+    timeout: 10000
+- tapOn: "Nouvelle vente"
+- setAirplaneMode: disabled
+- tapOn:
+    id: "onglet-plus"
+- extendedWaitUntil:
+    visible: "À jour"
+    timeout: 60000

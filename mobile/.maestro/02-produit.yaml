@@ -1,0 +1,28 @@
+appId: ci.geststock.app.preview
+name: 02-produit
+---
+# Ajoute un produit avec 20 articles en stock.
+- launchApp
+- tapOn:
+    id: "onglet-produits"
+- tapOn: "Ajouter un produit"
+- tapOn:
+    id: "produit-nom"
+- inputText: "Riz parfume 5 kg"
+- tapOn:
+    id: "produit-prix-vente"
+- inputText: "4500"
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: "produit-quantite-initiale"
+- tapOn:
+    id: "produit-quantite-initiale"
+- inputText: "20"
+- hideKeyboard
+- scrollUntilVisible:
+    element: "Enregistrer le produit"
+- tapOn: "Enregistrer le produit"
+- extendedWaitUntil:
+    visible: "Riz parfume 5 kg"
+    timeout: 10000

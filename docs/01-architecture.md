@@ -119,7 +119,10 @@ Source unique : `backend/app/core/deps.py` (`PERMISSIONS`), renvoyée au mobile 
   clé `JWT_SECRET` d'exemple ou de moins de 32 caractères, et n'y publie pas sa documentation
   interactive (`/docs`, `/redoc`, `/openapi.json` en 404).
 - Image Docker de production : compte sans droits (le code ne peut pas se modifier), contrôle de
-  santé sur `/health` avant de recevoir du trafic. Déploiement : `infrastructure/documentation/04-deploiement-geststock.md`.
+  santé sur `/health` avant de recevoir du trafic, plusieurs processus (`WEB_CONCURRENCY`, 3 sur le
+  VPS-2) ; l'effacement automatique prend un verrou PostgreSQL pour ne tourner qu'une fois. Test de
+  charge : `tests/charge/` (100 boutiques simulées, 0 erreur serveur). Tests sur téléphone :
+  `mobile/.maestro/`. Déploiement : `infrastructure/documentation/04-deploiement-geststock.md`.
 - Jetons stockés dans SecureStore, jamais dans SQLite.
 - HTTPS obligatoire en production : Cloudflare (Full strict, TLS 1.2 minimum) puis Traefik avec un certificat d'origine ; le serveur n'accepte que les connexions venant de Cloudflare.
 - Isolation stricte par boutique, validation Pydantic de toutes les entrées.
