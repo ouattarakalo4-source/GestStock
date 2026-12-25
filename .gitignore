@@ -6,6 +6,7 @@ venv/
 .pytest_cache/
 backend/test.db
 *.db
+!docs/etudes/mirofish/resultats/**/*.db
 
 # Secrets
 .env

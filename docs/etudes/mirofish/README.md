@@ -13,8 +13,10 @@ aident à préparer les tests terrain (T38 à T43), ils ne les remplacent pas.
 
 | Fichier | Rôle |
 |---|---|
-| `graine-geststock.md` | Le document de départ : ce que fait GestStock, les offres, les hypothèses à tester, les profils |
-| `question.md` | La demande de prédiction à coller dans MiroFish |
+| `graine-geststock-v2.md`, `question-v2.md`, `sondage-v2.md` | **À utiliser** : vingt personnes fictives, aucune marque ni administration, aucun prix avancé, sondage à part |
+| `recuperer-resultats.ps1` | Copie activité, réponses aux sondages et rapport dans `resultats/` |
+| `graine-geststock.md` | Première version (25 décembre), gardée pour comparer. Le document de départ : ce que fait GestStock, les offres, les hypothèses à tester, les profils |
+| `question.md` | Première version. La demande de prédiction à coller dans MiroFish |
 | `installer-mirofish.ps1` | Installation sur Windows, dans `Bureau\MiroFish` (hors du dépôt GestStock) |
 
 Le document de départ ne contient **aucune donnée personnelle** ni aucune donnée de boutique : il
@@ -63,9 +65,21 @@ Ouvrir **http://localhost:3000** (ou le port affiché par le script, par exemple
 
 `Ctrl+C` dans PowerShell arrête tout.
 
+### Version 2 : ce qui change
+
+1. Nouveau projet depuis l'accueil avec `graine-geststock-v2.md` et `question-v2.md` : ne pas
+   reprendre l'ancien projet, son graphe contient les marques et les administrations.
+2. À l'étape 2, vérifier la liste des agents : seulement les vingt personnes du document.
+3. Régler **24 tours**. Un tour = une heure et la simulation commence à minuit : avec 10 tours,
+   elle s'arrête à 10 h, avant la plupart des échanges.
+4. Offre gratuite de Gemini : dans `backend\scripts\run_parallel_simulation.py`, remplacer les deux
+   `semaphore=30` par `semaphore=1`, sinon les agents sont refusés et ne publient rien.
+5. Simulation finie : sondage (`sondage-v2.md`) sans arrêter `npm run dev`, rapport, puis
+   `recuperer-resultats.ps1`.
+
 ## 4. Après la simulation
 
-- Exporter ou copier le rapport dans `docs/etudes/mirofish/resultats/<date>.md` (à créer).
+- Lancer `recuperer-resultats.ps1`, puis pousser le dossier `resultats/`.
 - Garder seulement ce qui se vérifie sur le terrain : chaque conclusion devient une question pour
   les tests T38 à T43.
 - Refaire une simulation en changeant **une seule** hypothèse à la fois (par exemple le prix),
