@@ -14,6 +14,7 @@ aident à préparer les tests terrain (T38 à T43), ils ne les remplacent pas.
 | Fichier | Rôle |
 |---|---|
 | `graine-geststock-v2.md`, `question-v2.md`, `sondage-v2.md` | **À utiliser** : vingt personnes fictives, aucune marque ni administration, aucun prix avancé, sondage à part |
+| `entretiens.ps1` | **Avec une clé Gemini gratuite** : interroge les vingt personnes sans MiroFish, une requête par personne, reprend où il s'est arrêté. Résultat : `resultats/entretiens-v2.md` |
 | `recuperer-resultats.ps1` | Copie activité, réponses aux sondages et rapport dans `resultats/` |
 | `graine-geststock.md` | Première version (25 décembre), gardée pour comparer. Le document de départ : ce que fait GestStock, les offres, les hypothèses à tester, les profils |
 | `question.md` | Première version. La demande de prédiction à coller dans MiroFish |
@@ -72,7 +73,8 @@ Ouvrir **http://localhost:3000** (ou le port affiché par le script, par exemple
 2. À l'étape 2, vérifier la liste des agents : seulement les vingt personnes du document.
 3. Régler **24 tours**. Un tour = une heure et la simulation commence à minuit : avec 10 tours,
    elle s'arrête à 10 h, avant la plupart des échanges.
-4. Offre gratuite de Gemini : dans `backend\scripts\run_parallel_simulation.py`, remplacer les deux
+4. Offre gratuite de Gemini : 20 requêtes par jour relevées le 25 décembre pour `gemini-3.6-flash`,
+   MiroFish en fait des centaines ; préférer `entretiens.ps1`. Si on essaie quand même : dans `backend\scripts\run_parallel_simulation.py`, remplacer les deux
    `semaphore=30` par `semaphore=1`, sinon les agents sont refusés et ne publient rien.
 5. Simulation finie : sondage (`sondage-v2.md`) sans arrêter `npm run dev`, rapport, puis
    `recuperer-resultats.ps1`.

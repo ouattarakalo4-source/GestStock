@@ -8,3 +8,5 @@ commerçants : les agents n'ont jamais obtenu de réponse exploitable du modèle
   aucun message de départ et 36 agents aux réglages presque identiques.
 - 36 agents au lieu de 20 : les vingt personnes sont là, plus 16 doublons ou boutiques (« le patron »,
   « la boutique », « superette »…) que MiroFish a tirés du document v2.
+- Cause confirmée par le journal : erreur 429, quota gratuit de `gemini-3.6-flash` épuisé (20 requêtes par
+  jour).
