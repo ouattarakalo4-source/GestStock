@@ -1,0 +1,78 @@
+{"timestamp": "2026-12-25T07:24:23.724386", "event_type": "simulation_start", "platform": "reddit", "total_rounds": 144, "agents_count": 30}
+{"round": 0, "timestamp": "2026-12-25T07:24:23.726396", "event_type": "round_start", "simulated_hour": 0}
+{"round": 0, "timestamp": "2026-12-25T07:24:23.727398", "agent_id": 5, "agent_name": "Commerçants méfiants envers les applications", "action_type": "CREATE_POST", "action_args": {"content": "Franchement, utiliser une application pour mes trois boutiques à Abidjan me change la vie ! Plus besoin de compter les cahiers le soir fatigué. Avec GestStock, je vois tout en direct sur mon téléphone."}, "result": null, "success": true}
+{"round": 0, "timestamp": "2026-12-25T07:24:23.728394", "agent_id": 10, "agent_name": "Commerçants avec plusieurs boutiques", "action_type": "CREATE_POST", "action_args": {"content": "Moi je dis attention ! Si l'État ou les impôts voient nos chiffres sur une application, on est cuits. Je préfère garder mon vieux cahier et mon stylo bleu."}, "result": null, "success": true}
+{"round": 0, "timestamp": "2026-12-25T07:24:23.729398", "agent_id": 12, "agent_name": "comptable", "action_type": "CREATE_POST", "action_args": {"content": "Il ne faut pas avoir peur du numérique. Un bon logiciel de gestion ne donne rien aux impôts, c'est juste un outil interne pour protéger vos marges et éviter que les vendeurs ne mangent l'argent."}, "result": null, "success": true}
+{"round": 0, "timestamp": "2026-12-25T07:24:23.730390", "agent_id": 8, "agent_name": "vendeur", "action_type": "CREATE_POST", "action_args": {"content": "En tant que vendeur, je trouve ça normal que les ventes soient tracées. Au moins, il n'y a plus de fausses accusations sur les caisses le soir. Tout est clair entre le patron et nous."}, "result": null, "success": true}
+{"round": 0, "timestamp": "2026-12-25T07:24:23.731392", "agent_id": 14, "agent_name": "grossistes", "action_type": "CREATE_POST", "action_args": {"content": "Les grossistes à Adjamé nous conseillent tous d'essayer GestStock pour suivre nos marchandises. C'est grâce aux groupes WhatsApp et aux démos en boutique qu'on a compris comment ça marche hors-ligne."}, "result": null, "success": true}
+{"round": 0, "timestamp": "2026-12-25T07:24:23.731392", "agent_id": 16, "agent_name": "propriétaire", "action_type": "CREATE_POST", "action_args": {"content": "Pour l'abonnement Premium, le prix de 5 000 FCFA par mois passe très bien si l'application évite les pertes. Et pour payer, tout le monde utilise Wave ou MTN MoMo de nos jours !"}, "result": null, "success": true}
+{"round": 0, "timestamp": "2026-12-25T07:24:43.907720", "event_type": "round_end", "actions_count": 6}
+{"round": 1, "timestamp": "2026-12-25T07:24:43.908727", "event_type": "round_start", "simulated_hour": 0}
+{"round": 1, "timestamp": "2026-12-25T07:24:43.908727", "event_type": "round_end", "actions_count": 0}
+{"round": 2, "timestamp": "2026-12-25T07:24:43.910724", "event_type": "round_start", "simulated_hour": 1}
+{"round": 2, "timestamp": "2026-12-25T07:24:43.911723", "event_type": "round_end", "actions_count": 0}
+{"round": 3, "timestamp": "2026-12-25T07:24:43.912725", "event_type": "round_start", "simulated_hour": 2}
+{"round": 3, "timestamp": "2026-12-25T07:24:43.912725", "event_type": "round_end", "actions_count": 0}
+{"round": 4, "timestamp": "2026-12-25T07:24:43.913722", "event_type": "round_start", "simulated_hour": 3}
+{"round": 4, "timestamp": "2026-12-25T07:24:43.914729", "event_type": "round_end", "actions_count": 0}
+{"round": 5, "timestamp": "2026-12-25T07:24:43.915722", "event_type": "round_start", "simulated_hour": 4}
+{"round": 5, "timestamp": "2026-12-25T07:24:43.915722", "event_type": "round_end", "actions_count": 0}
+{"round": 6, "timestamp": "2026-12-25T07:24:43.916729", "event_type": "round_start", "simulated_hour": 5}
+{"round": 6, "timestamp": "2026-12-25T07:24:43.917722", "event_type": "round_end", "actions_count": 0}
+{"round": 7, "timestamp": "2026-12-25T07:24:43.918726", "event_type": "round_start", "simulated_hour": 6}
+{"round": 7, "timestamp": "2026-12-25T07:24:43.918726", "event_type": "round_end", "actions_count": 0}
+{"round": 8, "timestamp": "2026-12-25T07:24:43.920242", "event_type": "round_start", "simulated_hour": 7}
+{"round": 8, "timestamp": "2026-12-25T07:25:00.016869", "agent_id": 5, "agent_name": "Commerçants méfiants envers les applications", "action_type": "CREATE_POST", "action_args": {"content": "Franchement, utiliser une application pour mes trois boutiques à Abidjan me change la vie ! Plus besoin de compter les cahiers le soir fatigué. Avec GestStock, je vois tout en direct sur mon téléphone.", "post_id": 1}, "result": null, "success": true}
+{"round": 8, "timestamp": "2026-12-25T07:25:00.017888", "agent_id": 10, "agent_name": "Commerçants avec plusieurs boutiques", "action_type": "CREATE_POST", "action_args": {"content": "Moi je dis attention ! Si l'État ou les impôts voient nos chiffres sur une application, on est cuits. Je préfère garder mon vieux cahier et mon stylo bleu.", "post_id": 2}, "result": null, "success": true}
+{"round": 8, "timestamp": "2026-12-25T07:25:00.018890", "agent_id": 12, "agent_name": "comptable", "action_type": "CREATE_POST", "action_args": {"content": "Il ne faut pas avoir peur du numérique. Un bon logiciel de gestion ne donne rien aux impôts, c'est juste un outil interne pour protéger vos marges et éviter que les vendeurs ne mangent l'argent.", "post_id": 3}, "result": null, "success": true}
+{"round": 8, "timestamp": "2026-12-25T07:25:00.019887", "agent_id": 8, "agent_name": "vendeur", "action_type": "CREATE_POST", "action_args": {"content": "En tant que vendeur, je trouve ça normal que les ventes soient tracées. Au moins, il n'y a plus de fausses accusations sur les caisses le soir. Tout est clair entre le patron et nous.", "post_id": 4}, "result": null, "success": true}
+{"round": 8, "timestamp": "2026-12-25T07:25:00.020889", "agent_id": 14, "agent_name": "grossistes", "action_type": "CREATE_POST", "action_args": {"content": "Les grossistes à Adjamé nous conseillent tous d'essayer GestStock pour suivre nos marchandises. C'est grâce aux groupes WhatsApp et aux démos en boutique qu'on a compris comment ça marche hors-ligne.", "post_id": 5}, "result": null, "success": true}
+{"round": 8, "timestamp": "2026-12-25T07:25:00.021886", "agent_id": 16, "agent_name": "propriétaire", "action_type": "CREATE_POST", "action_args": {"content": "Pour l'abonnement Premium, le prix de 5 000 FCFA par mois passe très bien si l'application évite les pertes. Et pour payer, tout le monde utilise Wave ou MTN MoMo de nos jours !", "post_id": 6}, "result": null, "success": true}
+{"round": 8, "timestamp": "2026-12-25T07:25:00.022888", "event_type": "round_end", "actions_count": 6}
+{"round": 9, "timestamp": "2026-12-25T07:25:00.023898", "event_type": "round_start", "simulated_hour": 8}
+{"round": 9, "timestamp": "2026-12-25T07:25:30.028159", "event_type": "round_end", "actions_count": 0}
+{"round": 10, "timestamp": "2026-12-25T07:25:30.029156", "event_type": "round_start", "simulated_hour": 9}
+{"round": 10, "timestamp": "2026-12-25T07:25:57.876461", "event_type": "round_end", "actions_count": 0}
+{"round": 11, "timestamp": "2026-12-25T07:25:57.877463", "event_type": "round_start", "simulated_hour": 10}
+{"round": 11, "timestamp": "2026-12-25T07:26:39.256715", "event_type": "round_end", "actions_count": 0}
+{"round": 12, "timestamp": "2026-12-25T07:26:39.257719", "event_type": "round_start", "simulated_hour": 11}
+{"round": 12, "timestamp": "2026-12-25T07:26:52.344652", "event_type": "round_end", "actions_count": 0}
+{"round": 13, "timestamp": "2026-12-25T07:26:52.345659", "event_type": "round_start", "simulated_hour": 12}
+{"round": 13, "timestamp": "2026-12-25T07:27:19.295142", "event_type": "round_end", "actions_count": 0}
+{"round": 14, "timestamp": "2026-12-25T07:27:19.295142", "event_type": "round_start", "simulated_hour": 13}
+{"round": 14, "timestamp": "2026-12-25T07:27:46.517455", "event_type": "round_end", "actions_count": 0}
+{"round": 15, "timestamp": "2026-12-25T07:27:46.518454", "event_type": "round_start", "simulated_hour": 14}
+{"round": 15, "timestamp": "2026-12-25T07:28:13.036813", "event_type": "round_end", "actions_count": 0}
+{"round": 16, "timestamp": "2026-12-25T07:28:13.037811", "event_type": "round_start", "simulated_hour": 15}
+{"round": 16, "timestamp": "2026-12-25T07:28:40.966323", "event_type": "round_end", "actions_count": 0}
+{"round": 17, "timestamp": "2026-12-25T07:28:40.966323", "event_type": "round_start", "simulated_hour": 16}
+{"round": 17, "timestamp": "2026-12-25T07:29:09.445650", "event_type": "round_end", "actions_count": 0}
+{"round": 18, "timestamp": "2026-12-25T07:29:09.446647", "event_type": "round_start", "simulated_hour": 17}
+{"round": 18, "timestamp": "2026-12-25T07:29:37.393327", "event_type": "round_end", "actions_count": 0}
+{"round": 19, "timestamp": "2026-12-25T07:29:37.394332", "event_type": "round_start", "simulated_hour": 18}
+{"round": 19, "timestamp": "2026-12-25T07:30:06.790943", "event_type": "round_end", "actions_count": 0}
+{"round": 20, "timestamp": "2026-12-25T07:30:06.791944", "event_type": "round_start", "simulated_hour": 19}
+{"round": 20, "timestamp": "2026-12-25T07:30:50.294280", "event_type": "round_end", "actions_count": 0}
+{"round": 21, "timestamp": "2026-12-25T07:30:50.295281", "event_type": "round_start", "simulated_hour": 20}
+{"round": 21, "timestamp": "2026-12-25T07:31:21.513055", "event_type": "round_end", "actions_count": 0}
+{"round": 22, "timestamp": "2026-12-25T07:31:21.514052", "event_type": "round_start", "simulated_hour": 21}
+{"round": 22, "timestamp": "2026-12-25T07:31:50.503872", "event_type": "round_end", "actions_count": 0}
+{"round": 23, "timestamp": "2026-12-25T07:31:50.504872", "event_type": "round_start", "simulated_hour": 22}
+{"round": 23, "timestamp": "2026-12-25T07:32:21.266384", "event_type": "round_end", "actions_count": 0}
+{"round": 24, "timestamp": "2026-12-25T07:32:21.267383", "event_type": "round_start", "simulated_hour": 23}
+{"round": 24, "timestamp": "2026-12-25T07:32:21.268386", "event_type": "round_end", "actions_count": 0}
+{"round": 25, "timestamp": "2026-12-25T07:32:21.269393", "event_type": "round_start", "simulated_hour": 0}
+{"round": 25, "timestamp": "2026-12-25T07:32:21.270387", "event_type": "round_end", "actions_count": 0}
+{"round": 26, "timestamp": "2026-12-25T07:32:21.271387", "event_type": "round_start", "simulated_hour": 1}
+{"round": 26, "timestamp": "2026-12-25T07:32:21.272385", "event_type": "round_end", "actions_count": 0}
+{"round": 27, "timestamp": "2026-12-25T07:32:21.273385", "event_type": "round_start", "simulated_hour": 2}
+{"round": 27, "timestamp": "2026-12-25T07:32:21.274398", "event_type": "round_end", "actions_count": 0}
+{"round": 28, "timestamp": "2026-12-25T07:32:21.275397", "event_type": "round_start", "simulated_hour": 3}
+{"round": 28, "timestamp": "2026-12-25T07:32:21.275397", "event_type": "round_end", "actions_count": 0}
+{"round": 29, "timestamp": "2026-12-25T07:32:21.276395", "event_type": "round_start", "simulated_hour": 4}
+{"round": 29, "timestamp": "2026-12-25T07:32:21.276395", "event_type": "round_end", "actions_count": 0}
+{"round": 30, "timestamp": "2026-12-25T07:32:21.277400", "event_type": "round_start", "simulated_hour": 5}
+{"round": 30, "timestamp": "2026-12-25T07:32:21.277400", "event_type": "round_end", "actions_count": 0}
+{"round": 31, "timestamp": "2026-12-25T07:32:21.278402", "event_type": "round_start", "simulated_hour": 6}
+{"round": 31, "timestamp": "2026-12-25T07:32:21.278402", "event_type": "round_end", "actions_count": 0}
+{"round": 32, "timestamp": "2026-12-25T07:32:21.279399", "event_type": "round_start", "simulated_hour": 7}
