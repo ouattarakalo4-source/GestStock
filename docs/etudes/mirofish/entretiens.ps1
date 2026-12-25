@@ -65,6 +65,23 @@ function Demander($modele, $texte) {
     } catch { @{ Code = 0; Texte = $_.Exception.Message } }
 }
 
+# Lit les réponses même si le JSON est entouré de texte, coupé ou contient des retours à la ligne
+function Lire([string]$brut, [string[]]$cles) {
+    $rep = [ordered]@{}
+    $j = $null
+    $m = [regex]::Match($brut, '(?s)\{.*\}')
+    if ($m.Success) { try { $j = ($m.Value -replace '[\x00-\x1F]', ' ') | ConvertFrom-Json } catch { $j = $null } }
+    foreach ($cle in $cles) {
+        $v = if ($j) { $j.$cle }
+        if (-not $v) {
+            $t = [regex]::Match($brut, '(?is)"' + $cle + '"\s*:\s*"((?:[^"\\]|\\.)*)"')
+            if ($t.Success) { $v = $t.Groups[1].Value -replace '\\n', ' ' -replace '\\(.)', '$1' }
+        }
+        $rep[$cle] = if ($v) { ("$v" -replace '\s+', ' ').Trim() } else { '' }
+    }
+    $rep
+}
+
 $dossier = Join-Path $PSScriptRoot 'resultats'
 New-Item -ItemType Directory -Force $dossier | Out-Null
 $etat = Join-Path $dossier 'entretiens-v2.jsonl'
@@ -95,16 +112,22 @@ Réponds uniquement par un objet JSON dont les clés sont exactement : $($q.Keys
         $r = Demander $modele $texte
         if ($r.Code -eq 200) {
             try {
-                $j = (($r.Texte | ConvertFrom-Json).choices[0].message.content -replace '(?s)^\s*```(json)?|```\s*$', '') | ConvertFrom-Json
-                $manque = @($q.Keys | Where-Object { -not $j.$_ })
-                if ($manque.Count) { throw "réponse incomplète" }
-                $rep = [ordered]@{}; $q.Keys | ForEach-Object { $rep[$_] = "$($j.$_)" }
+                $brut = "$(($r.Texte | ConvertFrom-Json).choices[0].message.content)"
+                $rep = Lire $brut @($q.Keys)
+                $trouvees = @($q.Keys | Where-Object { $rep[$_] }).Count
+                if ($trouvees * 2 -lt $q.Count) { throw "$trouvees réponse(s) reconnue(s) sur $($q.Count)" }
+                # Une question sautée ne vaut pas une requête de plus : on la note comme telle
+                $q.Keys | ForEach-Object { if (-not $rep[$_]) { $rep[$_] = '(pas de réponse)' } }
                 $fait = [pscustomobject]@{ nom = $p.Nom; type = $p.Type; prix_montre = $prix[$p.Nom]; modele = $modele; reponses = [pscustomobject]$rep }
                 [IO.File]::AppendAllText($etat, (($fait | ConvertTo-Json -Depth 5 -Compress) + "`n"), $utf8)
                 $faits += $fait; $ok = $true
                 Write-Host "`n=== $($p.Nom) ($($p.Type)) [$($faits.Count)/20]" -ForegroundColor Green
                 $rep.Keys | ForEach-Object { Write-Host "  $_ : $($rep[$_])" }
-            } catch { $essais++; Write-Host "  réponse illisible de $modele, nouvel essai" -ForegroundColor Yellow }
+            } catch {
+                $essais++
+                Write-Host "  réponse illisible de $modele : $($_.Exception.Message)" -ForegroundColor Yellow
+                [IO.File]::WriteAllText((Join-Path ([IO.Path]::GetTempPath()) 'entretien-illisible.txt'), "$($_ | Out-String)`n$($r.Texte)", $utf8)
+            }
         } elseif ($r.Code -in 401, 403) { Write-Host "Clé refusée ($($r.Code)) : vérifiez $EnvFile" -ForegroundColor Red; exit 1 }
         elseif ($r.Code -eq 404 -or ($r.Code -eq 429 -and $r.Texte -match 'per day|PerDay')) {
             Write-Host "  $modele : $(if ($r.Code -eq 404) { 'introuvable' } else { 'quota du jour épuisé' }), modèle suivant" -ForegroundColor Yellow
