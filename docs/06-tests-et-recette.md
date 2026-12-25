@@ -58,3 +58,11 @@ Mobile : `npm run typecheck` (TypeScript strict) et `npx expo export --platform 
 ## 6.3 Tests terrain
 
 Avant publication, faire utiliser l'application par 3 à 5 commerçants (Abidjan : Adjamé, Yopougon, Cocody) pendant une semaine. Observer en priorité la création de produits et le passage en caisse ; mesurer le temps d'une vente.
+
+Premier passage (vingt minutes par commerçant) : [fiche terrain à imprimer](https://claude.ai/artifact/1kEBQZii6qyhyiyoAMXGsQ),
+une feuille par commerçant, sans nom ni numéro. Avant de partir :
+
+- installer l'APK de test et se connecter à une boutique de démonstration avec une dizaine de produits,
+  tant que le serveur du PC est joignable ; en boutique, l'appli travaillera hors ligne ;
+- faire une vente en mode avion pour vérifier, et charger le téléphone ;
+- au retour, sur le Wi-Fi du PC, contrôler que toutes les ventes de l'essai sont arrivées au serveur.
