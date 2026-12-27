@@ -4,8 +4,7 @@ MiroFish envoie ses appels par rafales ; l'offre gratuite n'en accepte que quelq
 Ce relais les fait passer un par un, réessaie quand Google est surchargé et change de modèle quand le
 quota du jour est épuisé. Il n'écoute que sur ce PC et n'affiche ni n'enregistre la clé.
 
-Dans MiroFish-main\\.env :  LLM_BASE_URL=http://127.0.0.1:8790
-Lancer (MiroFish-main) :    backend\\.venv\\Scripts\\python.exe <GestStock>\\docs\\etudes\\mirofish\\relais-gemini.py
+Lancé par lancer-gratuit.ps1, qui règle aussi le .env de MiroFish.
 """
 
 import json
@@ -81,6 +80,14 @@ def appeler(corps: dict, cle: str) -> tuple[int, bytes]:
 class Relais(BaseHTTPRequestHandler):
     def log_message(self, *_args) -> None:
         pass
+
+    def do_GET(self) -> None:
+        reponse = json.dumps({"relais": "gemini", "ok": etat["ok"], "epuises": sorted(etat["epuises"])}).encode()
+        self.send_response(200)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(reponse)))
+        self.end_headers()
+        self.wfile.write(reponse)
 
     def do_POST(self) -> None:
         corps = self.rfile.read(int(self.headers.get("Content-Length") or 0))
