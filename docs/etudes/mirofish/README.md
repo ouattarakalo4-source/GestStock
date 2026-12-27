@@ -15,6 +15,7 @@ aident à préparer les tests terrain (T38 à T43), ils ne les remplacent pas.
 |---|---|
 | `graine-geststock-v2.md`, `question-v2.md`, `sondage-v2.md` | **À utiliser** : vingt personnes fictives, aucune marque ni administration, aucun prix avancé, sondage à part |
 | `entretiens.ps1` | **Avec une clé Gemini gratuite** : interroge les vingt personnes sans MiroFish, une requête par personne, reprend où il s'est arrêté. Résultat : `resultats/entretiens-v2.md` |
+| `relais-gemini.py` | Fait passer les appels de MiroFish un par un pour tenir dans l'offre gratuite de Gemini (Flash-Lite). Mode d'emploi en tête du fichier |
 | `recuperer-resultats.ps1` | Copie activité, réponses aux sondages et rapport dans `resultats/` |
 | `graine-geststock.md` | Première version (25 décembre), gardée pour comparer. Le document de départ : ce que fait GestStock, les offres, les hypothèses à tester, les profils |
 | `question.md` | Première version. La demande de prédiction à coller dans MiroFish |
