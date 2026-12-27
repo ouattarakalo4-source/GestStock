@@ -16,8 +16,8 @@ Première simulation complète avec l'offre gratuite (`gemini-3.5-flash-lite` à
 
 ## Ce qu'on ne doit pas en conclure
 
-- Que l'appli plaît : elle n'a pas été présentée, et les seuls éloges viennent d'agents qui n'auraient
-  pas dû exister.
+- Que l'appli plaît : elle n'a pas été présentée, et presque tous les éloges viennent d'agents qui
+  n'auraient pas dû exister (Nadège et Aminata parlent en bien des applis de caisse en général).
 - Que les coupures de courant sont le problème numéro un : le sujet vient de la description de Kouamé
   Brou dans notre document. À poser comme question ouverte sur le terrain.
 
