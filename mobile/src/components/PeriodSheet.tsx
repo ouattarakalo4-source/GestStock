@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useEffect, useState } from 'react';
 import { Modal, Pressable, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { colors, fonts, radius, spacing } from '@/theme';
 
@@ -28,6 +29,7 @@ export function PeriodSheet({
   onClose: () => void;
   onApply: (from: Date, to: Date) => void;
 }) {
+  const insets = useSafeAreaInsets();
   const today = startOfDay(new Date());
   const [month, setMonth] = useState(new Date(today.getFullYear(), today.getMonth(), 1));
   const [from, setFrom] = useState<Date | null>(initial?.from ?? null);
@@ -62,7 +64,7 @@ export function PeriodSheet({
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
       <Pressable style={{ flex: 1, backgroundColor: 'rgba(4,8,18,0.62)' }} onPress={onClose} accessibilityLabel="Fermer" />
-      <View style={{ backgroundColor: colors.surface, borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, padding: spacing.page, paddingTop: 10, paddingBottom: 32, gap: spacing.lg }}>
+      <View style={{ backgroundColor: colors.surface, borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, padding: spacing.page, paddingTop: 10, paddingBottom: Math.max(insets.bottom, 16) + 16, gap: spacing.lg }}>
         <View style={{ alignSelf: 'center', width: 32, height: 4, borderRadius: 2, backgroundColor: colors.textDisabled }} />
         <Row style={{ justifyContent: 'space-between' }}>
           <T variant="h2">Période personnalisée</T>

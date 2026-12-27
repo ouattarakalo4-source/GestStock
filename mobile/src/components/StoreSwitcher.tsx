@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
 import { Modal, Pressable, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useCurrentStore, useSession } from '@/store/session';
 import { colors, radius, spacing } from '@/theme';
@@ -13,6 +14,7 @@ export function StoreSwitcher() {
   const setStore = useSession((s) => s.setStore);
   const current = useCurrentStore();
   const [open, setOpen] = useState(false);
+  const insets = useSafeAreaInsets();
   if (!me || !current) return null;
   const many = me.stores.length > 1;
 
@@ -48,7 +50,7 @@ export function StoreSwitcher() {
               gap: spacing.sm,
               borderTopLeftRadius: radius.sheet,
               borderTopRightRadius: radius.sheet,
-              paddingBottom: 40,
+              paddingBottom: Math.max(insets.bottom, 24) + 16,
             }}
           >
             <T variant="h2">Changer de boutique</T>

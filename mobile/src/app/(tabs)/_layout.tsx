@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Tabs } from 'expo-router/js-tabs';
 import { View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useState } from 'react';
 
@@ -36,6 +37,8 @@ const tab = (title: string, icon: IconName, iconActive: IconName) => ({
 export default function TabsLayout() {
   const privacy = useSession((s) => s.me?.privacy);
   const [later, setLater] = useState(false);
+  // Zone des boutons Android (ou du trait iPhone) : la barre s'agrandit d'autant pour rester au-dessus.
+  const bottom = Math.max(useSafeAreaInsets().bottom, 12);
   if (privacy?.deletion_scheduled_for) return <DeletionPending date={privacy.deletion_scheduled_for} />;
   if (privacy && !later && privacy.accepted_policy_version !== privacy.policy_version) {
     return <PolicyGate version={privacy.policy_version} isUpdate={!!privacy.accepted_policy_version} onLater={() => setLater(true)} />;
@@ -44,7 +47,7 @@ export default function TabsLayout() {
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarStyle: { backgroundColor: colors.surface, borderTopWidth: 0, height: 80, paddingTop: 10, paddingBottom: 12 },
+        tabBarStyle: { backgroundColor: colors.surface, borderTopWidth: 0, height: 68 + bottom, paddingTop: 10, paddingBottom: bottom },
         tabBarActiveTintColor: colors.text,
         tabBarInactiveTintColor: colors.textMuted,
         tabBarLabelStyle: { fontSize: 12, fontFamily: fonts.semibold, marginTop: 4 },

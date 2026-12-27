@@ -2,6 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { ActivityIndicator, FlatList, ScrollView, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { fetchAuditPage, NetworkError, type AuditCategory, type AuditEntry } from '@/api/client';
 import { Banner, Button, Chip, Empty, T, type IconName } from '@/components/ui';
@@ -31,6 +32,7 @@ type RowItem = { kind: 'day'; key: string; label: string } | { kind: 'entry'; ke
 
 /** Journal des actions de la boutique (propriétaire) : qui a fait quoi, quand. En ligne. */
 export default function Journal() {
+  const insets = useSafeAreaInsets();
   const store = useCurrentStore();
   const allowed = useCan('audit.read');
   const [category, setCategory] = useState<AuditCategory | null>(null);
@@ -81,7 +83,7 @@ export default function Journal() {
         <FlatList
           data={rows}
           keyExtractor={(r) => r.key}
-          contentContainerStyle={{ paddingHorizontal: spacing.lg, paddingBottom: 48 }}
+          contentContainerStyle={{ paddingHorizontal: spacing.lg, paddingBottom: insets.bottom + 48 }}
           onEndReached={() => q.hasNextPage && !q.isFetchingNextPage && void q.fetchNextPage()}
           onEndReachedThreshold={0.4}
           ListEmptyComponent={<Empty icon="list-outline" title="Aucune action" hint="Les ventes, annulations, mouvements de stock et changements d’équipe s’afficheront ici." />}

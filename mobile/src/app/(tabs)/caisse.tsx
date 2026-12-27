@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { FlatList, Modal, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { QuantitySheet } from '@/components/QuantitySheet';
 import { SyncIndicator } from '@/components/SyncIndicator';
@@ -15,6 +15,7 @@ import { colors, font, fonts, radius, spacing } from '@/theme';
 
 /** Écran Vente : toucher un produit l'ajoute au panier, le panier reste visible en bas. */
 export default function Vente() {
+  const insets = useSafeAreaInsets();
   const storeId = useSession((s) => s.storeId);
   const canCreateProduct = useCan('product.write');
   const [search, setSearch] = useState('');
@@ -199,7 +200,7 @@ export default function Vente() {
       <Modal visible={!!shortage} transparent animationType="slide" onRequestClose={() => setShortage(null)}>
         <Pressable style={styles.scrim} onPress={() => setShortage(null)} accessibilityLabel="Fermer" />
         {shortage && (
-          <View style={styles.sheet}>
+          <View style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, 16) + 16 }]}>
             <View style={styles.handle} />
             <Row style={{ gap: 12 }}>
               <Thumb icon="warning" tone="warning" size={44} />
@@ -305,7 +306,6 @@ const styles = {
     gap: 14,
     padding: 20,
     paddingTop: 10,
-    paddingBottom: 32,
     borderTopLeftRadius: 28,
     borderTopRightRadius: 28,
     backgroundColor: colors.surface,
